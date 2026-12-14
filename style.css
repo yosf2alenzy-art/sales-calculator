@@ -653,6 +653,11 @@ body.theme-elegant-light select {
     direction: ltr;
 }
 
+/* body sets direction: rtl explicitly, so it must be switched too in English */
+[dir="ltr"] body {
+    direction: ltr;
+}
+
 [dir="ltr"] label {
     padding-left: 0;
     padding-right: 4px;
