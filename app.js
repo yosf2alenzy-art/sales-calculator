@@ -123,6 +123,10 @@ const translations = {
         expandAll: "إلغاء الطي",
         collapseAllExceptFirst: "طي الكل",
         deleteExtraGroups: "إلغاء المجموعات المفتوحة",
+        resetCalculation: "مسح العملية",
+        resetCalculationHint: "مسح كل المجموعات والبدء بعملية حسابية جديدة",
+        resetCalculationConfirm: "سيتم مسح جميع المجموعات والمنتجات والخصومات، والإبقاء على مجموعة واحدة فارغة. هل تريد المتابعة؟",
+        resetCalculationDone: "تم مسح العملية. المجموعة جاهزة لعملية جديدة ✨",
         settingsProgramTitle: "اسم البرنامج:",
         settingsProgramSubtitle: "الجملة التي أسفل العنوان:",
         settingsProgramSubtitlePlaceholder: "مثال: أداة حسابات المبيعات الذكية ومشاركتها مع العملاء",
@@ -327,6 +331,10 @@ const translations = {
         expandAll: "Expand All",
         collapseAllExceptFirst: "Collapse All",
         deleteExtraGroups: "Close Extra Groups",
+        resetCalculation: "Clear All",
+        resetCalculationHint: "Clear all groups and start a new calculation",
+        resetCalculationConfirm: "All groups, products and discounts will be cleared, leaving one empty group. Continue?",
+        resetCalculationDone: "Calculation cleared. Ready for a new one ✨",
         settingsProgramTitle: "Program Name:",
         settingsProgramSubtitle: "Line under the title:",
         settingsProgramSubtitlePlaceholder: "e.g. Smart Sales Calculations & Client Sharing Tool",
@@ -1578,6 +1586,26 @@ function renderAdminTutorialLinksList() {
     });
 }
 
+// Quote numbers come from the central server so they are sequential and never repeat.
+// If the server cannot be reached, a time-based number (QD-YYMMDD-HHMMSS) is used instead,
+// which is still unique on this device.
+let quoteNumberRequestId = 0;
+async function assignQuoteNumber(el) {
+    const requestId = ++quoteNumberRequestId;
+    el.textContent = '...';
+    let text;
+    try {
+        const data = await apiRequest('/api/quote', { method: 'POST' });
+        if (!data || !Number.isFinite(Number(data.number))) throw new Error('bad_response');
+        text = 'QD-' + Number(data.number);
+    } catch (e) {
+        const d = new Date();
+        const p = n => String(n).padStart(2, '0');
+        text = 'QD-' + p(d.getFullYear() % 100) + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+    }
+    if (requestId === quoteNumberRequestId) el.textContent = text;
+}
+
 // Quotation Formatter
 function renderQuotation() {
     const lang = state.language;
@@ -1593,8 +1621,7 @@ function renderQuotation() {
     
     // Set quote number
     const quoteNumEl = document.getElementById('quoteNumber');
-    const quoteNumber = "QD-" + Math.floor(1000 + Math.random() * 9000);
-    quoteNumEl.textContent = quoteNumber;
+    assignQuoteNumber(quoteNumEl);
     
     // Set prepared by
     const preparedByInput = document.getElementById('quotePreparedByInput');
@@ -2272,6 +2299,41 @@ function setupEventListeners() {
                     calculate();
                 }
             }
+        });
+    }
+
+    // Clear the whole calculation: keep a single empty group ready for a new one
+    const btnResetCalculation = document.getElementById('btnResetCalculation');
+    if (btnResetCalculation) {
+        btnResetCalculation.addEventListener('click', () => {
+            const lang = state.language === 'en' ? 'en' : 'ar';
+            const hasData = state.groups.length > 1 || state.groups.some(g =>
+                (Array.isArray(g.discounts) && g.discounts.length > 0) ||
+                (Array.isArray(g.products) && g.products.some(p => String(p.name || '').trim() || String(p.price || '').trim() || String(p.quantity || '').trim())));
+            if (hasData && !confirm(translations[lang].resetCalculationConfirm)) return;
+            state.groups = [{
+                id: generateId(),
+                name: getGroupName(0, lang),
+                products: [{ id: generateId(), name: '', price: '', quantity: '' }],
+                discounts: [],
+                activePresetId: '',
+                collapsed: false
+            }];
+            const targetInput = document.getElementById('targetFinalPriceInput');
+            if (targetInput) targetInput.value = '';
+            const badge = document.getElementById('reverseDiscountBadge');
+            if (badge) badge.style.display = 'none';
+            saveState();
+            renderGroups();
+            calculate();
+            const container = document.getElementById('groupsContainer');
+            const headerBar = document.querySelector('.groups-header-bar');
+            if (container) {
+                (headerBar || container).scrollIntoView({ behavior: 'smooth', block: 'start' });
+                const firstInput = container.querySelector('input');
+                if (firstInput) setTimeout(() => firstInput.focus({ preventScroll: true }), 350);
+            }
+            showToast(translations[lang].resetCalculationDone);
         });
     }
 
@@ -3066,10 +3128,9 @@ function setupEventListeners() {
         };
 
         const endpointsToTry = [
-            `https://generativelanguage.googleapis.com/v1/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
-            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${apiKey}`,
-            `https://generativelanguage.googleapis.com/v1/models/gemini-1.5-pro:generateContent?key=${apiKey}`
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=${apiKey}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${apiKey}`
         ];
 
         try {
@@ -3706,6 +3767,12 @@ function setLanguage(lang) {
                 element.textContent = translations[lang][key];
             }
         }
+    });
+
+    // Translate tooltips
+    document.querySelectorAll('[data-i18n-title]').forEach(element => {
+        const key = element.getAttribute('data-i18n-title');
+        if (translations[lang][key]) element.setAttribute('title', translations[lang][key]);
     });
 
     // Translate input placeholders

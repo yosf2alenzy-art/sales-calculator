@@ -1603,6 +1603,20 @@ input, select, .result-value, .new-subtotal, .discount-detail, .discount-number,
     box-shadow: 0 0 10px rgba(239, 68, 68, 0.25);
 }
 
+/* Clear whole calculation (amber, distinct from the red delete button) */
+#btnResetCalculation {
+    background: rgba(245, 158, 11, 0.08);
+    border-color: rgba(245, 158, 11, 0.3);
+    color: #fcd34d;
+}
+
+#btnResetCalculation:hover {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: rgba(245, 158, 11, 0.5);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
+}
+
 #btnAddGroup {
     background: linear-gradient(135deg, var(--primary) 0%, #b8860b 100%);
     border-color: var(--primary);
@@ -2421,3 +2435,17 @@ body.theme-warehouse-light #btnPdfWhatsAppSend:hover {
     font-family: 'Tajawal', sans-serif;
 }
 body.theme-luxury-gold .program-number-digit, body:not([class*="theme-"]) .program-number-digit { color: #1c1917; }
+
+/* Clear-calculation button on the light themes */
+body.theme-elegant-light #btnResetCalculation,
+body.theme-warehouse-light #btnResetCalculation {
+    background: #fffbeb;
+    border: 1px solid rgba(217, 119, 6, 0.35);
+    color: #b45309;
+}
+body.theme-elegant-light #btnResetCalculation:hover,
+body.theme-warehouse-light #btnResetCalculation:hover {
+    background: #fef3c7 !important;
+    border-color: rgba(217, 119, 6, 0.6) !important;
+    color: #92400e !important;
+}
