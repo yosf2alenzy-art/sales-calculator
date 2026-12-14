@@ -132,6 +132,9 @@ const translations = {
         settingsProgramSubtitlePlaceholder: "مثال: أداة حسابات المبيعات الذكية ومشاركتها مع العملاء",
         settingsTitleHint: "اتركهما فارغين لاستخدام النص الافتراضي. تظهر التعديلات للجميع بعد «حفظ واعتماد التعديلات».",
         settingsProgramTitlePlaceholder: "مثال: حاسبة الدهمشي الذكية",
+        settingsProgramTitleEn: "اسم البرنامج بالإنجليزي:",
+        settingsProgramSubtitleEn: "الجملة أسفل العنوان بالإنجليزي:",
+        settingsEnTitleHint: "تظهر عند تحويل الحاسبة إلى English. إن تُركت فارغة يظهر النص الإنجليزي الافتراضي.",
         tutorialCardLabel: "شرح البرنامج",
         tutorialSelectPlaceholder: "القائمة",
         tutProduct: "إضافة منتج وحذفه",
@@ -209,8 +212,8 @@ const translations = {
         btnApplyReverseDiscount: "تطبيق الخصم على الحسابات ⚡"
     },
     en: {
-        title: "Al-Dahmashy Smart Calculator",
-        subtitle: "Smart Sales Calculations & Client Sharing Tool",
+        title: "Al Dahmashy Smart Calculator",
+        subtitle: "The smart calculator that makes sales representatives' work easier",
         contactPrefix: "Contact: for suggestions or feedback email:",
         productsTitle: "Products & Prices",
         addProduct: "Add Product",
@@ -257,7 +260,7 @@ const translations = {
         toastSuccess: "Report copied successfully! 🎉",
         noDiscounts: "No calculation steps currently.",
         noProducts: "No products added. Click 'Add Product' to start.",
-        signature: "Made by: Yousef Eid Al-Dahmashy",
+        signature: "Made by: Yousef Eid Al Dahmashy",
         shareReportTitle: "Equation Result Report",
         shareProductsHeader: "Products:",
         shareDiscountsHeader: "Applied Sequential Discounts:",
@@ -268,7 +271,7 @@ const translations = {
         shareVat: "VAT",
         shareFinalPriceVat: "Final Net Price (incl. VAT):",
         shareFinalPriceNoVat: "Final Net Price:",
-        calcAppLabel: "Calculated via Al-Dahmashy Smart Calculator ✨",
+        calcAppLabel: "Calculated via Al Dahmashy Smart Calculator ✨",
         optSAR: "Saudi Riyal (SAR)",
         optEGP: "Egyptian Pound (EGP)",
         optAED: "UAE Dirham (AED)",
@@ -288,8 +291,8 @@ const translations = {
         themeClassicBlue: "Classic Blue",
         themeElegantLight: "Elegant Light",
         themeWarehouseLight: "Warehouse Light",
-        headerCreator: "Made by: Yousef Eid Al-Dahmashy",
-        programNumber: "Program No. 1 by Al-Dahmashy",
+        headerCreator: "Made by: Yousef Eid Al Dahmashy",
+        programNumber: "Program No. 1 by Al Dahmashy",
         visitorCountLabel: "Calculator Visitors",
         usageCountLabel: "Calculator Users",
         addGroup: "Add Group",
@@ -326,7 +329,7 @@ const translations = {
         pdfHeaderTitle: "Sales & Discount Calculation Report",
         btnCreateResultsPdf: "Export Results PDF",
         btnAbout: "About App",
-        aboutHeader: "About Al-Dahmashy Smart Calculator",
+        aboutHeader: "About Al Dahmashy Smart Calculator",
         addTerm: "Add Term",
         expandAll: "Expand All",
         collapseAllExceptFirst: "Collapse All",
@@ -339,7 +342,10 @@ const translations = {
         settingsProgramSubtitle: "Line under the title:",
         settingsProgramSubtitlePlaceholder: "e.g. Smart Sales Calculations & Client Sharing Tool",
         settingsTitleHint: "Leave both empty to use the default text. Changes reach everyone after \"Save & Apply Changes\".",
-        settingsProgramTitlePlaceholder: "e.g. Al-Dahmashy Smart Calculator",
+        settingsProgramTitlePlaceholder: "e.g. Al Dahmashy Smart Calculator",
+        settingsProgramTitleEn: "Program Name (English):",
+        settingsProgramSubtitleEn: "Line under the title (English):",
+        settingsEnTitleHint: "Shown when the calculator is switched to English. Leave empty to use the default English text.",
         tutorialCardLabel: "App Tutorials",
         tutorialSelectPlaceholder: "Menu",
         tutProduct: "Add & delete product",
@@ -532,6 +538,8 @@ let state = {
     language: 'ar',
     programTitle: '',
     programSubtitle: '',
+    programTitleEn: '',
+    programSubtitleEn: '',
     currency: 'SAR',
     customCurrency: 'يورو',
     theme: 'luxury-gold',
@@ -894,7 +902,7 @@ const API_BASE = (typeof window !== 'undefined' && window.location.hostname.ends
 let authToken = null; // kept in memory only: closing the tab ends the session
 
 // Settings controlled by the admin for everyone
-const CENTRAL_ADMIN_KEYS = ['programTitle', 'programSubtitle', 'customProducts', 'tutorialLinks', 'customTutorials', 'visibleButtons',
+const CENTRAL_ADMIN_KEYS = ['programTitle', 'programSubtitle', 'programTitleEn', 'programSubtitleEn', 'customProducts', 'tutorialLinks', 'customTutorials', 'visibleButtons',
     'lockTheme', 'lockedTheme', 'showProductList', 'disableOffline', 'terms'];
 // Settings published as defaults: applied on a visitor's first visit only, the visitor can still change them
 const CENTRAL_DEFAULT_KEYS = ['currency', 'customCurrency', 'applyVat', 'vatRate'];
@@ -1014,6 +1022,8 @@ function openSettingsModal() {
     document.getElementById('settingsLockedThemeSelect').value = state.lockedTheme;
     document.getElementById('settingsProgramTitleInput').value = state.programTitle || '';
     document.getElementById('settingsProgramSubtitleInput').value = state.programSubtitle || '';
+    document.getElementById('settingsProgramTitleEnInput').value = state.programTitleEn || '';
+    document.getElementById('settingsProgramSubtitleEnInput').value = state.programSubtitleEn || '';
     renderSettingsUsersList();
     populateVisibilityCheckboxes();
     renderAdminSuggestionsList();
@@ -2142,6 +2152,9 @@ function setupEventListeners() {
         document.getElementById('settingsToggleThemeLock').checked = state.lockTheme;
         document.getElementById('settingsLockedThemeSelect').value = state.lockedTheme;
         document.getElementById('settingsProgramTitleInput').value = state.programTitle || '';
+        document.getElementById('settingsProgramSubtitleInput').value = state.programSubtitle || '';
+        document.getElementById('settingsProgramTitleEnInput').value = state.programTitleEn || '';
+        document.getElementById('settingsProgramSubtitleEnInput').value = state.programSubtitleEn || '';
         renderSettingsUsersList();
         populateVisibilityCheckboxes();
         renderAdminSuggestionsList();
@@ -2218,6 +2231,18 @@ function setupEventListeners() {
 
     document.getElementById('settingsProgramSubtitleInput').addEventListener('input', () => {
         state.programSubtitle = document.getElementById('settingsProgramSubtitleInput').value;
+        saveState();
+        applyProgramTitle();
+    });
+
+    document.getElementById('settingsProgramTitleEnInput').addEventListener('input', () => {
+        state.programTitleEn = document.getElementById('settingsProgramTitleEnInput').value;
+        saveState();
+        applyProgramTitle();
+    });
+
+    document.getElementById('settingsProgramSubtitleEnInput').addEventListener('input', () => {
+        state.programSubtitleEn = document.getElementById('settingsProgramSubtitleEnInput').value;
         saveState();
         applyProgramTitle();
     });
@@ -2578,6 +2603,12 @@ function setupEventListeners() {
 
             const programSubtitleInput = document.getElementById('settingsProgramSubtitleInput');
             if (programSubtitleInput) state.programSubtitle = programSubtitleInput.value.trim();
+
+            const programTitleEnInput = document.getElementById('settingsProgramTitleEnInput');
+            if (programTitleEnInput) state.programTitleEn = programTitleEnInput.value.trim();
+
+            const programSubtitleEnInput = document.getElementById('settingsProgramSubtitleEnInput');
+            if (programSubtitleEnInput) state.programSubtitleEn = programSubtitleEnInput.value.trim();
             
             // Button visibility checkboxes
             const btnVisibilityToggles = [
@@ -2637,6 +2668,8 @@ function setupEventListeners() {
             const settingsData = {
                 programTitle: state.programTitle || '',
                 programSubtitle: state.programSubtitle || '',
+                programTitleEn: state.programTitleEn || '',
+                programSubtitleEn: state.programSubtitleEn || '',
                 customProducts: state.customProducts || [],
                 tutorialLinks: state.tutorialLinks || [],
                 customTutorials: state.customTutorials || [],
@@ -2695,6 +2728,8 @@ function setupEventListeners() {
                     }
                     if (data.programTitle !== undefined) state.programTitle = data.programTitle;
                     if (data.programSubtitle !== undefined) state.programSubtitle = data.programSubtitle;
+                    if (data.programTitleEn !== undefined) state.programTitleEn = data.programTitleEn;
+                    if (data.programSubtitleEn !== undefined) state.programSubtitleEn = data.programSubtitleEn;
                     if (data.lockTheme !== undefined) state.lockTheme = data.lockTheme;
                     if (data.lockedTheme !== undefined) state.lockedTheme = data.lockedTheme;
                     if (data.showProductList !== undefined) state.showProductList = data.showProductList;
@@ -3660,32 +3695,42 @@ const DEFAULT_SUBTITLES = { ar: translations.ar.subtitle, en: translations.en.su
 
 function applyProgramTitle() {
     const defaultAr = "حاسبة الدهمشي الذكية";
-    const defaultEn = "Al-Dahmashy Smart Calculator";
-    const customTitle = state.programTitle ? state.programTitle.trim() : "";
+    const defaultEn = "Al Dahmashy Smart Calculator";
     const lang = state.language || 'ar';
-    const displayTitle = customTitle || (lang === 'ar' ? defaultAr : defaultEn);
+    // Arabic and English each have their own custom text. An Arabic custom text is never shown in
+    // English mode (it falls back to the English default) unless it contains no Arabic letters.
+    const hasArabic = s => /[\u0600-\u06FF]/.test(s);
+    const customAr = state.programTitle ? state.programTitle.trim() : "";
+    const customEnOwn = state.programTitleEn ? state.programTitleEn.trim() : "";
+    const customEn = customEnOwn || (customAr && !hasArabic(customAr) ? customAr : "");
+    const customTitle = lang === 'ar' ? customAr : customEn;
+    const titleAr = customAr || defaultAr;
+    const titleEn = customEn || defaultEn;
+    const displayTitle = lang === 'ar' ? titleAr : titleEn;
 
     // Update translations dictionary dynamically
-    translations.ar.title = customTitle || defaultAr;
-    translations.en.title = customTitle || defaultEn;
+    translations.ar.title = titleAr;
+    translations.en.title = titleEn;
 
-    translations.ar.aboutHeader = "حول " + (customTitle || defaultAr);
-    translations.en.aboutHeader = "About " + (customTitle || defaultEn);
+    translations.ar.aboutHeader = "حول " + titleAr;
+    translations.en.aboutHeader = "About " + titleEn;
 
-    translations.ar.calcAppLabel = `تم الحساب عبر ${customTitle || defaultAr} ✨`;
-    translations.en.calcAppLabel = `Calculated via ${customTitle || defaultEn} ✨`;
+    translations.ar.calcAppLabel = `تم الحساب عبر ${titleAr} ✨`;
+    translations.en.calcAppLabel = `Calculated via ${titleEn} ✨`;
 
     // Update document title
     if (customTitle) {
         document.title = customTitle + (lang === 'ar' ? ' الاحترافية للمبيعات' : ' - Professional Sales');
     } else {
-        document.title = lang === 'ar' ? 'حاسبة الدهمشي الذكية الاحترافية للمبيعات' : 'Al-Dahmashy Smart Calculator - Professional Sales';
+        document.title = lang === 'ar' ? 'حاسبة الدهمشي الذكية الاحترافية للمبيعات' : 'Al Dahmashy Smart Calculator - Professional Sales';
     }
 
     // Subtitle line under the title (custom or default per language)
-    const customSubtitle = state.programSubtitle ? state.programSubtitle.trim() : "";
-    translations.ar.subtitle = customSubtitle || DEFAULT_SUBTITLES.ar;
-    translations.en.subtitle = customSubtitle || DEFAULT_SUBTITLES.en;
+    const subAr = state.programSubtitle ? state.programSubtitle.trim() : "";
+    const subEnOwn = state.programSubtitleEn ? state.programSubtitleEn.trim() : "";
+    const subEn = subEnOwn || (subAr && !hasArabic(subAr) ? subAr : "");
+    translations.ar.subtitle = subAr || DEFAULT_SUBTITLES.ar;
+    translations.en.subtitle = subEn || DEFAULT_SUBTITLES.en;
     const mainSubtitleEl = document.getElementById('mainProgramSubtitle');
     if (mainSubtitleEl) mainSubtitleEl.textContent = translations[lang].subtitle;
 
@@ -3707,7 +3752,7 @@ function applyProgramTitle() {
         if (customTitle) {
             aboutBodyTitleEl.textContent = customTitle + (lang === 'ar' ? ' الاحترافية للمبيعات' : ' - Professional Sales');
         } else {
-            aboutBodyTitleEl.textContent = lang === 'ar' ? 'حاسبة الدهمشي الذكية الاحترافية للمبيعات' : 'Al-Dahmashy Smart Calculator - Professional Sales';
+            aboutBodyTitleEl.textContent = lang === 'ar' ? 'حاسبة الدهمشي الذكية الاحترافية للمبيعات' : 'Al Dahmashy Smart Calculator - Professional Sales';
         }
     }
 
@@ -3715,9 +3760,9 @@ function applyProgramTitle() {
     const aboutFooterCopyrightEl = document.getElementById('aboutFooterCopyright');
     if (aboutFooterCopyrightEl) {
         if (lang === 'ar') {
-            aboutFooterCopyrightEl.textContent = `${customTitle || defaultAr} فكرة وتصميم وإنشاء يوسف عيد الدهمشي العنزي © 2026`;
+            aboutFooterCopyrightEl.textContent = `${titleAr} فكرة وتصميم وإنشاء يوسف عيد الدهمشي العنزي © 2026`;
         } else {
-            aboutFooterCopyrightEl.textContent = `${customTitle || defaultEn} - Idea, Design & Creation by Yousef Eid Al-Dahmashy Al-Anazi © 2026`;
+            aboutFooterCopyrightEl.textContent = `${titleEn} - Idea, Design & Creation by Yousef Eid Al Dahmashy Al-Anazi © 2026`;
         }
     }
 }
