@@ -1648,7 +1648,7 @@ function renderQuotation() {
         group.products.forEach(p => groupOriginalTotal += p.price * p.quantity);
         
         let currentPrice = groupOriginalTotal;
-        const totalQuantity = group.products.reduce((sum, p) => sum + (p.quantity || 0), 0);
+        const totalQuantity = group.products.reduce((sum, p) => sum + ((Number(p.price) || 0) > 0 ? (Number(p.quantity) || 0) : 0), 0);
         
         // Calculate group net price after discounts
         let groupNetPrice = groupOriginalTotal;
@@ -1813,7 +1813,7 @@ function renderResultsPdf() {
         group.products.forEach(p => groupOriginalTotal += p.price * p.quantity);
         grandOriginalSum += groupOriginalTotal;
         
-        const totalQuantity = group.products.reduce((sum, p) => sum + (p.quantity || 0), 0);
+        const totalQuantity = group.products.reduce((sum, p) => sum + ((Number(p.price) || 0) > 0 ? (Number(p.quantity) || 0) : 0), 0);
         
         // Products rows html
         let productsRowsHtml = '';
@@ -4258,7 +4258,7 @@ function calculate() {
 
     state.groups.forEach((group, index) => {
         let groupOriginalTotal = 0;
-        const totalQuantity = group.products.reduce((sum, p) => sum + (p.quantity || 0), 0);
+        const totalQuantity = group.products.reduce((sum, p) => sum + ((Number(p.price) || 0) > 0 ? (Number(p.quantity) || 0) : 0), 0);
 
         // Calculate group original total
         group.products.forEach(product => {
@@ -4644,7 +4644,7 @@ function exportCSV() {
         group.products.forEach(p => groupOriginalTotal += (p.price || 0) * (p.quantity || 0));
         
         let currentPrice = groupOriginalTotal;
-        const totalQuantity = group.products.reduce((sum, p) => sum + (p.quantity || 0), 0);
+        const totalQuantity = group.products.reduce((sum, p) => sum + ((Number(p.price) || 0) > 0 ? (Number(p.quantity) || 0) : 0), 0);
         
         // Calculate group net price after discounts
         if (group.discounts.length > 0 && groupOriginalTotal > 0) {
@@ -4886,7 +4886,7 @@ function generateTextReport() {
         report += `💰 *${translations[lang].shareOriginalTotal}* ${formatNumber(groupOriginalTotal)} ${currency}\n`;
 
         let currentPrice = groupOriginalTotal;
-        const totalQuantity = group.products.reduce((sum, p) => sum + (p.quantity || 0), 0);
+        const totalQuantity = group.products.reduce((sum, p) => sum + ((Number(p.price) || 0) > 0 ? (Number(p.quantity) || 0) : 0), 0);
 
         let groupNetPrice = groupOriginalTotal;
         if (group.discounts.length > 0 && groupOriginalTotal > 0) {

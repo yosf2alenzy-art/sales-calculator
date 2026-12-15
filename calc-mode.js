@@ -1,119 +1,148 @@
 // =====================================================================
-// وضع الحاسبة — Calculator Mode
-// A calculator-style view over the same data as the detailed view:
-// every line typed here becomes a product / discount / group in state.groups.
-// Keys:  price × qty =  → product line      |  n  خصم %  → percent discount
-//        n  خصم ثابت   → fixed discount/unit |  مجموعة +  → start a new group
-//        n  سعر نهائي  → reverse discount    |  ⌫ undo, C clear all, ضريبة toggles VAT
+// وضع الحاسبة — Calculator Mode (v2)
+// A calculator-style view over the same data as the detailed view.
+//
+// Two ways to enter a product, both writing to state.groups:
+//   1) Step buttons: الكمية (1) → السعر (2) → الخصم (3) → الخصم الثابت (when needed),
+//      each opening a small input sheet.
+//   2) Keypad for fast users: price × qty =,  n خصم %,  n خصم ثابت,  مجموعة +.
+// The receipt tape is live: tap an item to rename or edit it. The dock offers
+// quote, receipt image, WhatsApp, copy, PDF, Excel, smart reader and final price.
 // =====================================================================
 (function () {
     'use strict';
 
     const MODE_KEY = 'sales_calc_view_mode';
+    const TOUR_KEY = 'sales_calc_tour_done_v1';
 
     const T = {
         ar: {
             toggle: 'وضع الحاسبة',
             back: 'الوضع المفصّل',
-            title: 'حاسبة المبيعات',
-            vat: 'ضريبة',
-            group: 'مجموعة',
-            discounts: 'خصومات',
-            totalVat: 'الإجمالي شامل الضريبة',
-            totalNoVat: 'الإجمالي',
-            typing: 'إدخال',
-            saved: 'التوفير',
-            hintStart: 'اكتب السعر ثم × الكمية ثم =',
+            vat: 'ضريبة', group: 'مجموعة', discounts: 'خصومات',
+            totalVat: 'الإجمالي شامل الضريبة', totalNoVat: 'الإجمالي',
+            typing: 'إدخال', qtyLabel: 'الكمية', saved: 'التوفير',
+            hintStart: 'ابدأ بالخطوة الأولى: الكمية',
+            hintPrice: 'الآن الخطوة الثانية: السعر',
             hintQty: 'اكتب الكمية ثم =',
-            hintNext: 'سعر جديد · خصم · مجموعة جديدة',
-            item: 'صنف',
-            unitPrice: 'سعر الوحدة',
-            disc: 'خصم',
-            perUnit: 'للوحدة',
-            effective: 'الخصم الفعلي',
-            subtotal: 'صافي',
-            beforeVat: 'قبل الضريبة',
-            vatLine: 'ضريبة',
-            grand: 'الإجمالي',
-            receipt: 'إيصال الحساب',
-            empty: 'الشريط فارغ. ابدأ بكتابة سعر المنتج.',
-            kVat: 'ضريبة',
-            kPct: 'خصم %',
-            kFixed: 'خصم ثابت',
-            kGroup: 'مجموعة +',
-            kAdd: 'أضف',
-            kReverse: 'سعر نهائي',
-            kCopy: 'نسخ',
-            kShare: 'واتساب',
+            hintNext: 'أضف خصماً، أو منتجاً جديداً، أو مجموعة جديدة',
+            item: 'صنف', disc: 'خصم', perUnit: 'للوحدة',
+            effective: 'الخصم الفعلي', subtotal: 'صافي',
+            beforeVat: 'قبل الضريبة', vatLine: 'ضريبة', grand: 'الإجمالي',
+            empty: 'الإيصال فارغ. ابدأ بالخطوة الأولى: الكمية.',
+            tapToName: 'اضغط على الصنف في الإيصال لتسميته',
+            sQty: 'الكمية', sQtySub: 'الخطوة الأولى',
+            sPrice: 'السعر', sPriceSub: 'الخطوة الثانية',
+            sDisc: 'الخصم', sDiscSub: 'الخطوة الثالثة',
+            sFixed: 'خصم ثابت', sFixedSub: 'عند الحاجة',
+            kVat: 'ضريبة', kPct: 'خصم %', kFixed: 'خصم ثابت', kGroup: 'مجموعة +', kAdd: 'أضف',
+            dReverse: 'سعر نهائي', dQuote: 'عرض سعر', dImage: 'صورة الإيصال', dShare: 'واتساب',
+            dCopy: 'نسخ', dPdf: 'PDF', dExcel: 'إكسل', dSmart: 'القارئ الذكي',
+            shQtyTitle: 'الخطوة الأولى: الكمية', shQtyHelp: 'كم قطعة من هذا المنتج؟',
+            shPriceTitle: 'الخطوة الثانية: السعر', shPriceHelp: 'سعر القطعة الواحدة قبل الخصم',
+            shNameOpt: 'اسم الصنف (اختياري)', shNamePh: 'مثال: مكيف سبليت 18',
+            shDiscTitle: 'الخطوة الثالثة: نسب الخصم', shDiscHelp: 'أضف نسبة أو أكثر، وتُطبّق بالتتابع (نسبة فوق نسبة)',
+            shDiscAdd: 'إضافة', shDiscList: 'النسب المضافة', shDiscNone: 'لم تُضف نسب بعد',
+            shFixedTitle: 'خصم ثابت', shFixedHelp: 'مبلغ يُخصم من كل قطعة',
+            shReverseTitle: 'سعر نهائي', shReverseHelp: 'اكتب المبلغ النهائي الذي يريده العميل، ونحسب الخصم المطلوب',
+            shEditTitle: 'تعديل الصنف', shName: 'اسم الصنف', shQty: 'الكمية', shPrice: 'سعر الوحدة',
+            confirm: 'تأكيد', cancel: 'إلغاء', save: 'حفظ', del: 'حذف الصنف', next: 'التالي: السعر',
             errPctNeedsNumber: 'اكتب نسبة الخصم أولاً ثم اضغط «خصم %»',
             errFixedNeedsNumber: 'اكتب مبلغ الخصم أولاً ثم اضغط «خصم ثابت»',
             errAddFirst: 'اضغط = لإضافة المنتج أولاً',
-            errPctRange: 'نسبة الخصم يجب أن تكون أقل من 100%',
+            errPctRange: 'نسبة الخصم يجب أن تكون أكبر من 0 وأقل من 100',
             errNoProducts: 'أضف منتجاً أولاً',
-            errReverseNeeds: 'اكتب المبلغ النهائي الذي يريده العميل ثم اضغط «سعر نهائي»',
+            errValue: 'اكتب رقماً أكبر من صفر',
             errReverseHigh: 'المبلغ أكبر من السعر الأصلي',
             reverseDone: 'تم ضبط الخصم ليصبح الإجمالي',
             copied: 'تم نسخ الإيصال ✅',
             groupAdded: 'بدأت مجموعة جديدة',
             undone: 'تم التراجع عن آخر سطر',
-            vatOn: 'الضريبة مفعّلة',
-            vatOff: 'الضريبة متوقفة',
-            shortcuts: 'لوحة المفاتيح: الأرقام · * للكمية · Enter للإضافة · % للخصم · Delete للمسح · Esc للخروج'
+            vatOn: 'الضريبة مفعّلة', vatOff: 'الضريبة متوقفة',
+            imageSaved: 'تم حفظ صورة الإيصال. أرفقها في واتساب ✅',
+            imageShared: 'تم تجهيز صورة الإيصال ✅',
+            receiptOf: 'إيصال حساب',
+            program: 'سلسلة برامج الدهمشي · البرنامج رقم 1',
+            shortcuts: 'لوحة المفاتيح: الأرقام · * للكمية · Enter للإضافة · % للخصم · Delete للمسح · Esc للخروج',
+            tourSkip: 'تخطي', tourNext: 'التالي', tourDone: 'ابدأ الآن', tourOf: 'من',
+            tour: [
+                ['qty', 'الخطوة الأولى: اضغط «الكمية» واكتب عدد القطع.'],
+                ['price', 'الخطوة الثانية: اضغط «السعر» واكتب سعر القطعة، فيُضاف المنتج للإيصال مباشرة.'],
+                ['disc', 'الخطوة الثالثة: اضغط «الخصم» وأضف نسبة أو أكثر، مثل 10% ثم 5%.'],
+                ['fixed', 'عند الحاجة: خصم بمبلغ ثابت يُطرح من كل قطعة.'],
+                ['tape', 'هذا الإيصال: اضغط على أي صنف لتسميته أو تعديل كميته وسعره.'],
+                ['dock', 'ومن هنا: عرض سعر رسمي، وصورة الإيصال، وواتساب، وPDF، وإكسل، والسعر النهائي.'],
+                ['keys', 'وللسرعة: لوحة الأرقام تعمل مثل أي حاسبة: السعر × الكمية ثم =.'],
+                ['help', 'تستطيع إعادة هذا الشرح في أي وقت من زر المساعدة.']
+            ]
         },
         en: {
             toggle: 'Calculator Mode',
             back: 'Detailed View',
-            title: 'Sales Calculator',
-            vat: 'VAT',
-            group: 'Group',
-            discounts: 'Discounts',
-            totalVat: 'Total incl. VAT',
-            totalNoVat: 'Total',
-            typing: 'Input',
-            saved: 'Saved',
-            hintStart: 'Type price, then × quantity, then =',
+            vat: 'VAT', group: 'Group', discounts: 'Discounts',
+            totalVat: 'Total incl. VAT', totalNoVat: 'Total',
+            typing: 'Input', qtyLabel: 'Quantity', saved: 'Saved',
+            hintStart: 'Start with step one: Quantity',
+            hintPrice: 'Now step two: Price',
             hintQty: 'Type quantity, then =',
-            hintNext: 'New price · Discount · New group',
-            item: 'Item',
-            unitPrice: 'Unit price',
-            disc: 'Discount',
-            perUnit: 'per unit',
-            effective: 'Effective discount',
-            subtotal: 'Net',
-            beforeVat: 'Before VAT',
-            vatLine: 'VAT',
-            grand: 'Total',
-            receipt: 'Calculation Receipt',
-            empty: 'The tape is empty. Start by typing a price.',
-            kVat: 'VAT',
-            kPct: 'Disc %',
-            kFixed: 'Fixed Disc',
-            kGroup: 'Group +',
-            kAdd: 'Add',
-            kReverse: 'Final Price',
-            kCopy: 'Copy',
-            kShare: 'WhatsApp',
+            hintNext: 'Add a discount, a new product or a new group',
+            item: 'Item', disc: 'Discount', perUnit: 'per unit',
+            effective: 'Effective discount', subtotal: 'Net',
+            beforeVat: 'Before VAT', vatLine: 'VAT', grand: 'Total',
+            empty: 'The receipt is empty. Start with step one: Quantity.',
+            tapToName: 'Tap an item on the receipt to name it',
+            sQty: 'Quantity', sQtySub: 'Step 1',
+            sPrice: 'Price', sPriceSub: 'Step 2',
+            sDisc: 'Discount', sDiscSub: 'Step 3',
+            sFixed: 'Fixed Disc', sFixedSub: 'If needed',
+            kVat: 'VAT', kPct: 'Disc %', kFixed: 'Fixed', kGroup: 'Group +', kAdd: 'Add',
+            dReverse: 'Final Price', dQuote: 'Quote', dImage: 'Receipt Image', dShare: 'WhatsApp',
+            dCopy: 'Copy', dPdf: 'PDF', dExcel: 'Excel', dSmart: 'Smart Reader',
+            shQtyTitle: 'Step 1: Quantity', shQtyHelp: 'How many pieces of this product?',
+            shPriceTitle: 'Step 2: Price', shPriceHelp: 'Price of one piece before discount',
+            shNameOpt: 'Item name (optional)', shNamePh: 'e.g. Split AC 18',
+            shDiscTitle: 'Step 3: Discount rates', shDiscHelp: 'Add one or more rates; they apply in sequence',
+            shDiscAdd: 'Add', shDiscList: 'Added rates', shDiscNone: 'No rates added yet',
+            shFixedTitle: 'Fixed discount', shFixedHelp: 'Amount taken off each piece',
+            shReverseTitle: 'Final price', shReverseHelp: 'Type the final amount the client wants; we work out the discount',
+            shEditTitle: 'Edit item', shName: 'Item name', shQty: 'Quantity', shPrice: 'Unit price',
+            confirm: 'Confirm', cancel: 'Cancel', save: 'Save', del: 'Delete item', next: 'Next: Price',
             errPctNeedsNumber: 'Type the discount percent first, then press "Disc %"',
-            errFixedNeedsNumber: 'Type the discount amount first, then press "Fixed Disc"',
+            errFixedNeedsNumber: 'Type the discount amount first, then press "Fixed"',
             errAddFirst: 'Press = to add the product first',
-            errPctRange: 'Discount must be below 100%',
+            errPctRange: 'Discount must be above 0 and below 100',
             errNoProducts: 'Add a product first',
-            errReverseNeeds: 'Type the final amount the client wants, then press "Final Price"',
+            errValue: 'Enter a number greater than zero',
             errReverseHigh: 'Amount is higher than the original price',
             reverseDone: 'Discount set so the total is',
             copied: 'Receipt copied ✅',
             groupAdded: 'New group started',
             undone: 'Last line undone',
-            vatOn: 'VAT on',
-            vatOff: 'VAT off',
-            shortcuts: 'Keyboard: digits · * quantity · Enter add · % discount · Delete clear · Esc exit'
+            vatOn: 'VAT on', vatOff: 'VAT off',
+            imageSaved: 'Receipt image saved. Attach it in WhatsApp ✅',
+            imageShared: 'Receipt image ready ✅',
+            receiptOf: 'Calculation receipt',
+            program: 'Al Dahmashy Programs Series · Program No. 1',
+            shortcuts: 'Keyboard: digits · * quantity · Enter add · % discount · Delete clear · Esc exit',
+            tourSkip: 'Skip', tourNext: 'Next', tourDone: 'Start now', tourOf: 'of',
+            tour: [
+                ['qty', 'Step 1: tap "Quantity" and type the number of pieces.'],
+                ['price', 'Step 2: tap "Price" and type the unit price; the product goes straight onto the receipt.'],
+                ['disc', 'Step 3: tap "Discount" and add one or more rates, like 10% then 5%.'],
+                ['fixed', 'If needed: a fixed amount taken off each piece.'],
+                ['tape', 'This is the receipt: tap any item to name it or edit its quantity and price.'],
+                ['dock', 'From here: official quote, receipt image, WhatsApp, PDF, Excel and final price.'],
+                ['keys', 'For speed: the keypad works like any calculator: price × quantity, then =.'],
+                ['help', 'You can replay this guide any time from the help button.']
+            ]
         }
     };
 
     // ---------- input state (local to this view) ----------
-    let buffer = '';          // digits being typed
-    let pendingPrice = null;  // price waiting for a quantity after ×
-    let lastAddedKey = null;  // used to animate the newest tape line
+    let buffer = '';          // digits typed on the keypad
+    let pendingPrice = null;  // keypad: price waiting for a quantity after ×
+    let pendingQty = null;    // steps: quantity chosen in step 1, waiting for a price
+    let lastAddedKey = null;  // animates the newest tape line
 
     const L = () => (state.language === 'en' ? 'en' : 'ar');
     const t = key => T[L()][key];
@@ -123,30 +152,33 @@
         return isNaN(n) ? 0 : n;
     };
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const $ = id => document.getElementById(id);
+    const appName = () => (translations[L()] && translations[L()].title) || (L() === 'ar' ? 'حاسبة الدهمشي الذكية' : 'Al Dahmashy Smart Calculator');
+    const isOpen = () => { const r = $('calcModeOverlay'); return r && !r.hidden; };
 
     // ---------- pure computation, same rules as calculate() ----------
     function compute() {
         let original = 0, net = 0;
         const groups = (state.groups || []).map((g, gi) => {
-            const products = (g.products || []).filter(p => num(p.price) > 0);
+            const all = g.products || [];
+            const products = all.filter(p => num(p.price) > 0);
             const totalQty = products.reduce((s, p) => s + (num(p.quantity) || 0), 0);
             let gOriginal = 0;
             const lines = [];
-            products.forEach((p, pi) => {
+            all.forEach((p, pi) => {
+                if (!(num(p.price) > 0)) return;
                 const price = num(p.price), qty = num(p.quantity) || 0;
                 const total = price * qty;
                 gOriginal += total;
-                lines.push({ kind: 'product', key: 'p' + p.id, name: (p.name || '').trim() || `${t('item')} ${pi + 1}`, price, qty, total });
+                const named = !!(p.name || '').trim();
+                lines.push({ kind: 'product', key: 'p' + p.id, gid: g.id, pid: p.id, named, name: named ? p.name.trim() : `${t('item')} ${pi + 1}`, price, qty, total });
             });
             let current = gOriginal;
-            let pctCount = 0;
             if (gOriginal > 0) {
                 (g.discounts || []).forEach(d => {
                     const start = current;
-                    let amount;
-                    let label;
+                    let amount, label;
                     if (d.type === 'percent') {
-                        pctCount++;
                         amount = preciseRound(start * ((Number(d.value) || 0) / 100));
                         label = `${t('disc')} ${formatNumberForVatLabel(Number(d.value) || 0)}%`;
                     } else {
@@ -157,7 +189,6 @@
                     lines.push({ kind: 'discount', key: 'd' + d.id, label, amount });
                 });
             }
-            const effective = gOriginal > 0 ? ((gOriginal - current) / gOriginal) * 100 : 0;
             original += gOriginal;
             net += current;
             return {
@@ -167,9 +198,9 @@
                 original: gOriginal,
                 net: current,
                 showEffective: (g.discounts || []).length > 1 && gOriginal > 0,
-                effective,
+                effective: gOriginal > 0 ? ((gOriginal - current) / gOriginal) * 100 : 0,
                 discountCount: (g.discounts || []).length,
-                hasPct: pctCount > 0
+                hasProducts: products.length > 0
             };
         });
         net = preciseRound(net);
@@ -187,62 +218,56 @@
         }
         return state.groups[state.groups.length - 1];
     }
-
-    function isBlankProduct(p) {
-        return !(p.name && String(p.name).trim()) && !(num(p.price) > 0);
-    }
+    const isBlankProduct = p => !(p.name && String(p.name).trim()) && !(num(p.price) > 0);
+    const groupHasProducts = g => (g.products || []).some(p => num(p.price) > 0);
 
     function commit(toastMsg) {
         saveState();
         renderGroups();
-        calculate();
-        render();
+        calculate();          // wrapped in setup(): also re-renders this view
         if (toastMsg) showToast(toastMsg);
     }
 
-    function addProduct(price, qty) {
+    function addProduct(price, qty, name) {
         const g = currentGroup();
         g.products = (g.products || []).filter(p => !isBlankProduct(p));
         const id = generateId();
-        g.products.push({ id, name: '', price, quantity: qty });
+        g.products.push({ id, name: name || '', price, quantity: qty });
         lastAddedKey = 'p' + id;
         commit();
     }
 
-    function addDiscount(type, value) {
+    function addDiscounts(list) {
         const g = currentGroup();
-        const hasProducts = (g.products || []).some(p => num(p.price) > 0);
-        if (!hasProducts) return flash(t('errNoProducts'));
+        if (!groupHasProducts(g)) { flash(t('errNoProducts')); return false; }
         g.discounts = g.discounts || [];
-        const id = generateId();
-        g.discounts.push({ id, type, value });
+        list.forEach(({ type, value }) => {
+            const id = generateId();
+            g.discounts.push({ id, type, value });
+            lastAddedKey = 'd' + id;
+        });
         g.activePresetId = '';
-        lastAddedKey = 'd' + id;
         commit();
+        return true;
     }
 
     function newGroup() {
         const g = currentGroup();
-        if (!(g.products || []).some(p => num(p.price) > 0)) return flash(t('errNoProducts'));
-        const idx = state.groups.length;
-        state.groups.push({ id: generateId(), name: getGroupName(idx, L()), products: [], discounts: [], activePresetId: '', collapsed: false });
+        if (!groupHasProducts(g)) return flash(t('errNoProducts'));
+        state.groups.push({ id: generateId(), name: getGroupName(state.groups.length, L()), products: [], discounts: [], activePresetId: '', collapsed: false });
         commit(t('groupAdded'));
     }
 
     function undo() {
         if (buffer) { buffer = buffer.slice(0, -1); return render(); }
         if (pendingPrice !== null) { buffer = String(pendingPrice); pendingPrice = null; return render(); }
+        if (pendingQty !== null) { pendingQty = null; return render(); }
         const g = currentGroup();
         const products = (g.products || []).filter(p => !isBlankProduct(p));
-        if ((g.discounts || []).length > 0) {
-            g.discounts.pop();
-        } else if (products.length > 0) {
-            g.products = products.slice(0, -1);
-        } else if (state.groups.length > 1) {
-            state.groups.pop();
-        } else {
-            return;
-        }
+        if ((g.discounts || []).length > 0) g.discounts.pop();
+        else if (products.length > 0) g.products = products.slice(0, -1);
+        else if (state.groups.length > 1) state.groups.pop();
+        else return;
         commit(t('undone'));
     }
 
@@ -252,10 +277,9 @@
         commit(state.applyVat ? t('vatOn') : t('vatOff'));
     }
 
-    function reverse() {
-        const target = num(buffer);
+    function applyReverse(target) {
         const r = compute();
-        if (!(target > 0)) return flash(t('errReverseNeeds'));
+        if (!(target > 0)) return flash(t('errValue'));
         if (!(r.original > 0)) return flash(t('errNoProducts'));
         const netTarget = state.applyVat && state.vatRate > 0 ? target / (1 + state.vatRate / 100) : target;
         const pct = ((r.original - netTarget) / r.original) * 100;
@@ -268,12 +292,12 @@
         showToast(`${t('reverseDone')} ${fmt(compute().final)} ${getActiveCurrency()}`);
     }
 
-    // ---------- key handling ----------
+    // ---------- keypad ----------
     function press(k) {
         if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) { /* ignore */ } }
         if (/^[0-9]$/.test(k) || k === '00') {
             if (buffer.replace('.', '').length >= 12) return;
-            if (buffer === '0' && k !== '.') buffer = '';
+            if (buffer === '0') buffer = '';
             buffer += (k === '00' && buffer === '') ? '0' : k;
             return render();
         }
@@ -283,28 +307,27 @@
                 return render();
             case 'back': return undo();
             case 'clear': {
-                buffer = ''; pendingPrice = null;
-                const btn = document.getElementById('btnResetCalculation');
+                buffer = ''; pendingPrice = null; pendingQty = null;
+                const btn = $('btnResetCalculation');
                 if (btn) btn.click();
                 return render();
             }
-            case 'times': {
-                if (!buffer) return flash(t('hintStart'));
+            case 'times':
+                if (!buffer) return flash(t('hintQty'));
                 if (pendingPrice !== null) return flash(t('errAddFirst'));
                 pendingPrice = num(buffer); buffer = '';
                 return render();
-            }
             case 'add': {
                 if (pendingPrice !== null) {
-                    const qty = buffer ? num(buffer) : 1;
-                    const price = pendingPrice;
+                    const qty = buffer ? num(buffer) : 1, price = pendingPrice;
                     pendingPrice = null; buffer = '';
                     if (price > 0 && qty > 0) addProduct(price, qty); else render();
                     return;
                 }
                 if (buffer) {
-                    const price = num(buffer); buffer = '';
-                    if (price > 0) addProduct(price, 1); else render();
+                    const price = num(buffer), qty = pendingQty || 1;
+                    buffer = ''; pendingQty = null;
+                    if (price > 0) addProduct(price, qty); else render();
                     return;
                 }
                 return flash(t('hintStart'));
@@ -315,45 +338,243 @@
                 const v = num(buffer);
                 if (!(v > 0) || v >= 100) return flash(t('errPctRange'));
                 buffer = '';
-                return addDiscount('percent', v);
+                return addDiscounts([{ type: 'percent', value: v }]);
             }
             case 'fixed': {
                 if (pendingPrice !== null) return flash(t('errAddFirst'));
                 if (!buffer) return flash(t('errFixedNeedsNumber'));
-                const v = num(buffer);
-                buffer = '';
-                if (v > 0) return addDiscount('fixed', v);
+                const v = num(buffer); buffer = '';
+                if (v > 0) return addDiscounts([{ type: 'fixed', value: v }]);
                 return render();
             }
             case 'group':
                 if (pendingPrice !== null || buffer) return flash(t('errAddFirst'));
                 return newGroup();
             case 'vat': return toggleVat();
-            case 'reverse':
-                if (pendingPrice !== null) return flash(t('errAddFirst'));
-                return reverse();
-            case 'copy': return copyReceipt();
-            case 'share': return shareReceipt();
         }
     }
 
     function flash(msg) {
-        const el = document.getElementById('cmHint');
-        if (el) {
-            el.textContent = msg;
-            el.classList.remove('cm-hint-warn');
-            void el.offsetWidth;
-            el.classList.add('cm-hint-warn');
-        }
-        const disp = document.getElementById('cmDisplay');
+        const el = $('cmHint');
+        if (el) { el.textContent = msg; el.classList.remove('cm-hint-warn'); void el.offsetWidth; el.classList.add('cm-hint-warn'); }
+        const disp = $('cmDisplay');
         if (disp) { disp.classList.remove('cm-shake'); void disp.offsetWidth; disp.classList.add('cm-shake'); }
+        return false;
     }
 
-    // ---------- receipt text (copy / WhatsApp) ----------
+    // ---------- input sheet ----------
+    // cfg: { title, help, fields:[{key,label,type:'num'|'text',value,placeholder}], chips:[...],
+    //        list:true (discount list), primary, secondary:{label,danger,onClick}, onConfirm(values,list) }
+    let sheetCfg = null, sheetList = [];
+
+    function openSheet(cfg) {
+        sheetCfg = cfg;
+        sheetList = [];
+        $('cmSheetTitle').textContent = cfg.title;
+        $('cmSheetHelp').textContent = cfg.help || '';
+        const fields = $('cmSheetFields');
+        fields.innerHTML = cfg.fields.map(f => `
+            <label class="cm-field${cfg.list ? ' cm-field-rate' : ''}">
+                <span>${esc(f.label)}</span>
+                <span class="cm-field-row">
+                    <input id="cmF_${f.key}" type="text" ${f.type === 'num' ? 'inputmode="decimal" dir="ltr" class="cm-num"' : ''}
+                        autocomplete="off" placeholder="${esc(f.placeholder || '')}" value="${esc(f.value === undefined || f.value === null ? '' : f.value)}">
+                    ${cfg.list ? `<button type="button" class="cm-rate-add" id="cmSheetAddRate"><i class="fa-solid fa-plus"></i> ${t('shDiscAdd')}</button>` : ''}
+                </span>
+            </label>`).join('');
+        if (cfg.list) $('cmSheetAddRate').addEventListener('click', addRatesFromInput);
+        const chips = $('cmSheetChips');
+        chips.innerHTML = (cfg.chips || []).map(c => `<button type="button" class="cm-chip" data-chip="${c}">${c}${cfg.list ? '%' : ''}</button>`).join('');
+        chips.hidden = !(cfg.chips && cfg.chips.length);
+        $('cmSheetListWrap').hidden = !cfg.list;
+        $('cmSheetListTitle').textContent = t('shDiscList');
+        $('cmSheetPrimary').textContent = cfg.primary || t('confirm');
+        $('cmSheetCancel').textContent = t('cancel');
+        const sec = $('cmSheetSecondary');
+        if (cfg.secondary) { sec.hidden = false; sec.textContent = cfg.secondary.label; sec.classList.toggle('danger', !!cfg.secondary.danger); }
+        else sec.hidden = true;
+        $('cmSheetError').textContent = '';
+        renderSheetList();
+        const sheet = $('cmSheet');
+        sheet.hidden = false;
+        sheet.setAttribute('dir', L() === 'ar' ? 'rtl' : 'ltr');
+        requestAnimationFrame(() => sheet.classList.add('open'));
+        const first = fields.querySelector('input');
+        if (first) setTimeout(() => { first.focus(); first.select(); }, 200);
+    }
+
+    function closeSheet() {
+        const sheet = $('cmSheet');
+        sheet.classList.remove('open');
+        setTimeout(() => { if (!sheet.classList.contains('open')) sheet.hidden = true; }, 220);
+        sheetCfg = null;
+        render();
+    }
+
+    function sheetValues() {
+        const out = {};
+        (sheetCfg.fields || []).forEach(f => { out[f.key] = $('cmF_' + f.key).value; });
+        return out;
+    }
+
+    function sheetError(msg) {
+        const el = $('cmSheetError');
+        el.textContent = msg;
+        el.classList.remove('cm-hint-warn'); void el.offsetWidth; el.classList.add('cm-hint-warn');
+    }
+
+    // discount sheet: several rates typed one by one, from chips, or as "10+5+2"
+    function parseRates(text) {
+        return toEnglishDigits(String(text || '')).split(/[+،,\s]+/).map(s => parseFloat(s)).filter(v => !isNaN(v));
+    }
+    function addRatesFromInput() {
+        const input = $('cmF_rate');
+        if (!input) return true;
+        const vals = parseRates(input.value);
+        if (!vals.length) return true;
+        if (vals.some(v => !(v > 0) || v >= 100)) { sheetError(t('errPctRange')); return false; }
+        sheetList.push(...vals);
+        input.value = '';
+        $('cmSheetError').textContent = '';
+        renderSheetList();
+        input.focus();
+        return true;
+    }
+    function renderSheetList() {
+        const wrap = $('cmSheetList');
+        if (!sheetList.length) { wrap.innerHTML = `<span class="cm-sheet-empty">${t('shDiscNone')}</span>`; return; }
+        const arrow = L() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right';
+        wrap.innerHTML = sheetList.map((v, i) => `${i > 0 ? `<i class="fa-solid ${arrow} cm-rate-arrow"></i>` : ''}<span class="cm-rate"><b>${formatNumberForVatLabel(v)}%</b><button type="button" data-rm="${i}" aria-label="remove">×</button></span>`).join('');
+    }
+
+    function sheetConfirm() {
+        if (!sheetCfg) return;
+        if (sheetCfg.list && !addRatesFromInput()) return;
+        const cfg = sheetCfg;
+        const res = cfg.onConfirm(sheetValues(), sheetList.slice());
+        if (res !== false && sheetCfg === cfg) closeSheet();
+    }
+
+    // ---------- the steps ----------
+    function stepQty() {
+        openSheet({
+            title: t('shQtyTitle'), help: t('shQtyHelp'),
+            fields: [{ key: 'qty', label: t('shQty'), type: 'num', value: pendingQty || '', placeholder: '1' }],
+            chips: [1, 2, 3, 4, 5, 10],
+            primary: t('next'),
+            onConfirm: v => {
+                const q = v.qty.trim() === '' ? 1 : num(v.qty);
+                if (!(q > 0)) { sheetError(t('errValue')); return false; }
+                pendingQty = q;
+                closeSheet();
+                setTimeout(stepPrice, 240);
+            }
+        });
+    }
+
+    function stepPrice() {
+        openSheet({
+            title: t('shPriceTitle'),
+            help: t('shPriceHelp') + (pendingQty ? ` · ${t('shQty')}: ${pendingQty}` : ''),
+            fields: [
+                { key: 'price', label: t('shPrice'), type: 'num', value: buffer || '', placeholder: '0.00' },
+                { key: 'name', label: t('shNameOpt'), type: 'text', placeholder: t('shNamePh') }
+            ],
+            onConfirm: v => {
+                const price = num(v.price);
+                if (!(price > 0)) { sheetError(t('errValue')); return false; }
+                const qty = pendingQty || 1;
+                pendingQty = null; buffer = ''; pendingPrice = null;
+                addProduct(price, qty, (v.name || '').trim());
+            }
+        });
+    }
+
+    function stepDisc() {
+        if (!groupHasProducts(currentGroup())) return flash(t('errNoProducts'));
+        openSheet({
+            title: t('shDiscTitle'), help: t('shDiscHelp'),
+            fields: [{ key: 'rate', label: '%', type: 'num', placeholder: '10' }],
+            chips: [2, 5, 10, 15, 20, 25],
+            list: true,
+            onConfirm: (v, list) => {
+                if (!list.length) { sheetError(t('errValue')); return false; }
+                addDiscounts(list.map(value => ({ type: 'percent', value })));
+            }
+        });
+    }
+
+    function stepFixed() {
+        if (!groupHasProducts(currentGroup())) return flash(t('errNoProducts'));
+        openSheet({
+            title: t('shFixedTitle'), help: t('shFixedHelp'),
+            fields: [{ key: 'amount', label: `${getActiveCurrency()} ${t('perUnit')}`, type: 'num', placeholder: '50' }],
+            onConfirm: v => {
+                const a = num(v.amount);
+                if (!(a > 0)) { sheetError(t('errValue')); return false; }
+                addDiscounts([{ type: 'fixed', value: a }]);
+            }
+        });
+    }
+
+    function openReverse() {
+        const r = compute();
+        if (!(r.original > 0)) return flash(t('errNoProducts'));
+        openSheet({
+            title: t('shReverseTitle'), help: t('shReverseHelp'),
+            fields: [{ key: 'target', label: `${state.applyVat ? t('totalVat') : t('totalNoVat')} (${getActiveCurrency()})`, type: 'num', value: buffer || '', placeholder: fmt(r.final) }],
+            onConfirm: v => {
+                const target = num(v.target);
+                if (!(target > 0)) { sheetError(t('errValue')); return false; }
+                const netTarget = state.applyVat && state.vatRate > 0 ? target / (1 + state.vatRate / 100) : target;
+                if (netTarget > r.original + 0.001) { sheetError(t('errReverseHigh')); return false; }
+                applyReverse(target);
+            }
+        });
+    }
+
+    function editProduct(gid, pid) {
+        const g = (state.groups || []).find(x => String(x.id) === String(gid));
+        const p = g && (g.products || []).find(x => String(x.id) === String(pid));
+        if (!p) return;
+        openSheet({
+            title: t('shEditTitle'), help: '',
+            fields: [
+                { key: 'name', label: t('shName'), type: 'text', value: p.name || '', placeholder: t('shNamePh') },
+                { key: 'qty', label: t('shQty'), type: 'num', value: p.quantity },
+                { key: 'price', label: t('shPrice'), type: 'num', value: p.price }
+            ],
+            primary: t('save'),
+            secondary: {
+                label: t('del'), danger: true,
+                onClick: () => {
+                    g.products = g.products.filter(x => x.id !== p.id);
+                    if (!groupHasProducts(g)) g.discounts = [];
+                    closeSheet();
+                    commit();
+                }
+            },
+            onConfirm: v => {
+                const price = num(v.price), qty = num(v.qty);
+                if (!(price > 0) || !(qty > 0)) { sheetError(t('errValue')); return false; }
+                p.name = (v.name || '').trim(); p.price = price; p.quantity = qty;
+                lastAddedKey = 'p' + p.id;
+                commit();
+            }
+        });
+    }
+
+    // ---------- dock actions ----------
+    function clickExisting(id) {
+        if (!(compute().original > 0)) return flash(t('errNoProducts'));
+        const btn = $(id);
+        if (btn) btn.click();
+    }
+
     function receiptText() {
         const r = compute();
         const cur = getActiveCurrency();
-        const out = [`🧾 ${translations[L()].title || ''}`.trim(), '━━━━━━━━━━━━━━'];
+        const out = [`🧾 ${appName()}`, '━━━━━━━━━━━━━━'];
         r.groups.forEach(g => {
             if (!g.lines.length) return;
             if (r.groups.length > 1) out.push(`▸ ${g.name}`);
@@ -374,15 +595,12 @@
     }
 
     function copyReceipt() {
-        const r = compute();
-        if (!(r.original > 0)) return flash(t('errNoProducts'));
+        if (!(compute().original > 0)) return flash(t('errNoProducts'));
         const text = receiptText();
         const done = () => showToast(t('copied'));
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
-        } else fallbackCopy(text, done);
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+        else fallbackCopy(text, done);
     }
-
     function fallbackCopy(text, done) {
         const ta = document.createElement('textarea');
         ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
@@ -391,67 +609,240 @@
         ta.remove();
     }
 
-    function shareReceipt() {
-        const r = compute();
-        if (!(r.original > 0)) return flash(t('errNoProducts'));
+    function shareText() {
+        if (!(compute().original > 0)) return flash(t('errNoProducts'));
         if (typeof triggerUsageStats === 'function') triggerUsageStats();
         window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(receiptText()), '_blank', 'noopener');
     }
 
-    // ---------- rendering ----------
-    function render() {
-        const root = document.getElementById('calcModeOverlay');
-        if (!root || root.hidden) return;
+    // ---------- receipt image (drawn on a canvas, branded) ----------
+    async function drawReceipt() {
         const r = compute();
         const cur = getActiveCurrency();
-        const g = state.groups[state.groups.length - 1];
-        const gr = r.groups[r.groups.length - 1] || { discountCount: 0 };
+        const rtl = L() === 'ar';
+        const primary = (getComputedStyle(document.body).getPropertyValue('--primary') || '').trim() || '#d4af37';
+        const W = 720, S = 2, PAD = 44;
+        const font = (w, s) => `${w} ${s}px 'IBM Plex Sans Arabic', 'Tajawal', sans-serif`;
+        try { await document.fonts.ready; } catch (e) { /* ignore */ }
 
-        // static labels
+        const rows = [];
+        const multi = r.groups.length > 1;
+        r.groups.forEach(g => {
+            if (!g.lines.length) return;
+            if (multi) rows.push({ type: 'group', text: g.name, h: 44 });
+            g.lines.forEach(l => {
+                if (l.kind === 'product') rows.push({ type: 'product', name: l.name, meta: `${fmt(l.price)} × ${l.qty}`, val: fmt(l.total), h: 62 });
+                else rows.push({ type: 'disc', name: l.label, val: '−' + fmt(l.amount), h: 42 });
+            });
+            if (g.showEffective) rows.push({ type: 'eff', text: `${t('effective')} ${g.effective.toFixed(2)}%`, h: 34 });
+            rows.push({ type: 'sub', name: multi ? g.name : t('subtotal'), val: fmt(g.net), h: 50 });
+        });
+        const HEADER = 140;
+        const smallCount = (state.applyVat ? 2 : 0) + (r.saved > 0 ? 1 : 0);
+        const H = HEADER + 24 + rows.reduce((s, x) => s + x.h, 0) + 24 + smallCount * 32 + 14 + 76 + 90;
+
+        const c = document.createElement('canvas');
+        c.width = W * S; c.height = H * S;
+        const ctx = c.getContext('2d');
+        ctx.scale(S, S);
+        ctx.direction = rtl ? 'rtl' : 'ltr';
+        ctx.textBaseline = 'middle';
+        const startX = rtl ? W - PAD : PAD, endX = rtl ? PAD : W - PAD;
+        const alignStart = rtl ? 'right' : 'left', alignEnd = rtl ? 'left' : 'right';
+        const numText = (txt, x, y, align) => { ctx.save(); ctx.direction = 'ltr'; ctx.textAlign = align; ctx.fillText(txt, x, y); ctx.restore(); };
+        const rule = (yy, dashed, color, width = 1) => {
+            ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width;
+            if (dashed) ctx.setLineDash([6, 5]);
+            ctx.beginPath(); ctx.moveTo(PAD, yy); ctx.lineTo(W - PAD, yy); ctx.stroke(); ctx.restore();
+        };
+
+        ctx.fillStyle = '#fffdf7';
+        ctx.fillRect(0, 0, W, H);
+        const grad = ctx.createLinearGradient(0, 0, W, HEADER);
+        grad.addColorStop(0, '#111318'); grad.addColorStop(1, '#24272e');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, HEADER);
+        ctx.fillStyle = primary;
+        ctx.fillRect(0, HEADER - 6, W, 6);
+        ctx.fillStyle = primary;
+        ctx.font = font(800, 34);
+        ctx.textAlign = alignStart;
+        ctx.fillText(appName(), startX, 54);
+        ctx.fillStyle = 'rgba(255,255,255,0.72)';
+        ctx.font = font(500, 18);
+        const now = new Date();
+        const p2 = n => String(n).padStart(2, '0');
+        const dateStr = `${now.getFullYear()}/${p2(now.getMonth() + 1)}/${p2(now.getDate())}  ${p2(now.getHours())}:${p2(now.getMinutes())}`;
+        ctx.fillText(t('receiptOf'), startX, 96);
+        const labelW = ctx.measureText(t('receiptOf') + '   ').width;
+        numText(dateStr, rtl ? startX - labelW : startX + labelW, 96, alignStart);
+
+        let y = HEADER + 24;
+        rows.forEach(row => {
+            const mid = y + row.h / 2;
+            if (row.type === 'group') {
+                ctx.fillStyle = '#a16207'; ctx.font = font(800, 17); ctx.textAlign = 'center';
+                ctx.fillText(row.text, W / 2, mid);
+            } else if (row.type === 'product') {
+                ctx.fillStyle = '#1f2937'; ctx.font = font(700, 21); ctx.textAlign = alignStart;
+                ctx.fillText(row.name, startX, mid - 10);
+                ctx.fillStyle = '#9ca3af'; ctx.font = font(500, 16);
+                numText(row.meta, startX, mid + 15, alignStart);
+                ctx.fillStyle = '#111827'; ctx.font = font(700, 21);
+                numText(row.val, endX, mid - 10, alignEnd);
+                rule(y + row.h, true, '#ebe6da');
+            } else if (row.type === 'disc') {
+                ctx.fillStyle = '#be123c'; ctx.font = font(600, 19); ctx.textAlign = alignStart;
+                ctx.fillText(row.name, startX, mid);
+                numText(row.val, endX, mid, alignEnd);
+                rule(y + row.h, true, '#ebe6da');
+            } else if (row.type === 'eff') {
+                ctx.fillStyle = '#047857'; ctx.font = font(700, 16); ctx.textAlign = alignStart;
+                ctx.fillText(row.text, startX, mid);
+            } else if (row.type === 'sub') {
+                rule(y + 4, true, '#cfc7b4');
+                ctx.fillStyle = '#111827'; ctx.font = font(800, 21); ctx.textAlign = alignStart;
+                ctx.fillText(row.name, startX, mid + 2);
+                numText(row.val, endX, mid + 2, alignEnd);
+            }
+            y += row.h;
+        });
+
+        y += 12; rule(y, false, '#cfc7b4', 3); y += 12;
+        const small = (label, val) => {
+            ctx.fillStyle = '#6b7280'; ctx.font = font(500, 18); ctx.textAlign = alignStart;
+            ctx.fillText(label, startX, y + 16);
+            numText(val, endX, y + 16, alignEnd);
+            y += 32;
+        };
+        if (state.applyVat) {
+            small(t('beforeVat'), fmt(r.net));
+            small(`${t('vatLine')} ${formatNumberForVatLabel(state.vatRate)}%`, fmt(r.vat));
+        }
+        if (r.saved > 0) small(t('saved'), `${fmt(r.saved)} (${r.savedPct.toFixed(2)}%)`);
+
+        y += 14;
+        const bx = PAD, bw = W - PAD * 2, bh = 76;
+        ctx.fillStyle = '#111318';
+        if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(bx, y, bw, bh, 16); ctx.fill(); } else ctx.fillRect(bx, y, bw, bh);
+        ctx.fillStyle = '#ffffff'; ctx.font = font(800, 24); ctx.textAlign = alignStart;
+        ctx.fillText(t('grand'), rtl ? bx + bw - 24 : bx + 24, y + bh / 2);
+        ctx.fillStyle = primary; ctx.font = font(800, 32);
+        numText(`${fmt(r.final)} ${cur}`, rtl ? bx + 24 : bx + bw - 24, y + bh / 2, alignEnd);
+
+        ctx.fillStyle = '#9ca3af'; ctx.font = font(600, 15); ctx.textAlign = 'center';
+        ctx.fillText(t('program'), W / 2, H - 46);
+        ctx.fillStyle = '#b8ae97'; ctx.font = font(500, 13);
+        ctx.save(); ctx.direction = 'ltr'; ctx.textAlign = 'center';
+        ctx.fillText((location.host + location.pathname).replace(/\/$/, ''), W / 2, H - 24);
+        ctx.restore();
+        return c;
+    }
+
+    async function shareImage() {
+        if (!(compute().original > 0)) return flash(t('errNoProducts'));
+        const canvas = await drawReceipt();
+        const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+        if (!blob) return;
+        const stamp = new Date().toISOString().slice(0, 16).replace(/[-T:]/g, '');
+        const fileName = `receipt-${stamp}.png`;
+        if (typeof triggerUsageStats === 'function') triggerUsageStats();
+        try {
+            const file = new File([blob], fileName, { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: appName() });
+                showToast(t('imageShared'));
+                return;
+            }
+        } catch (e) {
+            if (e && e.name === 'AbortError') return;
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = fileName;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        showToast(t('imageSaved'));
+    }
+
+    const DOCK = {
+        reverse: openReverse,
+        quote: () => clickExisting('btnCreateQuotation'),
+        image: shareImage,
+        share: shareText,
+        copy: copyReceipt,
+        pdf: () => clickExisting('btnCreateResultsPdf'),
+        excel: () => clickExisting('btnExportCSV'),
+        smart: () => { if (typeof openSmartImportModal === 'function') openSmartImportModal(state.groups.length - 1); }
+    };
+    // dock items follow the admin's button visibility in the detailed view
+    const DOCK_SOURCE = { quote: 'btnCreateQuotation', pdf: 'btnCreateResultsPdf', excel: 'btnExportCSV', share: 'btnWhatsAppSendPdf', copy: 'btnCopyReport' };
+
+    // ---------- rendering ----------
+    function render() {
+        if (!isOpen()) return;
+        const root = $('calcModeOverlay');
+        const r = compute();
+        const cur = getActiveCurrency();
+        const gr = r.groups[r.groups.length - 1] || { discountCount: 0, hasProducts: false };
+
         root.querySelectorAll('[data-cm]').forEach(el => { el.textContent = t(el.getAttribute('data-cm')); });
         root.setAttribute('dir', L() === 'ar' ? 'rtl' : 'ltr');
-        document.getElementById('cmLang').textContent = L() === 'ar' ? 'EN' : 'ع';
+        $('cmLang').textContent = L() === 'ar' ? 'EN' : 'ع';
+        $('cmBrandName').textContent = appName();
+        $('cmPaperName').textContent = appName();
 
-        // annunciators
-        const vatEl = document.getElementById('cmAnnVat');
+        const vatEl = $('cmAnnVat');
         vatEl.textContent = `${t('vat')} ${formatNumberForVatLabel(state.vatRate)}%`;
         vatEl.classList.toggle('on', !!state.applyVat);
-        document.getElementById('cmAnnGroup').textContent = `${t('group')} ${state.groups.length}`;
-        document.getElementById('cmAnnGroup').classList.toggle('on', state.groups.length > 1);
-        const discEl = document.getElementById('cmAnnDisc');
-        discEl.textContent = `${t('discounts')} ${gr.discountCount}`;
-        discEl.classList.toggle('on', gr.discountCount > 0);
-        document.getElementById('cmCurrency').textContent = cur;
+        $('cmAnnGroup').textContent = `${t('group')} ${state.groups.length}`;
+        $('cmAnnGroup').classList.toggle('on', state.groups.length > 1);
+        $('cmAnnDisc').textContent = `${t('discounts')} ${gr.discountCount}`;
+        $('cmAnnDisc').classList.toggle('on', gr.discountCount > 0);
+        $('cmCurrency').textContent = cur;
 
-        // expression + big number
-        const expr = document.getElementById('cmExpr');
-        const big = document.getElementById('cmBig');
-        const label = document.getElementById('cmBigLabel');
-        const sub = document.getElementById('cmSub');
-        const hint = document.getElementById('cmHint');
+        const big = $('cmBig'), label = $('cmBigLabel');
         const typing = buffer !== '' || pendingPrice !== null;
-        if (pendingPrice !== null) {
-            expr.textContent = `${fmt(pendingPrice)} ×`;
-        } else {
-            expr.textContent = r.original > 0 ? `${fmt(r.original)} − ${fmt(r.saved)}` : '';
-        }
+        $('cmExpr').textContent = pendingPrice !== null ? `${fmt(pendingPrice)} ×`
+            : (pendingQty !== null ? `${t('qtyLabel')}: ${pendingQty}` : (r.original > 0 ? `${fmt(r.original)} − ${fmt(r.saved)}` : ''));
         if (typing) {
-            label.textContent = pendingPrice !== null ? (L() === 'ar' ? 'الكمية' : 'Quantity') : t('typing');
-            big.textContent = buffer ? formatTyping(buffer) : (pendingPrice !== null ? '1' : '0');
+            label.textContent = pendingPrice !== null ? t('qtyLabel') : t('typing');
+            big.textContent = buffer ? formatTyping(buffer) : '1';
             big.classList.add('typing');
         } else {
             label.textContent = state.applyVat ? t('totalVat') : t('totalNoVat');
             big.textContent = fmt(r.final);
             big.classList.remove('typing');
         }
-        sub.innerHTML = r.saved > 0
-            ? `${t('saved')} <b>${fmt(r.saved)}</b> · <b>${r.savedPct.toFixed(2)}%</b>`
-            : '&nbsp;';
-        hint.classList.remove('cm-hint-warn');
-        hint.textContent = pendingPrice !== null ? t('hintQty') : (r.original > 0 ? t('hintNext') : t('hintStart'));
+        $('cmSub').innerHTML = r.saved > 0 ? `${t('saved')} <b>${fmt(r.saved)}</b> · <b>${r.savedPct.toFixed(2)}%</b>` : '&nbsp;';
 
-        // key states
-        document.getElementById('cmKeyVat').classList.toggle('active', !!state.applyVat);
+        // steps: show values and pulse the next one
+        const cg = currentGroup();
+        const discTxt = (cg.discounts || []).filter(d => d.type === 'percent').map(d => formatNumberForVatLabel(d.value) + '%').join('+');
+        const fixedSum = (cg.discounts || []).filter(d => d.type !== 'percent').reduce((s, d) => s + (Number(d.value) || 0), 0);
+        $('cmStepQtyVal').textContent = pendingQty !== null ? '× ' + pendingQty : '';
+        $('cmStepDiscVal').textContent = discTxt;
+        $('cmStepFixedVal').textContent = fixedSum > 0 ? fmt(fixedSum) : '';
+        let next = null;
+        if (pendingQty !== null) next = 'price';
+        else if (!gr.hasProducts && !typing) next = 'qty';
+        else if (gr.hasProducts && gr.discountCount === 0 && !typing) next = 'disc';
+        root.querySelectorAll('.cm-step').forEach(s => s.classList.toggle('cm-next', s.getAttribute('data-step') === next));
+
+        const hint = $('cmHint');
+        hint.classList.remove('cm-hint-warn');
+        hint.textContent = pendingPrice !== null ? t('hintQty')
+            : pendingQty !== null ? t('hintPrice')
+            : (r.original > 0 ? (r.groups.some(g => g.lines.some(l => l.kind === 'product' && !l.named)) ? t('tapToName') : t('hintNext')) : t('hintStart'));
+
+        $('cmKeyVat').classList.toggle('active', !!state.applyVat);
+
+        root.querySelectorAll('[data-dock]').forEach(b => {
+            const src = DOCK_SOURCE[b.getAttribute('data-dock')];
+            if (!src) return;
+            const el = $(src);
+            b.hidden = !el || getComputedStyle(el).display === 'none';
+        });
 
         renderTape(r, cur);
     }
@@ -463,17 +854,20 @@
     }
 
     function renderTape(r, cur) {
-        const tape = document.getElementById('cmTapeBody');
         const rows = [];
         const multi = r.groups.length > 1;
         let any = false;
+        const d = new Date(), p2 = n => String(n).padStart(2, '0');
+        $('cmPaperDate').textContent = `${d.getFullYear()}/${p2(d.getMonth() + 1)}/${p2(d.getDate())}`;
         r.groups.forEach((g, gi) => {
             if (multi) rows.push(`<div class="cm-t-group"><span>${esc(g.name)}</span></div>`);
             g.lines.forEach(l => {
                 any = true;
                 const isNew = l.key === lastAddedKey ? ' cm-new' : '';
                 if (l.kind === 'product') {
-                    rows.push(`<div class="cm-t-row${isNew}"><div class="cm-t-main"><span class="cm-t-name">${esc(l.name)}</span><span class="cm-t-val">${fmt(l.total)}</span></div><div class="cm-t-meta">${fmt(l.price)} × ${l.qty}</div></div>`);
+                    rows.push(`<button type="button" class="cm-t-row cm-t-item${isNew}${l.named ? '' : ' cm-unnamed'}" data-g="${esc(l.gid)}" data-p="${esc(l.pid)}">
+                        <span class="cm-t-main"><span class="cm-t-name">${esc(l.name)}<i class="fa-solid fa-pen cm-edit-ic"></i></span><span class="cm-t-val">${fmt(l.total)}</span></span>
+                        <span class="cm-t-meta">${fmt(l.price)} × ${l.qty}</span></button>`);
                 } else {
                     rows.push(`<div class="cm-t-row cm-t-disc${isNew}"><div class="cm-t-main"><span class="cm-t-name">${esc(l.label)}</span><span class="cm-t-val">−${fmt(l.amount)}</span></div></div>`);
                 }
@@ -485,13 +879,12 @@
                 rows.push(`<div class="cm-t-placeholder">…</div>`);
             }
         });
-        if (pendingPrice !== null || buffer) {
-            const line = pendingPrice !== null ? `${fmt(pendingPrice)} × ${buffer ? formatTyping(buffer) : '_'}` : `${formatTyping(buffer)}`;
-            rows.push(`<div class="cm-t-pending"><span>${line}</span><span class="cm-caret"></span></div>`);
+        if (pendingPrice !== null || buffer || pendingQty !== null) {
+            const lineTxt = pendingPrice !== null ? `${fmt(pendingPrice)} × ${buffer ? formatTyping(buffer) : '_'}`
+                : pendingQty !== null ? `${buffer ? formatTyping(buffer) : '_'} × ${pendingQty}` : formatTyping(buffer);
+            rows.push(`<div class="cm-t-pending"><span>${lineTxt}</span><span class="cm-caret"></span></div>`);
         }
-        if (!any && !(pendingPrice !== null || buffer)) {
-            rows.push(`<div class="cm-t-empty">${t('empty')}</div>`);
-        }
+        if (!any && !(pendingPrice !== null || buffer || pendingQty !== null)) rows.push(`<div class="cm-t-empty">${t('empty')}</div>`);
         if (any) {
             const foot = [];
             if (state.applyVat) {
@@ -501,60 +894,151 @@
             foot.push(`<div class="cm-t-total"><span>${t('grand')}</span><span>${fmt(r.final)} <small>${esc(cur)}</small></span></div>`);
             rows.push(`<div class="cm-t-foot">${foot.join('')}</div>`);
         }
-        tape.innerHTML = rows.join('');
-        const scroller = document.getElementById('cmTapeScroll');
+        $('cmTapeBody').innerHTML = rows.join('');
+        const scroller = $('cmTapeScroll');
         if (scroller) scroller.scrollTop = scroller.scrollHeight;
         lastAddedKey = null;
     }
 
+    // ---------- first-run guide with an animated pointer ----------
+    let tourIdx = 0;
+    const TOUR_TARGETS = { qty: '[data-step="qty"]', price: '[data-step="price"]', disc: '[data-step="disc"]', fixed: '[data-step="fixed"]', tape: '.cm-paper', dock: '.cm-dock', keys: '.cm-keys', help: '#cmHelp' };
+
+    function startTour() {
+        tourIdx = 0;
+        const tour = $('cmTour');
+        tour.hidden = false;
+        tour.setAttribute('dir', L() === 'ar' ? 'rtl' : 'ltr');
+        $('cmHand').classList.remove('cm-hand-in');
+        showTourStep();
+    }
+
+    function showTourStep() {
+        const steps = t('tour');
+        const [key, text] = steps[tourIdx];
+        const el = document.querySelector('#calcModeOverlay ' + TOUR_TARGETS[key]);
+        if (!el || el.offsetParent === null) { if (tourIdx < steps.length - 1) { tourIdx++; return showTourStep(); } return endTour(); }
+        el.scrollIntoView({ block: 'nearest' });
+        const rect = el.getBoundingClientRect();
+        const ring = $('cmTourRing'), hand = $('cmHand'), bubble = $('cmTourBubble');
+        const pad = 6;
+        Object.assign(ring.style, { top: rect.top - pad + 'px', left: rect.left - pad + 'px', width: rect.width + pad * 2 + 'px', height: rect.height + pad * 2 + 'px' });
+        const hx = rect.left + rect.width / 2 - 10, hy = rect.top + Math.min(rect.height / 2, 50);
+        hand.style.transform = `translate(${hx}px, ${hy}px)`;
+        hand.classList.add('cm-hand-in');
+        const tap = $('cmHandIcon');
+        tap.classList.remove('cm-tap'); void tap.offsetWidth; tap.classList.add('cm-tap');
+        $('cmTourText').textContent = text;
+        $('cmTourCount').textContent = `${tourIdx + 1} ${t('tourOf')} ${steps.length}`;
+        $('cmTourNext').textContent = tourIdx === steps.length - 1 ? t('tourDone') : t('tourNext');
+        $('cmTourSkip').textContent = t('tourSkip');
+        $('cmTourSkip').hidden = tourIdx === steps.length - 1;
+        const vh = window.innerHeight, vw = window.innerWidth;
+        const bw = Math.min(340, vw - 24);
+        bubble.style.width = bw + 'px';
+        const bh = bubble.offsetHeight || 140;
+        const fitsBelow = rect.bottom + 70 + bh < vh;
+        const top = fitsBelow ? rect.bottom + 64 : Math.max(12, rect.top - 16 - bh);
+        const left = Math.min(Math.max(12, rect.left + rect.width / 2 - bw / 2), vw - bw - 12);
+        bubble.style.top = Math.min(top, vh - bh - 12) + 'px';
+        bubble.style.left = left + 'px';
+        bubble.classList.remove('cm-pop'); void bubble.offsetWidth; bubble.classList.add('cm-pop');
+    }
+
+    function endTour() {
+        $('cmTour').hidden = true;
+        safeSetLocalStorage(TOUR_KEY, '1');
+    }
+
     // ---------- open / close ----------
     function open(save = true) {
-        const root = document.getElementById('calcModeOverlay');
+        const root = $('calcModeOverlay');
         if (!root) return;
         root.hidden = false;
         document.body.classList.add('calc-mode-open');
         if (save) safeSetLocalStorage(MODE_KEY, 'calc');
         render();
+        if (!safeGetLocalStorage(TOUR_KEY)) setTimeout(startTour, 450);
     }
 
     function close() {
-        const root = document.getElementById('calcModeOverlay');
+        const root = $('calcModeOverlay');
         if (!root) return;
+        if (!$('cmSheet').hidden) closeSheet();
+        $('cmTour').hidden = true;
         root.hidden = true;
         document.body.classList.remove('calc-mode-open');
         safeSetLocalStorage(MODE_KEY, 'detailed');
-        buffer = ''; pendingPrice = null;
-        const toggle = document.getElementById('btnCalcModeToggle');
+        buffer = ''; pendingPrice = null; pendingQty = null;
+        const toggle = $('btnCalcModeToggle');
         if (toggle) toggle.focus({ preventScroll: true });
     }
 
     function setup() {
-        const root = document.getElementById('calcModeOverlay');
-        const toggle = document.getElementById('btnCalcModeToggle');
+        const root = $('calcModeOverlay');
+        const toggle = $('btnCalcModeToggle');
         if (!root || !toggle) return;
 
-        const updateToggleLabel = () => {
-            const span = toggle.querySelector('span');
-            if (span) span.textContent = t('toggle');
-        };
+        // stay in sync with every recalculation in the app (smart reader, quote edits, settings...)
+        if (typeof window.calculate === 'function' && !window.calculate.__cmWrapped) {
+            const orig = window.calculate;
+            const wrapped = function () { const out = orig.apply(this, arguments); try { render(); } catch (e) { console.error(e); } return out; };
+            wrapped.__cmWrapped = true;
+            window.calculate = wrapped;
+        }
+
+        const updateToggleLabel = () => { const s = toggle.querySelector('span'); if (s) s.textContent = t('toggle'); };
         updateToggleLabel();
         document.querySelectorAll('#btnLangAr, #btnLangEn').forEach(b => b.addEventListener('click', () => setTimeout(() => { updateToggleLabel(); render(); }, 0)));
 
         toggle.addEventListener('click', () => open());
-        document.getElementById('cmBack').addEventListener('click', close);
-        document.getElementById('cmLang').addEventListener('click', () => {
-            const target = document.getElementById(L() === 'ar' ? 'btnLangEn' : 'btnLangAr');
-            if (target) target.click();
-        });
-        root.querySelectorAll('[data-key]').forEach(btn => {
-            btn.addEventListener('click', () => press(btn.getAttribute('data-key')));
+        $('cmBack').addEventListener('click', close);
+        $('cmLang').addEventListener('click', () => { const b = $(L() === 'ar' ? 'btnLangEn' : 'btnLangAr'); if (b) b.click(); });
+        $('cmHelp').addEventListener('click', startTour);
+        root.querySelectorAll('[data-key]').forEach(btn => btn.addEventListener('click', () => press(btn.getAttribute('data-key'))));
+        root.querySelectorAll('[data-dock]').forEach(btn => btn.addEventListener('click', () => { const fn = DOCK[btn.getAttribute('data-dock')]; if (fn) fn(); }));
+        const STEPS = { qty: stepQty, price: stepPrice, disc: stepDisc, fixed: stepFixed };
+        root.querySelectorAll('[data-step]').forEach(btn => btn.addEventListener('click', () => STEPS[btn.getAttribute('data-step')]()));
+
+        $('cmTapeBody').addEventListener('click', e => {
+            const item = e.target.closest('.cm-t-item');
+            if (item) editProduct(item.getAttribute('data-g'), item.getAttribute('data-p'));
         });
 
+        $('cmSheetPrimary').addEventListener('click', sheetConfirm);
+        $('cmSheetCancel').addEventListener('click', () => { pendingQty = null; closeSheet(); });
+        $('cmSheetSecondary').addEventListener('click', () => { if (sheetCfg && sheetCfg.secondary) sheetCfg.secondary.onClick(); });
+        $('cmSheet').addEventListener('click', e => { if (e.target.id === 'cmSheet') closeSheet(); });
+        $('cmSheetChips').addEventListener('click', e => {
+            const chip = e.target.closest('[data-chip]');
+            if (!chip || !sheetCfg) return;
+            const v = chip.getAttribute('data-chip');
+            if (sheetCfg.list) { sheetList.push(parseFloat(v)); renderSheetList(); }
+            else { const f = $('cmSheetFields').querySelector('input'); if (f) { f.value = v; f.focus(); } }
+        });
+        $('cmSheetList').addEventListener('click', e => {
+            const rm = e.target.closest('[data-rm]');
+            if (rm) { sheetList.splice(Number(rm.getAttribute('data-rm')), 1); renderSheetList(); }
+        });
+        $('cmSheetFields').addEventListener('keydown', e => {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            if (sheetCfg && sheetCfg.list && e.target.id === 'cmF_rate' && e.target.value.trim()) { addRatesFromInput(); return; }
+            sheetConfirm();
+        });
+
+        $('cmTourNext').addEventListener('click', () => { if (tourIdx < t('tour').length - 1) { tourIdx++; showTourStep(); } else endTour(); });
+        $('cmTourSkip').addEventListener('click', endTour);
+        window.addEventListener('resize', () => { if (!$('cmTour').hidden) showTourStep(); });
+
         document.addEventListener('keydown', e => {
-            if (root.hidden) return;
+            if (!isOpen()) return;
+            if (!$('cmSheet').hidden) { if (e.key === 'Escape') { e.preventDefault(); closeSheet(); } return; }
+            if (!$('cmTour').hidden) { if (e.key === 'Escape') { e.preventDefault(); endTour(); } return; }
             const openModal = Array.from(document.querySelectorAll('.modal-overlay')).some(m => m.style.display && m.style.display !== 'none');
             if (openModal) return;
             if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
             const map = { Enter: 'add', '=': 'add', '+': 'add', '*': 'times', x: 'times', X: 'times', '%': 'pct', Backspace: 'back', Delete: 'clear', '.': '.', ',': '.', g: 'group', G: 'group', t: 'vat', T: 'vat' };
             let k = null;
             if (/^[0-9]$/.test(e.key)) k = e.key;
@@ -563,7 +1047,7 @@
             else k = map[e.key] || null;
             if (k) {
                 e.preventDefault();
-                const btn = root.querySelector(`[data-key="${k === '.' ? '.' : k}"]`);
+                const btn = root.querySelector(`[data-key="${k}"]`);
                 if (btn) { btn.classList.add('pressed'); setTimeout(() => btn.classList.remove('pressed'), 120); }
                 press(k);
             }
@@ -573,5 +1057,5 @@
     }
 
     window.addEventListener('DOMContentLoaded', setup);
-    window.CalcMode = { open, close, render };
+    window.CalcMode = { open, close, render, startTour, drawReceipt };
 })();

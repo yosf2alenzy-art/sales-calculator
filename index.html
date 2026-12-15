@@ -1150,7 +1150,8 @@
         <div class="cm-shell">
             <div class="cm-topbar">
                 <button type="button" class="cm-back" id="cmBack"><i class="fa-solid fa-table-list"></i> <span data-cm="back">الوضع المفصّل</span></button>
-                <div class="cm-brand"><i class="fa-solid fa-calculator"></i> <span data-cm="title">حاسبة المبيعات</span></div>
+                <div class="cm-brand"><span class="cm-logo"><i class="fa-solid fa-calculator"></i></span> <span id="cmBrandName">حاسبة الدهمشي الذكية</span></div>
+                <button type="button" class="cm-back cm-icon-btn" id="cmHelp" aria-label="Help"><i class="fa-solid fa-circle-question"></i></button>
                 <button type="button" class="cm-back cm-lang" id="cmLang">EN</button>
             </div>
 
@@ -1167,6 +1168,26 @@
                         <div class="cm-big-row"><span class="cm-big" id="cmBig">0.00</span><span class="cm-currency" id="cmCurrency">ر.س</span></div>
                         <div class="cm-sub" id="cmSub">&nbsp;</div>
                     </div>
+
+                    <div class="cm-steps">
+                        <button type="button" class="cm-step" data-step="qty">
+                            <span class="cm-step-ic"><i class="fa-solid fa-cubes-stacked"></i><em id="cmStepQtyVal"></em></span>
+                            <b data-cm="sQty">الكمية</b><small data-cm="sQtySub">الخطوة الأولى</small>
+                        </button>
+                        <button type="button" class="cm-step" data-step="price">
+                            <span class="cm-step-ic"><i class="fa-solid fa-tag"></i><em id="cmStepPriceVal"></em></span>
+                            <b data-cm="sPrice">السعر</b><small data-cm="sPriceSub">الخطوة الثانية</small>
+                        </button>
+                        <button type="button" class="cm-step" data-step="disc">
+                            <span class="cm-step-ic"><i class="fa-solid fa-percent"></i><em id="cmStepDiscVal"></em></span>
+                            <b data-cm="sDisc">الخصم</b><small data-cm="sDiscSub">الخطوة الثالثة</small>
+                        </button>
+                        <button type="button" class="cm-step cm-step-opt" data-step="fixed">
+                            <span class="cm-step-ic"><i class="fa-solid fa-coins"></i><em id="cmStepFixedVal"></em></span>
+                            <b data-cm="sFixed">خصم ثابت</b><small data-cm="sFixedSub">عند الحاجة</small>
+                        </button>
+                    </div>
+
                     <div class="cm-hint" id="cmHint"></div>
 
                     <div class="cm-keys">
@@ -1194,22 +1215,67 @@
                         <button type="button" class="cm-key" data-key="00">00</button>
                         <button type="button" class="cm-key" data-key=".">.</button>
                         <button type="button" class="cm-key cm-k-eq" data-key="add">=<small data-cm="kAdd">أضف</small></button>
+                    </div>
 
-                        <button type="button" class="cm-key cm-k-wide cm-k-reverse" data-key="reverse"><i class="fa-solid fa-bolt"></i> <span data-cm="kReverse">سعر نهائي</span></button>
-                        <button type="button" class="cm-key cm-k-soft" data-key="copy"><i class="fa-solid fa-copy"></i> <span data-cm="kCopy">نسخ</span></button>
-                        <button type="button" class="cm-key cm-k-wa" data-key="share"><i class="fa-brands fa-whatsapp"></i> <span data-cm="kShare">واتساب</span></button>
+                    <div class="cm-dock">
+                        <button type="button" class="cm-dock-btn cm-d-reverse" data-dock="reverse"><i class="fa-solid fa-bolt"></i><span data-cm="dReverse">سعر نهائي</span></button>
+                        <button type="button" class="cm-dock-btn cm-d-quote" data-dock="quote"><i class="fa-solid fa-file-invoice-dollar"></i><span data-cm="dQuote">عرض سعر</span></button>
+                        <button type="button" class="cm-dock-btn cm-d-image" data-dock="image"><i class="fa-solid fa-image"></i><span data-cm="dImage">صورة الإيصال</span></button>
+                        <button type="button" class="cm-dock-btn cm-d-wa" data-dock="share"><i class="fa-brands fa-whatsapp"></i><span data-cm="dShare">واتساب</span></button>
+                        <button type="button" class="cm-dock-btn" data-dock="copy"><i class="fa-solid fa-copy"></i><span data-cm="dCopy">نسخ</span></button>
+                        <button type="button" class="cm-dock-btn" data-dock="pdf"><i class="fa-solid fa-file-pdf"></i><span data-cm="dPdf">PDF</span></button>
+                        <button type="button" class="cm-dock-btn" data-dock="excel"><i class="fa-solid fa-file-excel"></i><span data-cm="dExcel">إكسل</span></button>
+                        <button type="button" class="cm-dock-btn" data-dock="smart"><i class="fa-solid fa-wand-magic-sparkles"></i><span data-cm="dSmart">القارئ الذكي</span></button>
                     </div>
                     <div class="cm-shortcuts" data-cm="shortcuts"></div>
                 </section>
 
                 <section class="cm-tape">
                     <div class="cm-paper">
-                        <div class="cm-paper-head"><i class="fa-solid fa-receipt"></i> <span data-cm="receipt">إيصال الحساب</span></div>
+                        <div class="cm-paper-head">
+                            <span class="cm-paper-brand"><i class="fa-solid fa-receipt"></i> <span id="cmPaperName">حاسبة الدهمشي الذكية</span></span>
+                            <span class="cm-paper-date" id="cmPaperDate"></span>
+                        </div>
                         <div class="cm-tape-scroll" id="cmTapeScroll">
                             <div id="cmTapeBody"></div>
                         </div>
                     </div>
                 </section>
+            </div>
+        </div>
+
+        <!-- input sheet -->
+        <div class="cm-sheet" id="cmSheet" hidden>
+            <div class="cm-sheet-card" role="dialog" aria-modal="true">
+                <div class="cm-sheet-grip"></div>
+                <h3 id="cmSheetTitle"></h3>
+                <p id="cmSheetHelp"></p>
+                <div id="cmSheetFields"></div>
+                <div class="cm-chips" id="cmSheetChips"></div>
+                <div class="cm-sheet-list-wrap" id="cmSheetListWrap" hidden>
+                    <div class="cm-sheet-list-title" id="cmSheetListTitle"></div>
+                    <div class="cm-sheet-list" id="cmSheetList"></div>
+                </div>
+                <div class="cm-sheet-error" id="cmSheetError"></div>
+                <div class="cm-sheet-actions">
+                    <button type="button" class="cm-sheet-btn cm-sheet-primary" id="cmSheetPrimary">تأكيد</button>
+                    <button type="button" class="cm-sheet-btn" id="cmSheetCancel">إلغاء</button>
+                    <button type="button" class="cm-sheet-btn cm-sheet-secondary" id="cmSheetSecondary" hidden></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- first-run guide -->
+        <div class="cm-tour" id="cmTour" hidden>
+            <div class="cm-tour-ring" id="cmTourRing"></div>
+            <div class="cm-hand" id="cmHand"><span class="cm-hand-icon" id="cmHandIcon">👆</span></div>
+            <div class="cm-tour-bubble" id="cmTourBubble">
+                <div class="cm-tour-count" id="cmTourCount"></div>
+                <p id="cmTourText"></p>
+                <div class="cm-tour-actions">
+                    <button type="button" class="cm-tour-next" id="cmTourNext">التالي</button>
+                    <button type="button" class="cm-tour-skip" id="cmTourSkip">تخطي</button>
+                </div>
             </div>
         </div>
     </div>
