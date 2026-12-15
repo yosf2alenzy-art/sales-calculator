@@ -47,6 +47,9 @@
             <div class="lang-bar" style="margin-bottom: 0;">
                 <button type="button" class="lang-btn active" id="btnLangAr" data-lang="ar">العربية</button>
                 <button type="button" class="lang-btn" id="btnLangEn" data-lang="en">English</button>
+                <button type="button" class="lang-btn calc-mode-toggle" id="btnCalcModeToggle">
+                    <i class="fa-solid fa-calculator"></i> <span>وضع الحاسبة</span>
+                </button>
             </div>
         </div>
 
@@ -1142,7 +1145,77 @@
         </div>
     </div>
 
+    <!-- ===== Calculator Mode (وضع الحاسبة) ===== -->
+    <div id="calcModeOverlay" class="calc-mode" hidden>
+        <div class="cm-shell">
+            <div class="cm-topbar">
+                <button type="button" class="cm-back" id="cmBack"><i class="fa-solid fa-table-list"></i> <span data-cm="back">الوضع المفصّل</span></button>
+                <div class="cm-brand"><i class="fa-solid fa-calculator"></i> <span data-cm="title">حاسبة المبيعات</span></div>
+                <button type="button" class="cm-back cm-lang" id="cmLang">EN</button>
+            </div>
+
+            <div class="cm-layout">
+                <section class="cm-device">
+                    <div class="cm-display" id="cmDisplay">
+                        <div class="cm-ann">
+                            <span id="cmAnnVat" class="cm-ann-item">ضريبة 15%</span>
+                            <span id="cmAnnGroup" class="cm-ann-item">مجموعة 1</span>
+                            <span id="cmAnnDisc" class="cm-ann-item">خصومات 0</span>
+                        </div>
+                        <div class="cm-expr" id="cmExpr"></div>
+                        <div class="cm-big-label" id="cmBigLabel">الإجمالي</div>
+                        <div class="cm-big-row"><span class="cm-big" id="cmBig">0.00</span><span class="cm-currency" id="cmCurrency">ر.س</span></div>
+                        <div class="cm-sub" id="cmSub">&nbsp;</div>
+                    </div>
+                    <div class="cm-hint" id="cmHint"></div>
+
+                    <div class="cm-keys">
+                        <button type="button" class="cm-key cm-k-danger" data-key="clear">C</button>
+                        <button type="button" class="cm-key cm-k-soft cm-k-back" data-key="back" aria-label="Undo">⌫</button>
+                        <button type="button" class="cm-key cm-k-soft" data-key="vat" id="cmKeyVat"><span data-cm="kVat">ضريبة</span></button>
+                        <button type="button" class="cm-key cm-k-fn" data-key="pct"><span data-cm="kPct">خصم %</span></button>
+
+                        <button type="button" class="cm-key" data-key="7">7</button>
+                        <button type="button" class="cm-key" data-key="8">8</button>
+                        <button type="button" class="cm-key" data-key="9">9</button>
+                        <button type="button" class="cm-key cm-k-fn" data-key="fixed"><span data-cm="kFixed">خصم ثابت</span></button>
+
+                        <button type="button" class="cm-key" data-key="4">4</button>
+                        <button type="button" class="cm-key" data-key="5">5</button>
+                        <button type="button" class="cm-key" data-key="6">6</button>
+                        <button type="button" class="cm-key cm-k-fn cm-k-op" data-key="times">×</button>
+
+                        <button type="button" class="cm-key" data-key="1">1</button>
+                        <button type="button" class="cm-key" data-key="2">2</button>
+                        <button type="button" class="cm-key" data-key="3">3</button>
+                        <button type="button" class="cm-key cm-k-fn" data-key="group"><span data-cm="kGroup">مجموعة +</span></button>
+
+                        <button type="button" class="cm-key" data-key="0">0</button>
+                        <button type="button" class="cm-key" data-key="00">00</button>
+                        <button type="button" class="cm-key" data-key=".">.</button>
+                        <button type="button" class="cm-key cm-k-eq" data-key="add">=<small data-cm="kAdd">أضف</small></button>
+
+                        <button type="button" class="cm-key cm-k-wide cm-k-reverse" data-key="reverse"><i class="fa-solid fa-bolt"></i> <span data-cm="kReverse">سعر نهائي</span></button>
+                        <button type="button" class="cm-key cm-k-soft" data-key="copy"><i class="fa-solid fa-copy"></i> <span data-cm="kCopy">نسخ</span></button>
+                        <button type="button" class="cm-key cm-k-wa" data-key="share"><i class="fa-brands fa-whatsapp"></i> <span data-cm="kShare">واتساب</span></button>
+                    </div>
+                    <div class="cm-shortcuts" data-cm="shortcuts"></div>
+                </section>
+
+                <section class="cm-tape">
+                    <div class="cm-paper">
+                        <div class="cm-paper-head"><i class="fa-solid fa-receipt"></i> <span data-cm="receipt">إيصال الحساب</span></div>
+                        <div class="cm-tape-scroll" id="cmTapeScroll">
+                            <div id="cmTapeBody"></div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
     <script src="app.js"></script>
+    <script src="calc-mode.js"></script>
     <script>
         if ('serviceWorker' in navigator) {
             const registerSW = () => {
