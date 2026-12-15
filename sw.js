@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sales-calc-cache-v45';
+const CACHE_NAME = 'sales-calc-cache-v46';
 const ASSETS = [
     './',
     './index.html',
@@ -16,7 +16,12 @@ const ASSETS = [
 self.addEventListener('install', (e) => {
     e.waitUntil(
         caches.open(CACHE_NAME).then((cache) => {
-            return cache.addAll(ASSETS);
+            // Local files must all be cached; outside files (icon font CDN) are optional,
+            // so a CDN outage can never stop the app from installing.
+            const local = ASSETS.filter(a => !a.startsWith('http'));
+            const external = ASSETS.filter(a => a.startsWith('http'));
+            return cache.addAll(local).then(() =>
+                Promise.all(external.map(u => cache.add(u).catch(() => null))));
         }).then(() => self.skipWaiting())
     );
 });
@@ -45,6 +50,25 @@ self.addEventListener('fetch', (e) => {
         return;
     }
     
+    // The app's own pages, scripts and styles: network first, so a new release shows on the
+    // first visit; the cached copy is used only when offline.
+    const url = new URL(e.request.url);
+    const isAppFile = url.origin === self.location.origin &&
+        (e.request.mode === 'navigate' || /\.(html|js|css|json)$/.test(url.pathname) || url.pathname.endsWith('/'));
+    if (isAppFile) {
+        e.respondWith(
+            fetch(e.request).then((response) => {
+                if (response && response.status === 200 && response.type === 'basic') {
+                    const copy = response.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
+                }
+                return response;
+            }).catch(() => caches.match(e.request, { ignoreSearch: true }).then((cached) =>
+                cached || (e.request.mode === 'navigate' ? caches.match('./index.html') : undefined)))
+        );
+        return;
+    }
+
     e.respondWith(
         caches.match(e.request).then((cachedResponse) => {
             if (cachedResponse) {

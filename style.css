@@ -2930,3 +2930,9 @@ body.theme-warehouse-light .cm-paper { border: 1px solid #ece6d6; border-bottom:
 }
 body.theme-warehouse-light .cm-k-eq,
 body.theme-elegant-light .cm-k-eq { background: var(--primary); color: #ffffff; }
+
+/* Thin, paper-coloured scrollbar inside the receipt */
+.cm-tape-scroll { scrollbar-width: thin; scrollbar-color: #ddd5c2 transparent; }
+.cm-tape-scroll::-webkit-scrollbar { width: 5px; }
+.cm-tape-scroll::-webkit-scrollbar-track { background: transparent; }
+.cm-tape-scroll::-webkit-scrollbar-thumb { background: #ddd5c2; border-radius: 4px; }
