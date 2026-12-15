@@ -47,7 +47,7 @@
             <div class="lang-bar" style="margin-bottom: 0;">
                 <button type="button" class="lang-btn active" id="btnLangAr" data-lang="ar">العربية</button>
                 <button type="button" class="lang-btn" id="btnLangEn" data-lang="en">English</button>
-                <button type="button" class="lang-btn calc-mode-toggle" id="btnCalcModeToggle">
+                <button type="button" class="lang-btn calc-mode-toggle" id="btnCalcModeToggle" data-calc-toggle>
                     <i class="fa-solid fa-calculator"></i> <span>وضع الحاسبة</span>
                 </button>
             </div>
@@ -318,6 +318,13 @@
                 <i class="fa-solid fa-file-import" style="color: var(--accent);"></i> <span data-i18n="btnLoadProject">استيراد مشروع (JSON)</span>
             </button>
             <input type="file" id="importProjectFile" accept=".json" style="display: none;">
+        </div>
+
+        <!-- Second entry to Calculator Mode, at the bottom of the detailed view -->
+        <div class="calc-mode-bottom no-print">
+            <button type="button" class="calc-mode-toggle calc-mode-toggle-big" id="btnCalcModeToggleBottom" data-calc-toggle>
+                <i class="fa-solid fa-calculator"></i> <span>وضع الحاسبة</span>
+            </button>
         </div>
 
         <!-- Footer Credit -->
@@ -1279,6 +1286,22 @@
                 </section>
             </div>
         </div>
+
+        <!-- credit, under the calculator -->
+        <footer class="cm-credit">
+            <div class="creator-badge cm-credit-creator">
+                <i class="fa-solid fa-signature"></i>
+                <span data-i18n="headerCreator">عمل : يوسف عيد الدهمشي</span>
+            </div>
+            <div class="program-number-badge">
+                <span class="program-number-digit">1</span>
+                <span data-i18n="programNumber">البرنامج رقم 1 من برامج الدهمشي</span>
+            </div>
+            <div class="company-badge cm-credit-company">
+                <i class="fa-solid fa-building"></i>
+                <span data-i18n="footerCompany">الشركة الأساسية - فرع حفر الباطن</span>
+            </div>
+        </footer>
 
         <!-- input sheet -->
         <div class="cm-sheet" id="cmSheet" hidden>

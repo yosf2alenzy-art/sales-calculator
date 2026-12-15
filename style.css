@@ -3376,3 +3376,46 @@ body.calc-mode-open .toast {
 body.calc-mode-open .toast.show { transform: translateX(-50%) translateY(0); }
 
 .cm-d-load i { color: var(--accent); }
+
+/* second Calculator Mode button at the bottom of the detailed view */
+.calc-mode-bottom { display: flex; justify-content: center; margin: 1.75rem 0 0.25rem; }
+.calc-mode-toggle-big {
+    font-family: inherit;
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    padding: 0.85rem 2rem;
+    border-radius: 999px;
+    border: 1px solid var(--primary);
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+    color: var(--primary);
+    font-size: 1.1rem; font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 26px -12px var(--primary-glow);
+    transition: var(--transition);
+}
+.calc-mode-toggle-big i { font-size: 1.2rem; }
+.calc-mode-toggle-big:hover { background: var(--primary); color: var(--cm-eq-text, #1c1917); transform: translateY(-1px); }
+
+/* credit under the calculator: on phones the calculator fills the first screen and the credit follows on scroll */
+.cm-credit {
+    display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+    padding: 4px 14px calc(24px + env(safe-area-inset-bottom));
+    color: var(--text-secondary);
+    font-family: var(--font-family);
+}
+.cm-credit-creator {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.4rem 1.25rem; border-radius: 50px;
+    background: var(--primary-glow); border: 1px solid var(--primary);
+    font-size: 1.05rem; font-weight: 800; color: var(--text-primary);
+}
+.cm-credit-creator i, .cm-credit-company i { color: var(--primary); }
+.cm-credit-company {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.4rem 1.25rem; border-radius: 50px;
+    background: rgba(255, 255, 255, 0.04); border: 1px solid var(--card-border);
+    font-size: 0.98rem; font-weight: 800; color: var(--text-secondary);
+}
+@media (max-width: 899px) {
+    .calc-mode { overflow-y: auto; }
+    .cm-credit { padding-top: 14px; }
+}

@@ -1186,6 +1186,7 @@
         const root = $('calcModeOverlay');
         if (!root) return;
         root.hidden = false;
+        root.scrollTop = 0;
         document.body.classList.add('calc-mode-open');
         if (save) safeSetLocalStorage(MODE_KEY, 'calc');
         render();
@@ -1218,11 +1219,12 @@
             window.calculate = wrapped;
         }
 
-        const updateToggleLabel = () => { const s = toggle.querySelector('span'); if (s) s.textContent = t('toggle'); };
+        const toggles = document.querySelectorAll('[data-calc-toggle]');
+        const updateToggleLabel = () => toggles.forEach(b => { const s = b.querySelector('span'); if (s) s.textContent = t('toggle'); });
         updateToggleLabel();
         document.querySelectorAll('#btnLangAr, #btnLangEn').forEach(b => b.addEventListener('click', () => setTimeout(() => { updateToggleLabel(); render(); }, 0)));
 
-        toggle.addEventListener('click', () => open());
+        toggles.forEach(b => b.addEventListener('click', () => open()));
         $('cmBack').addEventListener('click', close);
         $('cmLang').addEventListener('click', () => { const b = $(L() === 'ar' ? 'btnLangEn' : 'btnLangAr'); if (b) b.click(); });
         $('cmHelp').addEventListener('click', startTour);
