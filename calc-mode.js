@@ -38,7 +38,7 @@
             kVat: 'ضريبة', kPct: 'خصم %', kFixed: 'خصم ثابت', kGroup: 'مجموعة +', kAdd: 'أضف',
             dReverse: 'سعر نهائي', dQuote: 'عرض سعر', dImage: 'صورة الإيصال', dShare: 'واتساب',
             dCopy: 'نسخ', dPdf: 'PDF', dExcel: 'إكسل', dSmart: 'القارئ الذكي',
-            dHistory: 'السجل', dCompare: 'مقارنة',
+            dHistory: 'السجل', dCompare: 'مقارنة', dSave: 'حفظ المشروع', dLoad: 'استيراد مشروع',
             presets: 'الخصومات المعتمدة', suggest: 'أصناف محفوظة',
             hTitle: 'سجل آخر العمليات', hHelp: 'اضغط على أي عملية لاسترجاعها. تُحفظ العملية تلقائياً عند المسح أو المشاركة أو عرض السعر.',
             hEmpty: 'لا توجد عمليات محفوظة بعد.', hClear: 'مسح السجل', hRestored: 'تم استرجاع العملية ✅', hItems: 'أصناف',
@@ -81,9 +81,9 @@
                 ['disc', 'الخطوة الثالثة: اضغط «الخصم» وأضف نسبة أو أكثر، مثل 10% ثم 5%.'],
                 ['fixed', 'عند الحاجة: خصم بمبلغ ثابت يُطرح من كل قطعة.'],
                 ['tape', 'هذا الإيصال: اضغط على أي صنف لتسميته أو تعديل كميته وسعره.'],
-                ['dock', 'ومن هنا: السجل، ومقارنة العروض، والسعر النهائي، وعرض السعر، وصورة الإيصال، وواتساب، وPDF، وإكسل.'],
+                ['dock', 'ومن هنا: السجل، ومقارنة العروض، والسعر النهائي، وعرض السعر، وصورة الإيصال، وواتساب، وPDF، وإكسل، وحفظ المشروع واستيراده.'],
                 ['keys', 'وللسرعة: لوحة الأرقام تعمل مثل أي حاسبة: السعر × الكمية ثم =.'],
-                ['help', 'تستطيع إعادة هذا الشرح في أي وقت من زر المساعدة.']
+                ['help', 'تستطيع إعادة هذا الشرح في أي وقت من زر المساعدة، ومن زر ⓘ بجانبه تفتح صفحة «حول البرنامج».']
             ]
         },
         en: {
@@ -108,7 +108,7 @@
             kVat: 'VAT', kPct: 'Disc %', kFixed: 'Fixed', kGroup: 'Group +', kAdd: 'Add',
             dReverse: 'Final Price', dQuote: 'Quote', dImage: 'Receipt Image', dShare: 'WhatsApp',
             dCopy: 'Copy', dPdf: 'PDF', dExcel: 'Excel', dSmart: 'Smart Reader',
-            dHistory: 'History', dCompare: 'Compare',
+            dHistory: 'History', dCompare: 'Compare', dSave: 'Save Project', dLoad: 'Import Project',
             presets: 'Approved discounts', suggest: 'Saved products',
             hTitle: 'Recent calculations', hHelp: 'Tap a calculation to bring it back. It is saved automatically when you clear, share or make a quote.',
             hEmpty: 'No saved calculations yet.', hClear: 'Clear history', hRestored: 'Calculation restored ✅', hItems: 'items',
@@ -151,9 +151,9 @@
                 ['disc', 'Step 3: tap "Discount" and add one or more rates, like 10% then 5%.'],
                 ['fixed', 'If needed: a fixed amount taken off each piece.'],
                 ['tape', 'This is the receipt: tap any item to name it or edit its quantity and price.'],
-                ['dock', 'From here: history, offer comparison, final price, quote, receipt image, WhatsApp, PDF and Excel.'],
+                ['dock', 'From here: history, offer comparison, final price, quote, receipt image, WhatsApp, PDF, Excel, and saving or importing a project.'],
                 ['keys', 'For speed: the keypad works like any calculator: price × quantity, then =.'],
-                ['help', 'You can replay this guide any time from the help button.']
+                ['help', 'You can replay this guide any time from the help button; the ⓘ button next to it opens About.']
             ]
         }
     };
@@ -982,10 +982,12 @@
         copy: copyReceipt,
         pdf: () => clickExisting('btnCreateResultsPdf'),
         excel: () => clickExisting('btnExportCSV'),
-        smart: () => { if (typeof openSmartImportModal === 'function') openSmartImportModal(state.groups.length - 1); }
+        smart: () => { if (typeof openSmartImportModal === 'function') openSmartImportModal(state.groups.length - 1); },
+        save: () => { const b = $('btnSaveProject'); if (b) b.click(); },
+        load: () => { const b = $('btnLoadProject'); if (b) b.click(); }
     };
     // dock items follow the admin's button visibility in the detailed view
-    const DOCK_SOURCE = { quote: 'btnCreateQuotation', pdf: 'btnCreateResultsPdf', excel: 'btnExportCSV', share: 'btnWhatsAppSendPdf', copy: 'btnCopyReport' };
+    const DOCK_SOURCE = { quote: 'btnCreateQuotation', pdf: 'btnCreateResultsPdf', excel: 'btnExportCSV', share: 'btnWhatsAppSendPdf', copy: 'btnCopyReport', save: 'btnSaveProject', load: 'btnLoadProject' };
 
     // ---------- rendering ----------
     function render() {
@@ -1113,6 +1115,24 @@
     // ---------- first-run guide with an animated pointer ----------
     let tourIdx = 0;
     const TOUR_TARGETS = { qty: '[data-step="qty"]', price: '[data-step="price"]', disc: '[data-step="disc"]', fixed: '[data-step="fixed"]', tape: '.cm-paper', dock: '.cm-dock', keys: '.cm-keys', help: '#cmHelp' };
+    // where the finger points inside each highlighted area (first match that is visible)
+    const HAND_TARGETS = {
+        qty: ['[data-step="qty"] .cm-step-ic'], price: ['[data-step="price"] .cm-step-ic'],
+        disc: ['[data-step="disc"] .cm-step-ic'], fixed: ['[data-step="fixed"] .cm-step-ic'],
+        tape: ['.cm-t-item.cm-unnamed .cm-t-name', '.cm-t-item .cm-t-name', '.cm-t-empty'],
+        dock: ['.cm-dock-btn:not([hidden])'], keys: ['[data-key="times"]'], help: ['#cmHelp']
+    };
+    function handPoint(key, fallback) {
+        for (const sel of HAND_TARGETS[key] || []) {
+            const el = document.querySelector('#calcModeOverlay ' + sel);
+            if (el && el.offsetParent !== null) {
+                const r = el.getBoundingClientRect();
+                // inside the receipt the finger rests on the item's name text
+                return key === 'tape' ? { x: r.left + Math.min(r.width / 2, 40), y: r.top + r.height / 2 } : { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+            }
+        }
+        return { x: fallback.left + fallback.width / 2, y: fallback.top + Math.min(fallback.height / 2, 50) };
+    }
 
     function startTour() {
         tourIdx = 0;
@@ -1133,8 +1153,9 @@
         const ring = $('cmTourRing'), hand = $('cmHand'), bubble = $('cmTourBubble');
         const pad = 6;
         Object.assign(ring.style, { top: rect.top - pad + 'px', left: rect.left - pad + 'px', width: rect.width + pad * 2 + 'px', height: rect.height + pad * 2 + 'px' });
-        const hx = rect.left + rect.width / 2 - 10, hy = rect.top + Math.min(rect.height / 2, 50);
-        hand.style.transform = `translate(${hx}px, ${hy}px)`;
+        // the tip of the 👆 sits about 15px right and 3px down from the icon's corner
+        const pt = handPoint(key, rect);
+        hand.style.transform = `translate(${pt.x - 15}px, ${pt.y - 3}px)`;
         hand.classList.add('cm-hand-in');
         const tap = $('cmHandIcon');
         tap.classList.remove('cm-tap'); void tap.offsetWidth; tap.classList.add('cm-tap');
@@ -1205,6 +1226,7 @@
         $('cmBack').addEventListener('click', close);
         $('cmLang').addEventListener('click', () => { const b = $(L() === 'ar' ? 'btnLangEn' : 'btnLangAr'); if (b) b.click(); });
         $('cmHelp').addEventListener('click', startTour);
+        $('cmAbout').addEventListener('click', () => { const b = $('btnAboutApp'); if (b) b.click(); });
         root.querySelectorAll('[data-key]').forEach(btn => btn.addEventListener('click', () => press(btn.getAttribute('data-key'))));
         root.querySelectorAll('[data-dock]').forEach(btn => btn.addEventListener('click', () => {
             const key = btn.getAttribute('data-dock');

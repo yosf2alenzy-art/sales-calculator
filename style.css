@@ -3374,3 +3374,5 @@ body.calc-mode-open .toast {
     z-index: 1100;
 }
 body.calc-mode-open .toast.show { transform: translateX(-50%) translateY(0); }
+
+.cm-d-load i { color: var(--accent); }
