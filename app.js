@@ -122,7 +122,6 @@ const translations = {
         addTerm: "إضافة شرط",
         expandAll: "إلغاء الطي",
         collapseAllExceptFirst: "طي الكل",
-        deleteExtraGroups: "إلغاء المجموعات المفتوحة",
         resetCalculation: "مسح العملية",
         resetCalculationHint: "مسح كل المجموعات والبدء بعملية حسابية جديدة",
         resetCalculationConfirm: "سيتم مسح جميع المجموعات والمنتجات والخصومات، والإبقاء على مجموعة واحدة فارغة. هل تريد المتابعة؟",
@@ -333,7 +332,6 @@ const translations = {
         addTerm: "Add Term",
         expandAll: "Expand All",
         collapseAllExceptFirst: "Collapse All",
-        deleteExtraGroups: "Close Extra Groups",
         resetCalculation: "Clear All",
         resetCalculationHint: "Clear all groups and start a new calculation",
         resetCalculationConfirm: "All groups, products and discounts will be cleared, leaving one empty group. Continue?",
@@ -2308,24 +2306,6 @@ function setupEventListeners() {
         saveState();
         renderGroups();
     });
-
-    // Delete/Close extra groups (Collective Group Deletion)
-    const btnDeleteExtraGroups = document.getElementById('btnDeleteExtraGroups');
-    if (btnDeleteExtraGroups) {
-        btnDeleteExtraGroups.addEventListener('click', () => {
-            if (state.groups.length > 1) {
-                const confirmMsg = state.language === 'ar' 
-                    ? 'هل أنت متأكد من إغلاق وحذف جميع المجموعات المفتوحة والإبقاء على المجموعة الأولى فقط؟' 
-                    : 'Are you sure you want to close and delete all extra groups and keep only the first group?';
-                if (confirm(confirmMsg)) {
-                    state.groups = [state.groups[0]];
-                    saveState();
-                    renderGroups();
-                    calculate();
-                }
-            }
-        });
-    }
 
     // Clear the whole calculation: keep a single empty group ready for a new one
     const btnResetCalculation = document.getElementById('btnResetCalculation');

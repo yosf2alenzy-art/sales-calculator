@@ -1595,18 +1595,7 @@ input, select, .result-value, .new-subtotal, .discount-detail, .discount-number,
     box-shadow: 0 0 10px var(--primary-glow) !important;
 }
 
-#btnDeleteExtraGroups {
-    background: rgba(239, 68, 68, 0.06);
-    border-color: rgba(239, 68, 68, 0.2);
-    color: #fca5a5;
-}
 
-#btnDeleteExtraGroups:hover {
-    background: rgba(239, 68, 68, 0.18);
-    border-color: rgba(239, 68, 68, 0.4);
-    color: #fff;
-    box-shadow: 0 0 10px rgba(239, 68, 68, 0.25);
-}
 
 /* Clear whole calculation (amber, distinct from the red delete button) */
 #btnResetCalculation {
@@ -2310,16 +2299,6 @@ body.theme-warehouse-light #btnAddGroup:hover {
     background: #c2410c;
     color: #ffffff;
     box-shadow: var(--wh-shadow-lift);
-}
-body.theme-warehouse-light #btnDeleteExtraGroups {
-    background: #fef2f2;
-    border-color: #fecaca;
-    color: #dc2626;
-}
-body.theme-warehouse-light #btnDeleteExtraGroups:hover {
-    background: #dc2626;
-    border-color: #dc2626;
-    color: #ffffff;
 }
 body.theme-warehouse-light .btn-delete {
     background: #fef2f2;
