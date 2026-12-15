@@ -41,6 +41,8 @@ function sanitize(input) {
     if (THEMES.includes(s.lockedTheme)) out.lockedTheme = s.lockedTheme;
     if (typeof s.showProductList === 'boolean') out.showProductList = s.showProductList;
     if (typeof s.disableOffline === 'boolean') out.disableOffline = s.disableOffline;
+    if (typeof s.calcHistory === 'boolean') out.calcHistory = s.calcHistory;
+    if (typeof s.calcProducts === 'boolean') out.calcProducts = s.calcProducts;
     set('currency', str(s.currency, 20));
     set('customCurrency', str(s.customCurrency, 40));
     if (typeof s.applyVat === 'boolean') out.applyVat = s.applyVat;

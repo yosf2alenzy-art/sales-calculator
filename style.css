@@ -3259,3 +3259,118 @@ body.theme-warehouse-light .cm-field input { background: #f8fafc; }
     .cm-dock-btn { height: 48px; }
     .cm-display { min-height: 150px; }
 }
+
+/* =====================================================================
+   وضع الحاسبة v3 — approved discounts, saved products, history, compare
+   ===================================================================== */
+.cm-ltr { direction: ltr; unicode-bidi: isolate; font-variant-numeric: tabular-nums; }
+.cm-pad { display: block; padding: 18px 8px; text-align: center; }
+.cm-sheet-card { max-height: 88vh; max-height: 88dvh; overflow-y: auto; }
+.cm-sheet-primary[hidden] { display: none; }
+.cm-sheet-btn.cm-full { flex: 1 1 100%; }
+.cm-sheet-body[hidden] { display: none; }
+.cm-sheet-body { margin-bottom: 8px; }
+.cm-chips-title { flex-basis: 100%; font-size: 0.76rem; font-weight: 800; color: var(--text-muted); margin-top: 2px; }
+.cm-chips-break { flex-basis: 100%; height: 2px; }
+.cm-chip-preset {
+    direction: inherit;
+    background: color-mix(in srgb, var(--success) 12%, transparent);
+    border-color: color-mix(in srgb, var(--success) 40%, transparent);
+    color: var(--success);
+}
+.cm-chip-preset i { font-size: 0.75rem; }
+.cm-rate-fixed { background: #0ea5e9; }
+
+/* saved products inside the price window */
+.cm-suggest { gap: 6px; }
+.cm-suggest[hidden] { display: none; }
+.cm-sug {
+    font-family: inherit;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 0.4rem 0.75rem; border-radius: 12px; cursor: pointer;
+    border: 1px solid var(--card-border);
+    background: var(--cm-key-bg);
+    color: var(--text-primary); font-weight: 700; font-size: 0.85rem;
+    text-align: start;
+}
+.cm-sug b { color: var(--primary); font-variant-numeric: tabular-nums; direction: ltr; font-size: 0.82rem; }
+.cm-sug:active { transform: scale(0.97); }
+
+/* history list */
+.cm-hist { display: flex; flex-direction: column; gap: 7px; }
+.cm-hist-row { display: flex; gap: 7px; align-items: stretch; }
+.cm-hist-open {
+    flex: 1; min-width: 0; font-family: inherit; text-align: start; cursor: pointer;
+    display: flex; flex-direction: column; gap: 3px;
+    padding: 10px 12px; border-radius: 14px;
+    border: 1px solid var(--card-border); background: var(--cm-key-bg); color: var(--text-primary);
+}
+.cm-hist-open:hover { border-color: var(--primary); }
+.cm-hist-main { display: flex; justify-content: space-between; gap: 10px; }
+.cm-hist-main b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.92rem; }
+.cm-hist-total { font-weight: 800; color: var(--primary); direction: ltr; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cm-hist-total small { color: var(--text-muted); font-weight: 700; }
+.cm-hist-meta { font-size: 0.74rem; color: var(--text-muted); }
+.cm-hist-del {
+    width: 44px; flex: none; border-radius: 14px; cursor: pointer;
+    border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+    background: color-mix(in srgb, var(--danger) 8%, transparent); color: var(--danger);
+}
+
+/* comparison cards, side by side */
+.cm-cmp {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(150px, 1fr);
+    gap: 9px;
+    overflow-x: auto;
+    padding: 12px 2px 4px;
+    scroll-snap-type: x proximity;
+}
+.cm-cmp-card {
+    position: relative; scroll-snap-align: start;
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 14px 12px 10px; border-radius: 16px;
+    background: #fffdf7; color: #1f2937;
+    border: 2px solid transparent;
+    box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.6);
+}
+.cm-cmp-card.best { border-color: var(--success); }
+.cm-cmp-badge {
+    position: absolute; top: -11px; inset-inline-start: 10px;
+    font-size: 0.7rem; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+    background: var(--success); color: #fff;
+}
+.cm-cmp-name { font-weight: 800; font-size: 0.98rem; line-height: 1.35; }
+.cm-cmp-items { font-size: 0.72rem; color: #9ca3af; min-height: 1.2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-cmp-line { display: flex; justify-content: space-between; font-size: 0.78rem; color: #6b7280; }
+.cm-cmp-total { font-size: 1.25rem; font-weight: 900; color: #111827; margin-top: 4px; text-align: end; }
+.cm-cmp-total small { font-size: 0.72rem; color: #6b7280; font-weight: 700; }
+.cm-cmp-card.best .cm-cmp-total { color: #047857; }
+.cm-cmp-diff { font-size: 0.74rem; color: #be123c; min-height: 1.1em; text-align: end; }
+.cm-cmp-actions { display: flex; gap: 6px; margin-top: 6px; }
+.cm-cmp-actions button {
+    flex: 1; font-family: inherit; font-weight: 800; font-size: 0.8rem; height: 34px; border-radius: 10px; cursor: pointer;
+    border: 1px solid #e5e1d8; background: #fff; color: #1f2937;
+}
+.cm-cmp-actions button.danger { color: #be123c; }
+.cm-cmp-share {
+    width: 100%; margin-top: 10px; height: 44px; border-radius: 14px; cursor: pointer;
+    font-family: inherit; font-weight: 800; font-size: 0.92rem;
+    border: 1px solid rgba(37, 211, 102, 0.35); background: rgba(37, 211, 102, 0.1); color: #25d366;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.cm-d-history i { color: #f59e0b; }
+.cm-d-compare i { color: #0ea5e9; }
+
+/* Toasts never block taps; in calculator mode they appear at the top, clear of the keys and input windows */
+.toast { pointer-events: none; max-width: calc(100vw - 2rem); text-align: center; }
+body.calc-mode-open .toast {
+    top: calc(12px + env(safe-area-inset-top));
+    bottom: auto;
+    font-size: 0.95rem;
+    padding: 0.7rem 1.4rem;
+    transform: translateX(-50%) translateY(-120px);
+    z-index: 1100;
+}
+body.calc-mode-open .toast.show { transform: translateX(-50%) translateY(0); }

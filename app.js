@@ -205,6 +205,9 @@ const translations = {
         btnImportConfirm: "تأكيد وإدراج للتسعير",
         btnImportCancel: "إلغاء",
         settingsDisableOffline: "تعطيل العمل بالبرنامج بدون اتصال بالإنترنت",
+        settingsCalcHistory: "وضع الحاسبة: تفعيل سجل آخر العمليات",
+        settingsCalcProducts: "وضع الحاسبة: تفعيل قائمة الأصناف وأسعارها في نافذة السعر",
+        settingsCalcProductsHint: "لإظهار سعر الصنف اكتبه بعد الاسم بخط عمودي، مثال: مكيف سبليت 18 | 2350",
         offlineBlockedTitle: "عذراً، العمل بدون إنترنت معطل",
         offlineBlockedDesc: "تم إيقاف صلاحية استخدام هذا التطبيق بدون اتصال بالإنترنت من قبل الإدارة. يرجى الاتصال بالإنترنت للمتابعة.",
         targetFinalPriceLabel: "تعديل مبلغ النتيجة النهائية مباشرة (حاسبة الخصم العكسي ⚡):",
@@ -415,6 +418,9 @@ const translations = {
         btnImportConfirm: "Confirm & Insert for Pricing",
         btnImportCancel: "Cancel",
         settingsDisableOffline: "Disable offline usage of the application",
+        settingsCalcHistory: "Calculator Mode: enable recent calculations history",
+        settingsCalcProducts: "Calculator Mode: show product list with prices in the price window",
+        settingsCalcProductsHint: "To show a price, write it after the name with a bar, e.g. Split AC 18 | 2350",
         offlineBlockedTitle: "Offline mode is disabled",
         offlineBlockedDesc: "Using this application offline has been disabled by the administrator. Please connect to the internet to proceed.",
         targetFinalPriceLabel: "Edit Grand Final Price Directly (Reverse Discount Calculator ⚡):",
@@ -545,6 +551,8 @@ let state = {
     vatRate: 15,
     showProductList: true,
     disableOffline: false,
+    calcHistory: true,
+    calcProducts: true,
     lockTheme: false,
     lockedTheme: 'luxury-gold',
     visibleButtons: {
@@ -901,7 +909,7 @@ let authToken = null; // kept in memory only: closing the tab ends the session
 
 // Settings controlled by the admin for everyone
 const CENTRAL_ADMIN_KEYS = ['programTitle', 'programSubtitle', 'programTitleEn', 'programSubtitleEn', 'customProducts', 'tutorialLinks', 'customTutorials', 'visibleButtons',
-    'lockTheme', 'lockedTheme', 'showProductList', 'disableOffline', 'terms'];
+    'lockTheme', 'lockedTheme', 'showProductList', 'disableOffline', 'calcHistory', 'calcProducts', 'terms'];
 // Settings published as defaults: applied on a visitor's first visit only, the visitor can still change them
 const CENTRAL_DEFAULT_KEYS = ['currency', 'customCurrency', 'applyVat', 'vatRate'];
 
@@ -1016,6 +1024,8 @@ function openSettingsModal() {
     settingsModal.style.display = 'flex';
     document.getElementById('settingsToggleProductList').checked = state.showProductList;
     document.getElementById('settingsToggleDisableOffline').checked = !!state.disableOffline;
+    document.getElementById('settingsToggleCalcHistory').checked = state.calcHistory !== false;
+    document.getElementById('settingsToggleCalcProducts').checked = state.calcProducts !== false;
     document.getElementById('settingsToggleThemeLock').checked = state.lockTheme;
     document.getElementById('settingsLockedThemeSelect').value = state.lockedTheme;
     document.getElementById('settingsProgramTitleInput').value = state.programTitle || '';
@@ -1194,6 +1204,8 @@ function init() {
             // Migrate to v11 fields
             if (state.showProductList === undefined) state.showProductList = true;
             if (state.disableOffline === undefined) state.disableOffline = false;
+            if (state.calcHistory === undefined) state.calcHistory = true;
+            if (state.calcProducts === undefined) state.calcProducts = true;
             if (state.lockTheme === undefined) state.lockTheme = false;
             if (state.lockedTheme === undefined) state.lockedTheme = 'luxury-gold';
             if (state.programTitle === undefined) state.programTitle = '';
@@ -1457,6 +1469,15 @@ async function renderSettingsUsersList() {
     });
 }
 
+// Admin product entries may carry a price after a bar: "Split AC 18 | 2350"
+function parseProductEntry(entry) {
+    const raw = String(entry || '');
+    const m = raw.match(/^(.*?)\s*[|｜]\s*([\d٠-٩.,]+)\s*$/);
+    if (!m) return { name: raw.trim(), price: 0 };
+    const price = parseFloat(toEnglishDigits(m[2]).replace(/,/g, ''));
+    return { name: m[1].trim(), price: isNaN(price) ? 0 : price };
+}
+
 // Render autocomplete datalist in index.html dynamically
 function renderDatalist() {
     const datalist = document.getElementById('defaultProductNames');
@@ -1466,7 +1487,7 @@ function renderDatalist() {
         state.customProducts.forEach(name => {
             if (name && name.trim()) {
                 const opt = document.createElement('option');
-                opt.value = name.trim();
+                opt.value = parseProductEntry(name).name;
                 datalist.appendChild(opt);
             }
         });
@@ -2147,6 +2168,8 @@ function setupEventListeners() {
         settingsModal.style.display = 'flex';
         document.getElementById('settingsToggleProductList').checked = state.showProductList;
         document.getElementById('settingsToggleDisableOffline').checked = !!state.disableOffline;
+        document.getElementById('settingsToggleCalcHistory').checked = state.calcHistory !== false;
+        document.getElementById('settingsToggleCalcProducts').checked = state.calcProducts !== false;
         document.getElementById('settingsToggleThemeLock').checked = state.lockTheme;
         document.getElementById('settingsLockedThemeSelect').value = state.lockedTheme;
         document.getElementById('settingsProgramTitleInput').value = state.programTitle || '';
@@ -2174,6 +2197,16 @@ function setupEventListeners() {
         state.disableOffline = document.getElementById('settingsToggleDisableOffline').checked;
         saveState();
         checkOfflineStatus();
+    });
+
+    ['CalcHistory', 'CalcProducts'].forEach(name => {
+        const cb = document.getElementById('settingsToggle' + name);
+        if (!cb) return;
+        cb.addEventListener('change', () => {
+            state[name === 'CalcHistory' ? 'calcHistory' : 'calcProducts'] = cb.checked;
+            saveState();
+            if (window.CalcMode) window.CalcMode.render();
+        });
     });
 
     // Button visibility settings listeners
@@ -2571,6 +2604,11 @@ function setupEventListeners() {
             
             const disableOfflineCb = document.getElementById('settingsToggleDisableOffline');
             if (disableOfflineCb) state.disableOffline = disableOfflineCb.checked;
+
+            const calcHistoryCb = document.getElementById('settingsToggleCalcHistory');
+            if (calcHistoryCb) state.calcHistory = calcHistoryCb.checked;
+            const calcProductsCb = document.getElementById('settingsToggleCalcProducts');
+            if (calcProductsCb) state.calcProducts = calcProductsCb.checked;
             
             const lockThemeCb = document.getElementById('settingsToggleThemeLock');
             if (lockThemeCb) state.lockTheme = lockThemeCb.checked;
@@ -2658,6 +2696,8 @@ function setupEventListeners() {
                 lockedTheme: state.lockedTheme || 'luxury-gold',
                 showProductList: state.showProductList !== false,
                 disableOffline: !!state.disableOffline,
+                calcHistory: state.calcHistory !== false,
+                calcProducts: state.calcProducts !== false,
                 currency: state.currency || 'SAR',
                 customCurrency: state.customCurrency || '',
                 applyVat: state.applyVat !== false,
@@ -2714,6 +2754,8 @@ function setupEventListeners() {
                     if (data.lockedTheme !== undefined) state.lockedTheme = data.lockedTheme;
                     if (data.showProductList !== undefined) state.showProductList = data.showProductList;
                     if (data.disableOffline !== undefined) state.disableOffline = data.disableOffline;
+                    if (data.calcHistory !== undefined) state.calcHistory = data.calcHistory;
+                    if (data.calcProducts !== undefined) state.calcProducts = data.calcProducts;
                     if (data.currency !== undefined) state.currency = data.currency;
                     if (data.customCurrency !== undefined) state.customCurrency = data.customCurrency;
                     if (data.applyVat !== undefined) state.applyVat = data.applyVat;
@@ -4058,6 +4100,12 @@ function renderGroups() {
 
             nameInput.addEventListener('input', () => {
                 product.name = nameInput.value;
+                // A product picked from the admin list fills its saved price when the price is still empty
+                if (state.showProductList && !(Number(product.price) > 0) && Array.isArray(state.customProducts)) {
+                    const typed = nameInput.value.trim();
+                    const match = state.customProducts.map(parseProductEntry).find(p => p.name === typed && p.price > 0);
+                    if (match) { product.price = match.price; priceInput.value = match.price; }
+                }
                 saveState();
                 calculate();
             });

@@ -38,6 +38,16 @@
             kVat: 'ضريبة', kPct: 'خصم %', kFixed: 'خصم ثابت', kGroup: 'مجموعة +', kAdd: 'أضف',
             dReverse: 'سعر نهائي', dQuote: 'عرض سعر', dImage: 'صورة الإيصال', dShare: 'واتساب',
             dCopy: 'نسخ', dPdf: 'PDF', dExcel: 'إكسل', dSmart: 'القارئ الذكي',
+            dHistory: 'السجل', dCompare: 'مقارنة',
+            presets: 'الخصومات المعتمدة', suggest: 'أصناف محفوظة',
+            hTitle: 'سجل آخر العمليات', hHelp: 'اضغط على أي عملية لاسترجاعها. تُحفظ العملية تلقائياً عند المسح أو المشاركة أو عرض السعر.',
+            hEmpty: 'لا توجد عمليات محفوظة بعد.', hClear: 'مسح السجل', hRestored: 'تم استرجاع العملية ✅', hItems: 'أصناف',
+            cTitle: 'مقارنة العروض', cHelp: 'احفظ العملية الحالية كعرض باسم تختاره، ثم جهّز عرضاً آخر وقارن بينهما.',
+            cName: 'اسم العرض', cNamePh: 'مثال: مكيف جري 18 أو عرض الفرع',
+            cSave: 'حفظ العملية الحالية كعرض', cEmpty: 'لا توجد عروض للمقارنة بعد.', cBest: 'الأوفر',
+            cMore: 'أغلى بـ', cOpen: 'فتح', cRemove: 'حذف', cShare: 'مشاركة المقارنة', cSaved: 'تم حفظ العرض للمقارنة ✅',
+            cNeedName: 'اكتب اسماً للعرض', cMax: 'الحد الأقصى 4 عروض، احذف عرضاً أولاً', cOrig: 'قبل الخصم', cDisc: 'الخصم',
+            cHeader: 'مقارنة عروض الأسعار',
             shQtyTitle: 'الخطوة الأولى: الكمية', shQtyHelp: 'كم قطعة من هذا المنتج؟',
             shPriceTitle: 'الخطوة الثانية: السعر', shPriceHelp: 'سعر القطعة الواحدة قبل الخصم',
             shNameOpt: 'اسم الصنف (اختياري)', shNamePh: 'مثال: مكيف سبليت 18',
@@ -71,7 +81,7 @@
                 ['disc', 'الخطوة الثالثة: اضغط «الخصم» وأضف نسبة أو أكثر، مثل 10% ثم 5%.'],
                 ['fixed', 'عند الحاجة: خصم بمبلغ ثابت يُطرح من كل قطعة.'],
                 ['tape', 'هذا الإيصال: اضغط على أي صنف لتسميته أو تعديل كميته وسعره.'],
-                ['dock', 'ومن هنا: عرض سعر رسمي، وصورة الإيصال، وواتساب، وPDF، وإكسل، والسعر النهائي.'],
+                ['dock', 'ومن هنا: السجل، ومقارنة العروض، والسعر النهائي، وعرض السعر، وصورة الإيصال، وواتساب، وPDF، وإكسل.'],
                 ['keys', 'وللسرعة: لوحة الأرقام تعمل مثل أي حاسبة: السعر × الكمية ثم =.'],
                 ['help', 'تستطيع إعادة هذا الشرح في أي وقت من زر المساعدة.']
             ]
@@ -98,6 +108,16 @@
             kVat: 'VAT', kPct: 'Disc %', kFixed: 'Fixed', kGroup: 'Group +', kAdd: 'Add',
             dReverse: 'Final Price', dQuote: 'Quote', dImage: 'Receipt Image', dShare: 'WhatsApp',
             dCopy: 'Copy', dPdf: 'PDF', dExcel: 'Excel', dSmart: 'Smart Reader',
+            dHistory: 'History', dCompare: 'Compare',
+            presets: 'Approved discounts', suggest: 'Saved products',
+            hTitle: 'Recent calculations', hHelp: 'Tap a calculation to bring it back. It is saved automatically when you clear, share or make a quote.',
+            hEmpty: 'No saved calculations yet.', hClear: 'Clear history', hRestored: 'Calculation restored ✅', hItems: 'items',
+            cTitle: 'Compare offers', cHelp: 'Save the current calculation as an offer with a name you choose, then build another and compare.',
+            cName: 'Offer name', cNamePh: 'e.g. Gree AC 18 or Branch offer',
+            cSave: 'Save current calculation as an offer', cEmpty: 'No offers to compare yet.', cBest: 'Best value',
+            cMore: 'Costs more by', cOpen: 'Open', cRemove: 'Remove', cShare: 'Share comparison', cSaved: 'Offer saved for comparison ✅',
+            cNeedName: 'Type a name for the offer', cMax: 'Maximum 4 offers; remove one first', cOrig: 'Before discount', cDisc: 'Discount',
+            cHeader: 'Price offers comparison',
             shQtyTitle: 'Step 1: Quantity', shQtyHelp: 'How many pieces of this product?',
             shPriceTitle: 'Step 2: Price', shPriceHelp: 'Price of one piece before discount',
             shNameOpt: 'Item name (optional)', shNamePh: 'e.g. Split AC 18',
@@ -131,7 +151,7 @@
                 ['disc', 'Step 3: tap "Discount" and add one or more rates, like 10% then 5%.'],
                 ['fixed', 'If needed: a fixed amount taken off each piece.'],
                 ['tape', 'This is the receipt: tap any item to name it or edit its quantity and price.'],
-                ['dock', 'From here: official quote, receipt image, WhatsApp, PDF, Excel and final price.'],
+                ['dock', 'From here: history, offer comparison, final price, quote, receipt image, WhatsApp, PDF and Excel.'],
                 ['keys', 'For speed: the keypad works like any calculator: price × quantity, then =.'],
                 ['help', 'You can replay this guide any time from the help button.']
             ]
@@ -307,6 +327,7 @@
                 return render();
             case 'back': return undo();
             case 'clear': {
+                saveToHistory();
                 buffer = ''; pendingPrice = null; pendingQty = null;
                 const btn = $('btnResetCalculation');
                 if (btn) btn.click();
@@ -383,12 +404,25 @@
                 </span>
             </label>`).join('');
         if (cfg.list) $('cmSheetAddRate').addEventListener('click', addRatesFromInput);
+        $('cmSheetBody').innerHTML = cfg.body || '';
+        $('cmSheetBody').hidden = !cfg.body;
         const chips = $('cmSheetChips');
-        chips.innerHTML = (cfg.chips || []).map(c => `<button type="button" class="cm-chip" data-chip="${c}">${c}${cfg.list ? '%' : ''}</button>`).join('');
-        chips.hidden = !(cfg.chips && cfg.chips.length);
+        let chipsHtml = '';
+        if (cfg.presets && cfg.presets.length) {
+            chipsHtml += `<div class="cm-chips-title">${t('presets')}</div>` + cfg.presets.map((pr, i) =>
+                `<button type="button" class="cm-chip cm-chip-preset" data-preset="${i}"><i class="fa-solid fa-certificate"></i> ${esc(pr.label)}</button>`).join('') + '<div class="cm-chips-break"></div>';
+        }
+        chipsHtml += (cfg.chips || []).map(c => `<button type="button" class="cm-chip" data-chip="${c}">${c}${cfg.list ? '%' : ''}</button>`).join('');
+        chips.innerHTML = chipsHtml;
+        chips.hidden = !chipsHtml;
+        $('cmSheetSuggest').innerHTML = '';
+        $('cmSheetSuggest').hidden = true;
+        if (cfg.suggest) setupSuggest();
         $('cmSheetListWrap').hidden = !cfg.list;
         $('cmSheetListTitle').textContent = t('shDiscList');
         $('cmSheetPrimary').textContent = cfg.primary || t('confirm');
+        $('cmSheetPrimary').hidden = !!cfg.noPrimary;
+        $('cmSheetCancel').classList.toggle('cm-full', !!cfg.noPrimary);
         $('cmSheetCancel').textContent = t('cancel');
         const sec = $('cmSheetSecondary');
         if (cfg.secondary) { sec.hidden = false; sec.textContent = cfg.secondary.label; sec.classList.toggle('danger', !!cfg.secondary.danger); }
@@ -399,8 +433,32 @@
         sheet.hidden = false;
         sheet.setAttribute('dir', L() === 'ar' ? 'rtl' : 'ltr');
         requestAnimationFrame(() => sheet.classList.add('open'));
-        const first = fields.querySelector('input');
+        const first = fields.querySelector(cfg.focus ? '#cmF_' + cfg.focus : 'input');
         if (first) setTimeout(() => { first.focus(); first.select(); }, 200);
+        if (cfg.onOpen) cfg.onOpen();
+    }
+
+    // product suggestions from the admin list (name, optional price) inside the price window
+    function adminProducts() {
+        if (state.calcProducts === false || !Array.isArray(state.customProducts)) return [];
+        return state.customProducts.map(e => (typeof parseProductEntry === 'function' ? parseProductEntry(e) : { name: String(e || '').trim(), price: 0 })).filter(p => p.name);
+    }
+    function setupSuggest() {
+        const nameInput = $('cmF_name');
+        if (!nameInput) return;
+        const box = $('cmSheetSuggest');
+        const draw = () => {
+            const q = nameInput.value.trim().toLowerCase();
+            const all = adminProducts();
+            if (!all.length) { box.hidden = true; return; }
+            const list = (q ? all.filter(p => p.name.toLowerCase().includes(q)) : all.filter(p => p.price > 0).concat(all.filter(p => !(p.price > 0)))).slice(0, 8);
+            if (!list.length) { box.hidden = true; return; }
+            box.hidden = false;
+            box.innerHTML = `<div class="cm-chips-title">${t('suggest')}</div>` + list.map(p =>
+                `<button type="button" class="cm-sug" data-name="${esc(p.name)}" data-price="${p.price || ''}"><span>${esc(p.name)}</span>${p.price > 0 ? `<b>${fmt(p.price)}</b>` : ''}</button>`).join('');
+        };
+        nameInput.addEventListener('input', draw);
+        draw();
     }
 
     function closeSheet() {
@@ -427,13 +485,15 @@
     function parseRates(text) {
         return toEnglishDigits(String(text || '')).split(/[+،,\s]+/).map(s => parseFloat(s)).filter(v => !isNaN(v));
     }
+    let sheetPresetId = '';
     function addRatesFromInput() {
         const input = $('cmF_rate');
         if (!input) return true;
         const vals = parseRates(input.value);
         if (!vals.length) return true;
         if (vals.some(v => !(v > 0) || v >= 100)) { sheetError(t('errPctRange')); return false; }
-        sheetList.push(...vals);
+        sheetList.push(...vals.map(value => ({ type: 'percent', value })));
+        sheetPresetId = '';
         input.value = '';
         $('cmSheetError').textContent = '';
         renderSheetList();
@@ -444,7 +504,7 @@
         const wrap = $('cmSheetList');
         if (!sheetList.length) { wrap.innerHTML = `<span class="cm-sheet-empty">${t('shDiscNone')}</span>`; return; }
         const arrow = L() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right';
-        wrap.innerHTML = sheetList.map((v, i) => `${i > 0 ? `<i class="fa-solid ${arrow} cm-rate-arrow"></i>` : ''}<span class="cm-rate"><b>${formatNumberForVatLabel(v)}%</b><button type="button" data-rm="${i}" aria-label="remove">×</button></span>`).join('');
+        wrap.innerHTML = sheetList.map((d, i) => `${i > 0 ? `<i class="fa-solid ${arrow} cm-rate-arrow"></i>` : ''}<span class="cm-rate${d.type === 'percent' ? '' : ' cm-rate-fixed'}"><b>${d.type === 'percent' ? formatNumberForVatLabel(d.value) + '%' : fmt(d.value) + ' ' + esc(getActiveCurrency())}</b><button type="button" data-rm="${i}" aria-label="remove">×</button></span>`).join('');
     }
 
     function sheetConfirm() {
@@ -473,6 +533,7 @@
     }
 
     function stepPrice() {
+        const hasList = adminProducts().length > 0;
         openSheet({
             title: t('shPriceTitle'),
             help: t('shPriceHelp') + (pendingQty ? ` · ${t('shQty')}: ${pendingQty}` : ''),
@@ -480,6 +541,7 @@
                 { key: 'price', label: t('shPrice'), type: 'num', value: buffer || '', placeholder: '0.00' },
                 { key: 'name', label: t('shNameOpt'), type: 'text', placeholder: t('shNamePh') }
             ],
+            suggest: hasList,
             onConfirm: v => {
                 const price = num(v.price);
                 if (!(price > 0)) { sheetError(t('errValue')); return false; }
@@ -490,16 +552,30 @@
         });
     }
 
+    // the admin's approved discounts (same list as the detailed view's preset menu)
+    function approvedPresets() {
+        return (state.presets || []).filter(pr => Array.isArray(pr.discounts) && pr.discounts.length).map(pr => {
+            const name = pr.isSystem ? (translations[L()][pr.nameKey] || '') : (pr.name || '');
+            const rates = pr.discounts.map(d => d.type === 'percent' ? formatNumberForVatLabel(d.value) + '%' : fmt(d.value)).join(' + ');
+            return { id: pr.id, label: name ? `${name} (${rates})` : rates, discounts: pr.discounts };
+        });
+    }
+
     function stepDisc() {
         if (!groupHasProducts(currentGroup())) return flash(t('errNoProducts'));
         openSheet({
             title: t('shDiscTitle'), help: t('shDiscHelp'),
             fields: [{ key: 'rate', label: '%', type: 'num', placeholder: '10' }],
             chips: [2, 5, 10, 15, 20, 25],
+            presets: approvedPresets(),
             list: true,
             onConfirm: (v, list) => {
                 if (!list.length) { sheetError(t('errValue')); return false; }
-                addDiscounts(list.map(value => ({ type: 'percent', value })));
+                const g = currentGroup();
+                const wasEmpty = !(g.discounts || []).length;
+                addDiscounts(list.map(d => ({ type: d.type, value: d.value })));
+                if (sheetPresetId && wasEmpty) { g.activePresetId = sheetPresetId; saveState(); renderGroups(); calculate(); }
+                sheetPresetId = '';
             }
         });
     }
@@ -765,7 +841,140 @@
         showToast(t('imageSaved'));
     }
 
+    // ---------- snapshots: history (automatic) and compare (named offers) ----------
+    const HISTORY_KEY = 'sales_calc_history_v1';
+    const COMPARE_KEY = 'sales_calc_compare_v1';
+    const readList = key => { try { const v = JSON.parse(safeGetLocalStorage(key) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+    const writeList = (key, list) => safeSetLocalStorage(key, JSON.stringify(list));
+    const cloneGroups = () => JSON.parse(JSON.stringify(state.groups || []));
+
+    function snapshot(name) {
+        const r = compute();
+        const names = r.groups.flatMap(g => g.lines.filter(l => l.kind === 'product').map(l => l.name));
+        return {
+            id: generateId(), at: Date.now(), name: name || '',
+            groups: cloneGroups(), applyVat: !!state.applyVat, vatRate: state.vatRate,
+            currency: getActiveCurrency(),
+            items: names.length, label: names.slice(0, 3).join('، ') + (names.length > 3 ? '…' : ''),
+            original: r.original, final: r.final, saved: r.saved, savedPct: r.savedPct
+        };
+    }
+    const signature = groups => JSON.stringify((groups || []).map(g => [(g.products || []).filter(p => num(p.price) > 0).map(p => [p.name, num(p.price), num(p.quantity)]), (g.discounts || []).map(d => [d.type, Number(d.value)])]));
+
+    function saveToHistory() {
+        if (state.calcHistory === false || !(compute().original > 0)) return;
+        const list = readList(HISTORY_KEY);
+        const snap = snapshot();
+        const sig = signature(snap.groups);
+        const existing = list.findIndex(h => signature(h.groups) === sig);
+        if (existing >= 0) list.splice(existing, 1);
+        list.unshift(snap);
+        writeList(HISTORY_KEY, list.slice(0, 10));
+    }
+
+    function restoreSnapshot(s) {
+        saveToHistory();
+        state.groups = JSON.parse(JSON.stringify(s.groups));
+        state.applyVat = !!s.applyVat;
+        if (s.vatRate !== undefined) state.vatRate = s.vatRate;
+        if (typeof applyVatCheckbox !== 'undefined' && applyVatCheckbox) applyVatCheckbox.checked = state.applyVat;
+        buffer = ''; pendingPrice = null; pendingQty = null;
+        commit();
+    }
+
+    const timeLabel = ms => {
+        const d = new Date(ms), p2 = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}/${p2(d.getMonth() + 1)}/${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
+    };
+
+    function openHistory() {
+        const list = readList(HISTORY_KEY);
+        const body = list.length ? `<div class="cm-hist">${list.map((h, i) => `
+            <div class="cm-hist-row">
+                <button type="button" class="cm-hist-open" data-open="${i}">
+                    <span class="cm-hist-main"><b>${esc(h.label || '—')}</b><span class="cm-hist-total">${fmt(h.final)} <small>${esc(h.currency || '')}</small></span></span>
+                    <span class="cm-hist-meta"><span class="cm-ltr">${timeLabel(h.at)}</span> · ${h.items} ${t('hItems')}${h.saved > 0 ? ` · ${t('saved')} ${h.savedPct.toFixed(1)}%` : ''}</span>
+                </button>
+                <button type="button" class="cm-hist-del" data-del="${i}" aria-label="delete"><i class="fa-solid fa-trash-can"></i></button>
+            </div>`).join('')}</div>` : `<div class="cm-sheet-empty cm-pad">${t('hEmpty')}</div>`;
+        openSheet({
+            title: t('hTitle'), help: t('hHelp'), fields: [], body, noPrimary: true,
+            secondary: list.length ? { label: t('hClear'), danger: true, onClick: () => { writeList(HISTORY_KEY, []); closeSheet(); } } : null,
+            onBodyClick: e => {
+                const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
+                const items = readList(HISTORY_KEY);
+                if (o) { const s = items[Number(o.getAttribute('data-open'))]; closeSheet(); if (s) { restoreSnapshot(s); showToast(t('hRestored')); } }
+                else if (d) { items.splice(Number(d.getAttribute('data-del')), 1); writeList(HISTORY_KEY, items); openHistory(); }
+            }
+        });
+    }
+
+    function compareBody(list) {
+        if (!list.length) return `<div class="cm-sheet-empty cm-pad">${t('cEmpty')}</div>`;
+        const best = Math.min(...list.map(o => o.final));
+        return `<div class="cm-cmp">${list.map((o, i) => {
+            const isBest = list.length > 1 && o.final === best;
+            const diff = o.final - best;
+            return `<div class="cm-cmp-card${isBest ? ' best' : ''}">
+                ${isBest ? `<span class="cm-cmp-badge"><i class="fa-solid fa-crown"></i> ${t('cBest')}</span>` : ''}
+                <div class="cm-cmp-name">${esc(o.name)}</div>
+                <div class="cm-cmp-items">${esc(o.label || '')}</div>
+                <div class="cm-cmp-line"><span>${t('cOrig')}</span><span class="cm-ltr">${fmt(o.original)}</span></div>
+                <div class="cm-cmp-line"><span>${t('cDisc')}</span><span class="cm-ltr">${o.savedPct.toFixed(2)}%</span></div>
+                <div class="cm-cmp-total cm-ltr">${fmt(o.final)} <small>${esc(o.currency || '')}</small></div>
+                <div class="cm-cmp-diff">${list.length > 1 && !isBest ? `${t('cMore')} <b class="cm-ltr">${fmt(diff)}</b>` : '&nbsp;'}</div>
+                <div class="cm-cmp-actions">
+                    <button type="button" data-copen="${i}">${t('cOpen')}</button>
+                    <button type="button" class="danger" data-cdel="${i}">${t('cRemove')}</button>
+                </div>
+            </div>`;
+        }).join('')}</div>${list.length > 1 ? `<button type="button" class="cm-cmp-share" data-cshare="1"><i class="fa-brands fa-whatsapp"></i> ${t('cShare')}</button>` : ''}`;
+    }
+
+    function compareText(list) {
+        const best = Math.min(...list.map(o => o.final));
+        const lines = [`⚖️ ${t('cHeader')} · ${appName()}`, '━━━━━━━━━━━━━━'];
+        list.forEach(o => {
+            lines.push(`${o.final === best ? '👑 ' : '▫️ '}${o.name}: ${fmt(o.final)} ${o.currency || ''}` + (o.final !== best ? ` (+${fmt(o.final - best)})` : ''));
+            if (o.label) lines.push(`   ${o.label}`);
+        });
+        return lines.join('\n');
+    }
+
+    function openCompare() {
+        const list = readList(COMPARE_KEY);
+        const r = compute();
+        const firstName = (r.groups.flatMap(g => g.lines.filter(l => l.kind === 'product' && l.named).map(l => l.name))[0]) || '';
+        openSheet({
+            title: t('cTitle'), help: t('cHelp'),
+            fields: r.original > 0 ? [{ key: 'offer', label: t('cName'), type: 'text', value: firstName, placeholder: t('cNamePh') }] : [],
+            body: compareBody(list),
+            primary: t('cSave'),
+            noPrimary: !(r.original > 0),
+            onConfirm: v => {
+                const name = (v.offer || '').trim();
+                if (!name) { sheetError(t('cNeedName')); return false; }
+                const items = readList(COMPARE_KEY);
+                if (items.length >= 4) { sheetError(t('cMax')); return false; }
+                items.push(snapshot(name));
+                writeList(COMPARE_KEY, items);
+                showToast(t('cSaved'));
+                closeSheet();
+                setTimeout(openCompare, 240);
+            },
+            onBodyClick: e => {
+                const items = readList(COMPARE_KEY);
+                const o = e.target.closest('[data-copen]'), d = e.target.closest('[data-cdel]'), s = e.target.closest('[data-cshare]');
+                if (o) { const it = items[Number(o.getAttribute('data-copen'))]; closeSheet(); if (it) { restoreSnapshot(it); showToast(t('hRestored')); } }
+                else if (d) { items.splice(Number(d.getAttribute('data-cdel')), 1); writeList(COMPARE_KEY, items); closeSheet(); setTimeout(openCompare, 240); }
+                else if (s) window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(compareText(items)), '_blank', 'noopener');
+            }
+        });
+    }
+
     const DOCK = {
+        history: openHistory,
+        compare: openCompare,
         reverse: openReverse,
         quote: () => clickExisting('btnCreateQuotation'),
         image: shareImage,
@@ -837,6 +1046,7 @@
 
         $('cmKeyVat').classList.toggle('active', !!state.applyVat);
 
+        root.querySelectorAll('[data-dock="history"]').forEach(b => { b.hidden = state.calcHistory === false; });
         root.querySelectorAll('[data-dock]').forEach(b => {
             const src = DOCK_SOURCE[b.getAttribute('data-dock')];
             if (!src) return;
@@ -996,7 +1206,11 @@
         $('cmLang').addEventListener('click', () => { const b = $(L() === 'ar' ? 'btnLangEn' : 'btnLangAr'); if (b) b.click(); });
         $('cmHelp').addEventListener('click', startTour);
         root.querySelectorAll('[data-key]').forEach(btn => btn.addEventListener('click', () => press(btn.getAttribute('data-key'))));
-        root.querySelectorAll('[data-dock]').forEach(btn => btn.addEventListener('click', () => { const fn = DOCK[btn.getAttribute('data-dock')]; if (fn) fn(); }));
+        root.querySelectorAll('[data-dock]').forEach(btn => btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-dock');
+            if (['quote', 'image', 'share', 'copy', 'pdf', 'excel'].includes(key)) saveToHistory();
+            const fn = DOCK[key]; if (fn) fn();
+        }));
         const STEPS = { qty: stepQty, price: stepPrice, disc: stepDisc, fixed: stepFixed };
         root.querySelectorAll('[data-step]').forEach(btn => btn.addEventListener('click', () => STEPS[btn.getAttribute('data-step')]()));
 
@@ -1010,16 +1224,36 @@
         $('cmSheetSecondary').addEventListener('click', () => { if (sheetCfg && sheetCfg.secondary) sheetCfg.secondary.onClick(); });
         $('cmSheet').addEventListener('click', e => { if (e.target.id === 'cmSheet') closeSheet(); });
         $('cmSheetChips').addEventListener('click', e => {
+            if (!sheetCfg) return;
+            const pre = e.target.closest('[data-preset]');
+            if (pre && sheetCfg.presets) {
+                const pr = sheetCfg.presets[Number(pre.getAttribute('data-preset'))];
+                sheetList = pr.discounts.map(d => ({ type: d.type === 'percent' ? 'percent' : 'fixed', value: Number(d.value) || 0 }));
+                sheetPresetId = pr.id;
+                $('cmSheetError').textContent = '';
+                renderSheetList();
+                return;
+            }
             const chip = e.target.closest('[data-chip]');
-            if (!chip || !sheetCfg) return;
+            if (!chip) return;
             const v = chip.getAttribute('data-chip');
-            if (sheetCfg.list) { sheetList.push(parseFloat(v)); renderSheetList(); }
+            if (sheetCfg.list) { sheetList.push({ type: 'percent', value: parseFloat(v) }); sheetPresetId = ''; renderSheetList(); }
             else { const f = $('cmSheetFields').querySelector('input'); if (f) { f.value = v; f.focus(); } }
         });
         $('cmSheetList').addEventListener('click', e => {
             const rm = e.target.closest('[data-rm]');
-            if (rm) { sheetList.splice(Number(rm.getAttribute('data-rm')), 1); renderSheetList(); }
+            if (rm) { sheetList.splice(Number(rm.getAttribute('data-rm')), 1); sheetPresetId = ''; renderSheetList(); }
         });
+        $('cmSheetSuggest').addEventListener('click', e => {
+            const s = e.target.closest('.cm-sug');
+            if (!s) return;
+            $('cmF_name').value = s.getAttribute('data-name');
+            const price = s.getAttribute('data-price');
+            if (price) $('cmF_price').value = price;
+            $('cmSheetSuggest').hidden = true;
+            ($('cmF_price').value ? $('cmSheetPrimary') : $('cmF_price')).focus();
+        });
+        $('cmSheetBody').addEventListener('click', e => { if (sheetCfg && sheetCfg.onBodyClick) sheetCfg.onBodyClick(e); });
         $('cmSheetFields').addEventListener('keydown', e => {
             if (e.key !== 'Enter') return;
             e.preventDefault();
