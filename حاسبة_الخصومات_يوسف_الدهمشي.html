@@ -782,8 +782,15 @@
 
             <!-- Footer Action Panel -->
             <div class="modal-footer no-print" style="padding: 1rem; border-top: 1px solid #ddd; display: flex; justify-content: flex-end; gap: 0.5rem; background: #f8fafc;">
-                <button type="button" class="btn btn-whatsapp" id="btnQuoteWhatsAppSend" style="width: auto; padding: 0.5rem 1.25rem; font-size: 0.95rem;">
-                    <i class="fa-brands fa-whatsapp"></i> <span data-i18n="btnWhatsAppSendPdf">إرسال عبر واتساب</span>
+                <button type="button" class="btn btn-whatsapp wa-choice wa-choice-file" id="btnQuoteWhatsAppFile">
+                    <span class="wa-choice-main"><i class="fa-solid fa-mobile-screen-button"></i> <span data-i18n="btnWaFile">واتساب: ملف PDF</span></span>
+                    <small data-i18n="btnWaFileHint">للجوال · يرسل الملف نفسه</small>
+                    <em class="wa-rec" data-i18n="forYourDevice">مناسب لجهازك</em>
+                </button>
+                <button type="button" class="btn btn-whatsapp wa-choice wa-choice-link" id="btnQuoteWhatsAppSend">
+                    <span class="wa-choice-main"><i class="fa-solid fa-desktop"></i> <span data-i18n="btnWaLink">واتساب: رابط PDF</span></span>
+                    <small data-i18n="btnWaLinkHint">للكمبيوتر · يفتح واتساب ويب برابط</small>
+                    <em class="wa-rec" data-i18n="forYourDevice">مناسب لجهازك</em>
                 </button>
                 <button type="button" class="btn btn-primary" id="btnQuoteDownloadPDF" style="width: auto; padding: 0.5rem 1.25rem; font-size: 0.95rem; background: #dc2626; border-color: #dc2626; color: #fff;">
                     <i class="fa-solid fa-file-pdf"></i> <span data-i18n="btnDownloadPdf">تنزيل PDF</span>
@@ -867,8 +874,15 @@
 
             <!-- Footer Action Panel -->
             <div class="modal-footer no-print" style="padding: 1rem; border-top: 1px solid #ddd; display: flex; justify-content: flex-end; gap: 0.5rem; background: #f8fafc;">
-                <button type="button" class="btn btn-whatsapp" id="btnPdfWhatsAppSend" style="width: auto; padding: 0.5rem 1.25rem; font-size: 0.95rem;">
-                    <i class="fa-brands fa-whatsapp"></i> <span data-i18n="btnWhatsAppSendPdf">إرسال عبر واتساب</span>
+                <button type="button" class="btn btn-whatsapp wa-choice wa-choice-file" id="btnPdfWhatsAppFile">
+                    <span class="wa-choice-main"><i class="fa-solid fa-mobile-screen-button"></i> <span data-i18n="btnWaFile">واتساب: ملف PDF</span></span>
+                    <small data-i18n="btnWaFileHint">للجوال · يرسل الملف نفسه</small>
+                    <em class="wa-rec" data-i18n="forYourDevice">مناسب لجهازك</em>
+                </button>
+                <button type="button" class="btn btn-whatsapp wa-choice wa-choice-link" id="btnPdfWhatsAppSend">
+                    <span class="wa-choice-main"><i class="fa-solid fa-desktop"></i> <span data-i18n="btnWaLink">واتساب: رابط PDF</span></span>
+                    <small data-i18n="btnWaLinkHint">للكمبيوتر · يفتح واتساب ويب برابط</small>
+                    <em class="wa-rec" data-i18n="forYourDevice">مناسب لجهازك</em>
                 </button>
                 <button type="button" class="btn btn-primary" id="btnPdfDownloadPDF" style="width: auto; padding: 0.5rem 1.25rem; font-size: 0.95rem; background: #dc2626; border-color: #dc2626; color: #fff;">
                     <i class="fa-solid fa-file-pdf"></i> <span data-i18n="btnDownloadPdf">تنزيل PDF</span>

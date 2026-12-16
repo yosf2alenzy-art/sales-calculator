@@ -52,7 +52,7 @@
             qcTitle: 'مقارنة صنفين', qcHelp: 'اكتب اسم الصنف وسعره وكميته في كل مربع، ثم اضغط «النتيجة».',
             qcA: 'الصنف الأول', qcB: 'الصنف الثاني', qcName: 'اسم الصنف', qcPrice: 'السعر', qcQty: 'الكمية',
             qcResult: 'النتيجة', qcNeed: 'اكتب السعر والكمية في المربعين', qcUnit: 'سعر القطعة', qcTotal: 'الإجمالي',
-            qcInclVat: 'شامل الضريبة', qcCheaper: 'أوفر بـ', qcSame: 'السعران متساويان', qcImage: 'إرسال صورة', qcText: 'إرسال نص', qcPdf: 'إرسال PDF', pdfSaved: 'تم حفظ ملف PDF. أرفقه في واتساب ✅', pdfShared: 'تم تجهيز ملف PDF ✅', qcReset: 'مقارنة جديدة',
+            qcInclVat: 'شامل الضريبة', qcCheaper: 'أوفر بـ', qcSame: 'السعران متساويان', qcImage: 'إرسال صورة', qcText: 'إرسال نص', qcPdf: 'PDF للجوال', qcPdfHint: 'يرسل الملف نفسه', qcLink: 'رابط PDF للكمبيوتر', qcLinkHint: 'يفتح واتساب ويب', forDevice: 'مناسب لجهازك', waTitle: 'إرسال عبر واتساب', waHelp: 'اختر طريقة الإرسال المناسبة لجهازك.', waFile: 'ملف PDF (للجوال)', waFileHint: 'يرسل الملف نفسه عبر قائمة المشاركة', waLinkBtn: 'رابط PDF (للكمبيوتر)', waLinkHint: 'يفتح واتساب ويب برسالة فيها رابط الملف', waText: 'نص فقط', waTextHint: 'يرسل الإيصال كنص', pdfSaved: 'تم حفظ ملف PDF. أرفقه في واتساب ✅', pdfShared: 'تم تجهيز ملف PDF ✅', qcReset: 'مقارنة جديدة',
             shQtyTitle: 'الخطوة الأولى: الكمية', shQtyHelp: 'كم قطعة من هذا المنتج؟',
             shPriceTitle: 'الخطوة الثانية: السعر', shPriceHelp: 'سعر القطعة الواحدة قبل الخصم',
             shNameOpt: 'اسم الصنف (اختياري)', shNamePh: 'مثال: مكيف سبليت 18',
@@ -128,7 +128,7 @@
             qcTitle: 'Compare two items', qcHelp: 'Type each item\'s name, price and quantity, then press "Result".',
             qcA: 'First item', qcB: 'Second item', qcName: 'Item name', qcPrice: 'Price', qcQty: 'Quantity',
             qcResult: 'Result', qcNeed: 'Enter price and quantity in both boxes', qcUnit: 'Unit price', qcTotal: 'Total',
-            qcInclVat: 'incl. VAT', qcCheaper: 'Cheaper by', qcSame: 'Both prices are equal', qcImage: 'Send image', qcText: 'Send text', qcPdf: 'Send PDF', pdfSaved: 'PDF saved. Attach it in WhatsApp ✅', pdfShared: 'PDF ready ✅', qcReset: 'New comparison',
+            qcInclVat: 'incl. VAT', qcCheaper: 'Cheaper by', qcSame: 'Both prices are equal', qcImage: 'Send image', qcText: 'Send text', qcPdf: 'PDF for phone', qcPdfHint: 'Sends the file itself', qcLink: 'PDF link for computer', qcLinkHint: 'Opens WhatsApp Web', forDevice: 'Best for this device', waTitle: 'Send via WhatsApp', waHelp: 'Choose the way that suits your device.', waFile: 'PDF file (phone)', waFileHint: 'Sends the file itself via the share menu', waLinkBtn: 'PDF link (computer)', waLinkHint: 'Opens WhatsApp Web with a link to the file', waText: 'Text only', waTextHint: 'Sends the receipt as text', pdfSaved: 'PDF saved. Attach it in WhatsApp ✅', pdfShared: 'PDF ready ✅', qcReset: 'New comparison',
             shQtyTitle: 'Step 1: Quantity', shQtyHelp: 'How many pieces of this product?',
             shPriceTitle: 'Step 2: Price', shPriceHelp: 'Price of one piece before discount',
             shNameOpt: 'Item name (optional)', shNamePh: 'e.g. Split AC 18',
@@ -730,13 +730,29 @@
         ta.remove();
     }
 
-    // WhatsApp: opens WhatsApp straight away with the receipt text and a link to the receipt PDF
+    // WhatsApp: choose PDF file (phones), PDF link (computers) or text only
     function shareText() {
         if (!(compute().original > 0)) return flash(t('errNoProducts'));
-        window.ShareTools.sendPdfToWhatsApp({
-            makePdf: async () => window.ShareTools.canvasesToPdf(window.ShareTools.splitToPages(await drawReceipt())),
-            name: `receipt-${window.ShareTools.stamp()}.pdf`,
-            message: receiptText()
+        const mobile = window.ShareTools.isMobile();
+        const opt = (key, icon, label, hint, rec) => `<button type="button" class="cm-wa-opt${rec ? ' wa-recommended' : ''}" data-wa="${key}">
+            <i class="${icon}"></i><span><b>${label}</b><small>${hint}</small></span>${rec ? `<em class="wa-rec">${t('forDevice')}</em>` : ''}</button>`;
+        const makePdf = async () => window.ShareTools.canvasesToPdf(window.ShareTools.splitToPages(await drawReceipt()));
+        openSheet({
+            title: t('waTitle'), help: t('waHelp'), fields: [], noPrimary: true,
+            body: `<div class="cm-wa-opts">${opt('file', 'fa-solid fa-mobile-screen-button', t('waFile'), t('waFileHint'), mobile)}${opt('link', 'fa-solid fa-desktop', t('waLinkBtn'), t('waLinkHint'), !mobile)}${opt('text', 'fa-brands fa-whatsapp', t('waText'), t('waTextHint'), false)}</div>`,
+            onBodyClick: e => {
+                const b = e.target.closest('[data-wa]');
+                if (!b) return;
+                const how = b.getAttribute('data-wa');
+                const name = `receipt-${window.ShareTools.stamp()}.pdf`;
+                if (how === 'link') window.ShareTools.sendPdfToWhatsApp({ makePdf, name, message: receiptText() });
+                else if (how === 'file') window.ShareTools.sharePdfFile({ makePdf, name, message: receiptText() });
+                else {
+                    if (typeof triggerUsageStats === 'function') triggerUsageStats();
+                    window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(receiptText()), '_blank', 'noopener');
+                }
+                closeSheet();
+            }
         });
     }
 
@@ -1023,7 +1039,8 @@
             <div class="cm-qc-summary">${summary}</div>
             <div class="cm-qc-share">
                 <button type="button" class="cm-qc-btn cm-qc-img" data-qc="image"><i class="fa-solid fa-image"></i> ${t('qcImage')}</button>
-                <button type="button" class="cm-qc-btn cm-qc-pdf" data-qc="pdf"><i class="fa-solid fa-file-pdf"></i> ${t('qcPdf')}</button>
+                <button type="button" class="cm-qc-btn cm-qc-pdf${window.ShareTools.isMobile() ? ' wa-recommended' : ''}" data-qc="pdffile"><span><i class="fa-solid fa-mobile-screen-button"></i> ${t('qcPdf')}</span><small>${t('qcPdfHint')}</small><em class="wa-rec">${t('forDevice')}</em></button>
+                <button type="button" class="cm-qc-btn cm-qc-link${window.ShareTools.isMobile() ? '' : ' wa-recommended'}" data-qc="pdf"><span><i class="fa-solid fa-desktop"></i> ${t('qcLink')}</span><small>${t('qcLinkHint')}</small><em class="wa-rec">${t('forDevice')}</em></button>
                 <button type="button" class="cm-qc-btn cm-qc-txt" data-qc="text"><i class="fa-brands fa-whatsapp"></i> ${t('qcText')}</button>
             </div>
             <button type="button" class="cm-qc-reset" data-qc="reset">${t('qcReset')}</button>`;
@@ -1186,6 +1203,15 @@
                     return;
                 }
                 if (!last) return;
+                if (act === 'pdffile') {
+                    const res = last;
+                    window.ShareTools.sharePdfFile({
+                        makePdf: async () => window.ShareTools.canvasesToPdf([await qcImage(res)]),
+                        name: `compare-${window.ShareTools.stamp()}.pdf`,
+                        message: qcText(res)
+                    });
+                    return;
+                }
                 if (act === 'pdf') {
                     const res = last;
                     window.ShareTools.sendPdfToWhatsApp({

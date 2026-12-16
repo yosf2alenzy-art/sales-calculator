@@ -12,7 +12,10 @@
         preparing: () => isAr() ? 'جاري تجهيز ملف PDF وفتح واتساب…' : 'Preparing the PDF and opening WhatsApp…',
         failed: () => isAr() ? 'تعذّر رفع الملف، فتم حفظه على جهازك. أرفقه في واتساب يدوياً.' : 'Could not upload the file, so it was saved to your device. Attach it in WhatsApp yourself.',
         downloaded: () => isAr() ? 'تم حفظ ملف PDF ✅' : 'PDF saved ✅',
-        linkNote: () => isAr() ? 'رابط الملف (صالح 30 يوماً):' : 'File link (valid for 30 days):'
+        linkNote: () => isAr() ? 'رابط الملف (صالح 30 يوماً):' : 'File link (valid for 30 days):',
+        fileReady: () => isAr() ? 'ملف PDF جاهز' : 'PDF ready',
+        tapToShare: () => isAr() ? 'اضغط للمشاركة في واتساب' : 'Tap to share to WhatsApp',
+        building: () => isAr() ? 'جاري تجهيز ملف PDF…' : 'Preparing the PDF…'
     };
 
     // ---------- PDF from one or more canvases (A4 width, pages follow the content) ----------
@@ -185,6 +188,44 @@
         })();
     }
 
+    // Phones: send the PDF file itself through the system share sheet (pick WhatsApp there).
+    // If the browser needs a fresh tap after the file is built, a "tap to share" button appears.
+    // Where files cannot be shared (most computers), the file is saved instead.
+    async function sharePdfFile(opts) {
+        if (typeof showToast === 'function') showToast(T.building());
+        let blob;
+        try { blob = await opts.makePdf(); }
+        catch (e) { console.error(e); if (typeof showToast === 'function') showToast(isAr() ? 'تعذّر إنشاء ملف PDF' : 'Could not create the PDF'); return; }
+        const file = new File([blob], opts.name, { type: 'application/pdf' });
+        const canFiles = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+        if (!canFiles) { download(blob, opts.name); if (typeof showToast === 'function') showToast(T.downloaded()); return; }
+        const doShare = async () => {
+            await navigator.share({ files: [file], title: opts.name, text: opts.message || '' });
+            if (typeof triggerUsageStats === 'function') triggerUsageStats();
+        };
+        try { await doShare(); }
+        catch (e) {
+            if (e && e.name === 'AbortError') return;
+            if (e && e.name === 'NotAllowedError') return showShareButton(doShare);
+            console.error(e); download(blob, opts.name);
+        }
+    }
+
+    function showShareButton(doShare) {
+        let box = document.getElementById('stShareReady');
+        if (box) box.remove();
+        box = document.createElement('div');
+        box.id = 'stShareReady';
+        box.className = 'st-share-ready';
+        box.innerHTML = `<div class="st-share-card"><div class="st-share-icon">📄</div><b>${T.fileReady()}</b><button type="button" class="st-share-go"><span>🟢</span> ${T.tapToShare()}</button><button type="button" class="st-share-x" aria-label="close">×</button></div>`;
+        document.body.appendChild(box);
+        box.querySelector('.st-share-go').addEventListener('click', async () => {
+            box.remove();
+            try { await doShare(); } catch (e) { /* user cancelled */ }
+        });
+        box.querySelector('.st-share-x').addEventListener('click', () => box.remove());
+    }
+
     async function downloadPdf(makePdf, name) {
         const blob = await makePdf();
         download(blob, name);
@@ -194,5 +235,5 @@
 
     const stamp = () => new Date().toISOString().slice(0, 16).replace(/[-T:]/g, '');
 
-    window.ShareTools = { canvasesToPdf, splitToPages, elementToCanvas, elementToPdf, download, downloadPdf, normalizePhone, whatsappUrl, uploadPdf, sendPdfToWhatsApp, stamp };
+    window.ShareTools = { sharePdfFile, isMobile, canvasesToPdf, splitToPages, elementToCanvas, elementToPdf, download, downloadPdf, normalizePhone, whatsappUrl, uploadPdf, sendPdfToWhatsApp, stamp };
 })();

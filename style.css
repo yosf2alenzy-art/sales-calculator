@@ -3474,3 +3474,47 @@ body.html2pdf-active .print-box-field {
     padding: 0.35rem 0.6rem; border-radius: 4px; min-width: 180px;
     font-size: 0.95rem; font-weight: 500; margin-top: 0.2rem;
 }
+
+/* Two WhatsApp choices: PDF file (phones) and PDF link (computers) */
+.modal-footer:has(.wa-choice) { flex-wrap: wrap; }
+.wa-choice {
+    position: relative;
+    width: auto !important;
+    display: inline-flex !important; flex-direction: column; align-items: center; gap: 2px;
+    padding: 0.45rem 1.1rem !important; line-height: 1.25;
+    opacity: 0.85;
+}
+.wa-choice-main { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.95rem; font-weight: 800; }
+.wa-choice small { font-size: 0.7rem; font-weight: 600; opacity: 0.9; }
+.wa-choice .wa-rec { display: none; position: absolute; top: -10px; inset-inline-start: 8px; font-style: normal; font-size: 0.62rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: #f59e0b; color: #111; }
+.wa-choice.wa-recommended { opacity: 1; box-shadow: 0 0 0 2px #f59e0b; }
+.wa-choice.wa-recommended .wa-rec { display: inline-block; }
+.cm-qc-btn small { display: block; font-size: 0.66rem; font-weight: 600; opacity: 0.85; }
+.cm-qc-btn { flex-direction: column; gap: 1px; line-height: 1.2; position: relative; }
+.cm-qc-btn .wa-rec { display: none; position: absolute; top: -9px; inset-inline-start: 6px; font-style: normal; font-size: 0.6rem; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: #f59e0b; color: #111; }
+.cm-qc-btn.wa-recommended { box-shadow: 0 0 0 2px #f59e0b; }
+.cm-qc-btn.wa-recommended .wa-rec { display: inline-block; }
+.cm-qc-share { flex-wrap: wrap; }
+.cm-qc-share .cm-qc-btn { flex: 1 1 45%; min-height: 50px; height: auto; padding: 6px 4px; }
+
+/* "PDF ready - tap to share" (when a phone needs a fresh tap) */
+.st-share-ready { position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; background: rgba(0,0,0,0.55); }
+.st-share-card { position: relative; background: #fff; color: #111; border-radius: 20px; padding: 22px 22px 18px; width: min(320px, 88vw); text-align: center; font-family: var(--font-family); box-shadow: 0 20px 50px -10px rgba(0,0,0,0.6); }
+.st-share-icon { font-size: 40px; }
+.st-share-card b { display: block; margin: 6px 0 14px; font-size: 1.1rem; }
+.st-share-go { width: 100%; height: 50px; border: none; border-radius: 14px; background: #25d366; color: #fff; font-family: inherit; font-weight: 800; font-size: 1rem; cursor: pointer; }
+.st-share-x { position: absolute; top: 8px; inset-inline-end: 10px; border: none; background: none; font-size: 1.4rem; color: #888; cursor: pointer; }
+
+.cm-wa-opts { display: flex; flex-direction: column; gap: 9px; }
+.cm-wa-opt {
+    position: relative; display: flex; align-items: center; gap: 12px; text-align: start;
+    padding: 12px 14px; border-radius: 16px; cursor: pointer; font-family: inherit;
+    border: 1px solid var(--card-border); background: var(--cm-key-bg); color: var(--text-primary);
+}
+.cm-wa-opt i { font-size: 1.4rem; color: #25d366; width: 28px; text-align: center; }
+.cm-wa-opt span { display: flex; flex-direction: column; gap: 2px; }
+.cm-wa-opt b { font-size: 1rem; }
+.cm-wa-opt small { font-size: 0.78rem; color: var(--text-muted); }
+.cm-wa-opt .wa-rec { position: absolute; top: -9px; inset-inline-end: 12px; font-style: normal; font-size: 0.62rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: #f59e0b; color: #111; }
+.cm-wa-opt.wa-recommended { box-shadow: 0 0 0 2px #f59e0b; }
+.cm-qc-link { border: 1px solid color-mix(in srgb, #0ea5e9 40%, transparent); background: color-mix(in srgb, #0ea5e9 10%, transparent); color: #0284c7; }

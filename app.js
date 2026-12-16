@@ -172,6 +172,11 @@ const translations = {
         settingsButtonsVisibility: "إعدادات ظهور أزرار العمليات الكبرى",
         btnWhatsAppSendPdf: "إرسال عبر واتساب",
         btnDownloadPdf: "تنزيل PDF",
+        btnWaFile: "واتساب: ملف PDF",
+        btnWaFileHint: "للجوال · يرسل الملف نفسه",
+        btnWaLink: "واتساب: رابط PDF",
+        btnWaLinkHint: "للكمبيوتر · يفتح واتساب ويب برابط",
+        forYourDevice: "مناسب لجهازك",
         btnPrintOnly: "طباعة",
         waAlertTitle: "تنبيه لمستخدم الحاسبة",
         waAlertBody: "سيتم الآن فتح نافذة طباعة التقرير لحفظه كملف PDF على جهازك أولاً. بعد حفظ الملف، يرجى إرفاقه وإرساله يدوياً للعميل في محادثة الواتساب التي ستفتح تلقائياً.",
@@ -388,6 +393,11 @@ const translations = {
         settingsButtonsVisibility: "Action Buttons Visibility Settings",
         btnWhatsAppSendPdf: "Send via WhatsApp",
         btnDownloadPdf: "Download PDF",
+        btnWaFile: "WhatsApp: PDF file",
+        btnWaFileHint: "For phones · sends the file itself",
+        btnWaLink: "WhatsApp: PDF link",
+        btnWaLinkHint: "For computers · opens WhatsApp Web with a link",
+        forYourDevice: "Best for this device",
         btnPrintOnly: "Print",
         waAlertTitle: "Reminder for user",
         waAlertBody: "The print window will open to save the report as a PDF on your device first. After saving, please manually attach and send the file in the WhatsApp chat that opens automatically.",
@@ -898,24 +908,37 @@ function modalPdfName(isQuotation) {
     return `report-${stamp}.pdf`;
 }
 
-// Opens WhatsApp (Web on computers, the app on phones) straight away with a link to the PDF.
+// Phones: share the PDF file itself (pick WhatsApp from the share sheet).
+function shareModalPdfFile(isQuotation) {
+    const phoneInputId = isQuotation ? 'quoteCustomerPhone' : 'pdfCustomerPhone';
+    window.ShareTools.sharePdfFile({
+        makePdf: () => buildModalPdf(isQuotation),
+        name: modalPdfName(isQuotation),
+        message: whatsappModalMessage(phoneInputId)
+    });
+}
+
+function whatsappModalMessage(phoneInputId) {
+    const isQuotation = (phoneInputId === 'quoteCustomerPhone');
+    const ar = state.language !== 'en';
+    const title = (translations[state.language] && translations[state.language].title) || 'حاسبة الدهمشي الذكية';
+    const nameVal = ((document.getElementById(isQuotation ? 'quoteCustomerName' : 'pdfCustomerName') || {}).value || '').trim();
+    if (isQuotation) {
+        const num = ((document.getElementById('quoteNumber') || {}).textContent || '').trim();
+        return ar
+            ? `السلام عليكم${nameVal ? ' ' + nameVal : ''}،\nمرفق لكم عرض السعر${num ? ' رقم ' + num : ''} من ${title}.`
+            : `Hello${nameVal ? ' ' + nameVal : ''},\nHere is the price quotation${num ? ' ' + num : ''} from ${title}.`;
+    }
+    return ar
+        ? `السلام عليكم${nameVal ? ' ' + nameVal : ''}،\nمرفق لكم تقرير الحسابات والخصومات من ${title}.`
+        : `Hello${nameVal ? ' ' + nameVal : ''},\nHere is the calculation report from ${title}.`;
+}
+
+// Computers: open WhatsApp Web straight away with a link to the PDF.
 function executeWhatsAppSendPDF(phoneInputId) {
     const isQuotation = (phoneInputId === 'quoteCustomerPhone');
     const phoneVal = document.getElementById(phoneInputId) ? document.getElementById(phoneInputId).value.trim() : '';
-    const ar = state.language !== 'en';
-    const title = (translations[state.language] && translations[state.language].title) || 'حاسبة الدهمشي الذكية';
-    const nameVal = (document.getElementById(isQuotation ? 'quoteCustomerName' : 'pdfCustomerName') || {}).value || '';
-    let message;
-    if (isQuotation) {
-        const num = ((document.getElementById('quoteNumber') || {}).textContent || '').trim();
-        message = ar
-            ? `السلام عليكم${nameVal.trim() ? ' ' + nameVal.trim() : ''}،\nمرفق لكم عرض السعر${num ? ' رقم ' + num : ''} من ${title}.`
-            : `Hello${nameVal.trim() ? ' ' + nameVal.trim() : ''},\nHere is the price quotation${num ? ' ' + num : ''} from ${title}.`;
-    } else {
-        message = ar
-            ? `السلام عليكم${nameVal.trim() ? ' ' + nameVal.trim() : ''}،\nمرفق لكم تقرير الحسابات والخصومات من ${title}.`
-            : `Hello${nameVal.trim() ? ' ' + nameVal.trim() : ''},\nHere is the calculation report from ${title}.`;
-    }
+    const message = whatsappModalMessage(phoneInputId);
     window.ShareTools.sendPdfToWhatsApp({
         makePdf: () => buildModalPdf(isQuotation),
         name: modalPdfName(isQuotation),
@@ -2940,6 +2963,17 @@ function setupEventListeners() {
         setTimeout(() => {
             window.print();
         }, 350);
+    });
+
+    // WhatsApp as a PDF file (phones)
+    [['btnQuoteWhatsAppFile', true], ['btnPdfWhatsAppFile', false]].forEach(([id, isQuote]) => {
+        const b = document.getElementById(id);
+        if (b) b.addEventListener('click', () => shareModalPdfFile(isQuote));
+    });
+    // mark which WhatsApp button suits this device
+    document.querySelectorAll('.wa-choice').forEach(btn => {
+        const forPhone = btn.classList.contains('wa-choice-file');
+        btn.classList.toggle('wa-recommended', forPhone === window.ShareTools.isMobile());
     });
 
     // Direct PDF downloads (no print dialog)
