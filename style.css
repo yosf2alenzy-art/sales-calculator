@@ -3518,3 +3518,20 @@ body.html2pdf-active .print-box-field {
 .cm-wa-opt .wa-rec { position: absolute; top: -9px; inset-inline-end: 12px; font-style: normal; font-size: 0.62rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; background: #f59e0b; color: #111; }
 .cm-wa-opt.wa-recommended { box-shadow: 0 0 0 2px #f59e0b; }
 .cm-qc-link { border: 1px solid color-mix(in srgb, #0ea5e9 40%, transparent); background: color-mix(in srgb, #0ea5e9 10%, transparent); color: #0284c7; }
+
+/* the input sheet now lives outside calculator mode (also used by the detailed view) */
+.cm-sheet {
+    --cm-key-bg: rgba(255, 255, 255, 0.045);
+    --cm-key-border: rgba(255, 255, 255, 0.07);
+    --cm-key-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+}
+body.theme-elegant-light .cm-sheet,
+body.theme-warehouse-light .cm-sheet {
+    --cm-key-bg: #ffffff;
+    --cm-key-border: rgba(15, 23, 42, 0.09);
+    --cm-key-shadow: 0 3px 0 rgba(15, 23, 42, 0.12);
+}
+body.theme-royal-dark .cm-sheet,
+body.theme-emerald-green .cm-sheet,
+body.theme-classic-blue .cm-sheet,
+body.theme-warehouse-light .cm-sheet { --cm-eq-text: #ffffff; }

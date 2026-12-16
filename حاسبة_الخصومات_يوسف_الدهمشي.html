@@ -307,6 +307,9 @@
             <button type="button" class="btn btn-primary" id="btnCreateQuotation" style="background: var(--success); border-color: var(--success);">
                 <i class="fa-solid fa-file-invoice-dollar"></i> <span data-i18n="btnCreateQuotation">تجهيز عرض سعر</span>
             </button>
+            <button type="button" class="btn btn-secondary" id="btnCompareItems">
+                <i class="fa-solid fa-scale-balanced" style="color: #0ea5e9;"></i> <span data-i18n="btnCompareItems">مقارنة صنفين</span>
+            </button>
         </div>
 
         <!-- Utility Actions Bar -->
@@ -1328,29 +1331,6 @@
             </div>
         </footer>
 
-        <!-- input sheet -->
-        <div class="cm-sheet" id="cmSheet" hidden>
-            <div class="cm-sheet-card" role="dialog" aria-modal="true">
-                <div class="cm-sheet-grip"></div>
-                <h3 id="cmSheetTitle"></h3>
-                <p id="cmSheetHelp"></p>
-                <div id="cmSheetFields"></div>
-                <div class="cm-chips cm-suggest" id="cmSheetSuggest" hidden></div>
-                <div class="cm-chips" id="cmSheetChips"></div>
-                <div class="cm-sheet-list-wrap" id="cmSheetListWrap" hidden>
-                    <div class="cm-sheet-list-title" id="cmSheetListTitle"></div>
-                    <div class="cm-sheet-list" id="cmSheetList"></div>
-                </div>
-                <div class="cm-sheet-body" id="cmSheetBody" hidden></div>
-                <div class="cm-sheet-error" id="cmSheetError"></div>
-                <div class="cm-sheet-actions">
-                    <button type="button" class="cm-sheet-btn cm-sheet-primary" id="cmSheetPrimary">تأكيد</button>
-                    <button type="button" class="cm-sheet-btn" id="cmSheetCancel">إلغاء</button>
-                    <button type="button" class="cm-sheet-btn cm-sheet-secondary" id="cmSheetSecondary" hidden></button>
-                </div>
-            </div>
-        </div>
-
         <!-- first-run guide -->
         <div class="cm-tour" id="cmTour" hidden>
             <div class="cm-tour-ring" id="cmTourRing"></div>
@@ -1365,6 +1345,30 @@
             </div>
         </div>
     </div>
+
+    <!-- input sheet (shared by calculator mode and the detailed view) -->
+    <div class="cm-sheet" id="cmSheet" hidden>
+        <div class="cm-sheet-card" role="dialog" aria-modal="true">
+            <div class="cm-sheet-grip"></div>
+            <h3 id="cmSheetTitle"></h3>
+            <p id="cmSheetHelp"></p>
+            <div id="cmSheetFields"></div>
+            <div class="cm-chips cm-suggest" id="cmSheetSuggest" hidden></div>
+            <div class="cm-chips" id="cmSheetChips"></div>
+            <div class="cm-sheet-list-wrap" id="cmSheetListWrap" hidden>
+                <div class="cm-sheet-list-title" id="cmSheetListTitle"></div>
+                <div class="cm-sheet-list" id="cmSheetList"></div>
+            </div>
+            <div class="cm-sheet-body" id="cmSheetBody" hidden></div>
+            <div class="cm-sheet-error" id="cmSheetError"></div>
+            <div class="cm-sheet-actions">
+                <button type="button" class="cm-sheet-btn cm-sheet-primary" id="cmSheetPrimary">تأكيد</button>
+                <button type="button" class="cm-sheet-btn" id="cmSheetCancel">إلغاء</button>
+                <button type="button" class="cm-sheet-btn cm-sheet-secondary" id="cmSheetSecondary" hidden></button>
+            </div>
+        </div>
+    </div>
+
 
     <script src="app.js"></script>
     <script src="share-tools.js"></script>

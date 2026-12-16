@@ -36,7 +36,7 @@
             sDisc: 'الخصم', sDiscSub: 'الخطوة الثالثة',
             sFixed: 'خصم ثابت', sFixedSub: 'عند الحاجة',
             kVat: 'ضريبة', kPct: 'خصم %', kFixed: 'خصم ثابت', kGroup: 'مجموعة +', kAdd: 'أضف', kClear: 'مسح',
-            clearConfirm: 'هل تريد مسح العملية والبدء من جديد؟', cleared: 'تم مسح العملية ✨',
+            clearConfirm: 'هل تريد مسح العملية والبدء من جديد؟', cleared: 'تم مسح العملية ✨', freshStart: 'بدأت عملية جديدة · العملية السابقة محفوظة في السجل',
             dReverse: 'الخصم العكسي', dQuote: 'عرض سعر', dImage: 'صورة الإيصال', dShare: 'واتساب',
             dCopy: 'نسخ', dPdf: 'PDF', dExcel: 'إكسل', dSmart: 'القارئ الذكي',
             dHistory: 'السجل', dCompare: 'مقارنة', dSave: 'حفظ المشروع', dLoad: 'استيراد مشروع',
@@ -112,7 +112,7 @@
             sDisc: 'Discount', sDiscSub: 'Step 3',
             sFixed: 'Fixed Disc', sFixedSub: 'If needed',
             kVat: 'VAT', kPct: 'Disc %', kFixed: 'Fixed', kGroup: 'Group +', kAdd: 'Add', kClear: 'Clear',
-            clearConfirm: 'Clear this calculation and start over?', cleared: 'Calculation cleared ✨',
+            clearConfirm: 'Clear this calculation and start over?', cleared: 'Calculation cleared ✨', freshStart: 'New calculation · the previous one is in History',
             dReverse: 'Reverse Discount', dQuote: 'Quote', dImage: 'Receipt Image', dShare: 'WhatsApp',
             dCopy: 'Copy', dPdf: 'PDF', dExcel: 'Excel', dSmart: 'Smart Reader',
             dHistory: 'History', dCompare: 'Compare', dSave: 'Save Project', dLoad: 'Import Project',
@@ -314,6 +314,19 @@
         const target = $('targetFinalPriceInput'); if (target) target.value = '';
         const badge = $('reverseDiscountBadge'); if (badge) badge.style.display = 'none';
         commit(hasData ? t('cleared') : '');
+    }
+
+    // opening calculator mode starts from 0; the previous calculation is kept in the history
+    function startFresh() {
+        buffer = ''; pendingPrice = null; pendingQty = null;
+        const hadData = compute().original > 0 || (state.groups || []).length > 1;
+        if (!hadData) return;
+        saveToHistory();
+        state.groups = [{ id: generateId(), name: getGroupName(0, L()), products: [{ id: generateId(), name: '', price: '', quantity: '' }], discounts: [], activePresetId: '', collapsed: false }];
+        const target = $('targetFinalPriceInput'); if (target) target.value = '';
+        const badge = $('reverseDiscountBadge'); if (badge) badge.style.display = 'none';
+        saveState(); renderGroups(); calculate();
+        if (state.calcHistory !== false) showToast(t('freshStart'));
     }
 
     function toggleVat() {
@@ -568,6 +581,8 @@
                 const qty = pendingQty || 1;
                 pendingQty = null; buffer = ''; pendingPrice = null;
                 addProduct(price, qty, (v.name || '').trim());
+                closeSheet();
+                setTimeout(stepDisc, 260);     // continue to step 3
             }
         });
     }
@@ -1373,8 +1388,8 @@
     const TOUR_TARGETS = { qty: '[data-step="qty"]', price: '[data-step="price"]', disc: '[data-step="disc"]', fixed: '[data-step="fixed"]', tape: '.cm-paper', dock: '.cm-dock', keys: '.cm-keys', help: '#cmHelp' };
     // where the finger points inside each highlighted area (first match that is visible)
     const HAND_TARGETS = {
-        qty: ['[data-step="qty"] .cm-step-ic'], price: ['[data-step="price"] .cm-step-ic'],
-        disc: ['[data-step="disc"] .cm-step-ic'], fixed: ['[data-step="fixed"] .cm-step-ic'],
+        qty: ['[data-step="qty"]'], price: ['[data-step="price"]'],
+        disc: ['[data-step="disc"]'], fixed: ['[data-step="fixed"]'],
         tape: ['.cm-t-item.cm-unnamed .cm-t-name', '.cm-t-item .cm-t-name', '.cm-t-empty'],
         dock: ['.cm-dock-btn:not([hidden])'], keys: ['[data-key="times"]'], help: ['#cmHelp']
     };
@@ -1383,11 +1398,12 @@
             const el = document.querySelector('#calcModeOverlay ' + sel);
             if (el && el.offsetParent !== null) {
                 const r = el.getBoundingClientRect();
-                // inside the receipt the finger rests on the item's name text
-                return key === 'tape' ? { x: r.left + Math.min(r.width / 2, 40), y: r.top + r.height / 2 } : { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+                // the finger sits just under the element and points up at it, so its text stays readable
+                const x = key === 'tape' ? r.left + Math.min(r.width / 2, 40) : r.left + r.width / 2;
+                return { x, y: r.bottom + 2 };
             }
         }
-        return { x: fallback.left + fallback.width / 2, y: fallback.top + Math.min(fallback.height / 2, 50) };
+        return { x: fallback.left + fallback.width / 2, y: fallback.bottom + 2 };
     }
 
     function startTour() {
@@ -1411,6 +1427,7 @@
         Object.assign(ring.style, { top: rect.top - pad + 'px', left: rect.left - pad + 'px', width: rect.width + pad * 2 + 'px', height: rect.height + pad * 2 + 'px' });
         // the tip of the 👆 sits about 15px right and 3px down from the icon's corner
         const pt = handPoint(key, rect);
+        const handBottom = pt.y + 44;
         hand.style.transform = `translate(${pt.x - 15}px, ${pt.y - 3}px)`;
         hand.classList.add('cm-hand-in');
         const tap = $('cmHandIcon');
@@ -1424,8 +1441,9 @@
         const bw = Math.min(340, vw - 24);
         bubble.style.width = bw + 'px';
         const bh = bubble.offsetHeight || 140;
-        const fitsBelow = rect.bottom + 70 + bh < vh;
-        const top = fitsBelow ? rect.bottom + 64 : Math.max(12, rect.top - 16 - bh);
+        const below = Math.max(rect.bottom, handBottom);
+        const fitsBelow = below + 14 + bh < vh;
+        const top = fitsBelow ? below + 12 : Math.max(12, rect.top - 16 - bh);
         const left = Math.min(Math.max(12, rect.left + rect.width / 2 - bw / 2), vw - bw - 12);
         bubble.style.top = Math.min(top, vh - bh - 12) + 'px';
         bubble.style.left = left + 'px';
@@ -1445,6 +1463,7 @@
         root.scrollTop = 0;
         document.body.classList.add('calc-mode-open');
         if (save) safeSetLocalStorage(MODE_KEY, 'calc');
+        startFresh();
         render();
         if (!safeGetLocalStorage(TOUR_KEY)) setTimeout(startTour, 450);
     }
@@ -1484,6 +1503,8 @@
         $('cmBack').addEventListener('click', close);
         $('cmLang').addEventListener('click', () => { const b = $(L() === 'ar' ? 'btnLangEn' : 'btnLangAr'); if (b) b.click(); });
         $('cmHelp').addEventListener('click', startTour);
+        const cmpBtn = $('btnCompareItems');
+        if (cmpBtn) cmpBtn.addEventListener('click', openCompare);
         $('cmAbout').addEventListener('click', () => { const b = $('btnAboutApp'); if (b) b.click(); });
         root.querySelectorAll('[data-key]').forEach(btn => btn.addEventListener('click', () => press(btn.getAttribute('data-key'))));
         root.querySelectorAll('[data-dock]').forEach(btn => btn.addEventListener('click', () => {
@@ -1571,5 +1592,5 @@
     }
 
     window.addEventListener('DOMContentLoaded', setup);
-    window.CalcMode = { open, close, render, startTour, drawReceipt, qcImage, qcCompute, canvasToPdf };
+    window.CalcMode = { open, close, render, startTour, drawReceipt, qcImage, qcCompute, canvasToPdf, openCompare };
 })();
