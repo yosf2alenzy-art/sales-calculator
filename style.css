@@ -3460,3 +3460,6 @@ body.calc-mode-open .toast.show { transform: translateX(-50%) translateY(0); }
 .cm-qc-reset { width: 100%; margin-top: 8px; height: 38px; border-radius: 12px; cursor: pointer; font-family: inherit; font-weight: 700; border: 1px dashed var(--card-border); background: transparent; color: var(--text-muted); }
 @media (min-width: 900px) { .cm-sheet-card { max-width: 560px; } }
 body.theme-elegant-light .cm-qc-box, body.theme-warehouse-light .cm-qc-box { background: #f8fafc; }
+
+.cm-qc-pdf { border: 1px solid color-mix(in srgb, #ef4444 40%, transparent); background: color-mix(in srgb, #ef4444 10%, transparent); color: #ef4444; }
+.cm-qc-share .cm-qc-btn { font-size: 0.85rem; }

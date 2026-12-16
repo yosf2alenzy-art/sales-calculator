@@ -52,7 +52,7 @@
             qcTitle: 'مقارنة صنفين', qcHelp: 'اكتب اسم الصنف وسعره وكميته في كل مربع، ثم اضغط «النتيجة».',
             qcA: 'الصنف الأول', qcB: 'الصنف الثاني', qcName: 'اسم الصنف', qcPrice: 'السعر', qcQty: 'الكمية',
             qcResult: 'النتيجة', qcNeed: 'اكتب السعر والكمية في المربعين', qcUnit: 'سعر القطعة', qcTotal: 'الإجمالي',
-            qcInclVat: 'شامل الضريبة', qcCheaper: 'أوفر بـ', qcSame: 'السعران متساويان', qcImage: 'إرسال صورة', qcText: 'إرسال نص', qcReset: 'مقارنة جديدة',
+            qcInclVat: 'شامل الضريبة', qcCheaper: 'أوفر بـ', qcSame: 'السعران متساويان', qcImage: 'إرسال صورة', qcText: 'إرسال نص', qcPdf: 'إرسال PDF', pdfSaved: 'تم حفظ ملف PDF. أرفقه في واتساب ✅', pdfShared: 'تم تجهيز ملف PDF ✅', qcReset: 'مقارنة جديدة',
             shQtyTitle: 'الخطوة الأولى: الكمية', shQtyHelp: 'كم قطعة من هذا المنتج؟',
             shPriceTitle: 'الخطوة الثانية: السعر', shPriceHelp: 'سعر القطعة الواحدة قبل الخصم',
             shNameOpt: 'اسم الصنف (اختياري)', shNamePh: 'مثال: مكيف سبليت 18',
@@ -128,7 +128,7 @@
             qcTitle: 'Compare two items', qcHelp: 'Type each item\'s name, price and quantity, then press "Result".',
             qcA: 'First item', qcB: 'Second item', qcName: 'Item name', qcPrice: 'Price', qcQty: 'Quantity',
             qcResult: 'Result', qcNeed: 'Enter price and quantity in both boxes', qcUnit: 'Unit price', qcTotal: 'Total',
-            qcInclVat: 'incl. VAT', qcCheaper: 'Cheaper by', qcSame: 'Both prices are equal', qcImage: 'Send image', qcText: 'Send text', qcReset: 'New comparison',
+            qcInclVat: 'incl. VAT', qcCheaper: 'Cheaper by', qcSame: 'Both prices are equal', qcImage: 'Send image', qcText: 'Send text', qcPdf: 'Send PDF', pdfSaved: 'PDF saved. Attach it in WhatsApp ✅', pdfShared: 'PDF ready ✅', qcReset: 'New comparison',
             shQtyTitle: 'Step 1: Quantity', shQtyHelp: 'How many pieces of this product?',
             shPriceTitle: 'Step 2: Price', shPriceHelp: 'Price of one piece before discount',
             shNameOpt: 'Item name (optional)', shNamePh: 'e.g. Split AC 18',
@@ -1019,6 +1019,7 @@
             <div class="cm-qc-summary">${summary}</div>
             <div class="cm-qc-share">
                 <button type="button" class="cm-qc-btn cm-qc-img" data-qc="image"><i class="fa-solid fa-image"></i> ${t('qcImage')}</button>
+                <button type="button" class="cm-qc-btn cm-qc-pdf" data-qc="pdf"><i class="fa-solid fa-file-pdf"></i> ${t('qcPdf')}</button>
                 <button type="button" class="cm-qc-btn cm-qc-txt" data-qc="text"><i class="fa-brands fa-whatsapp"></i> ${t('qcText')}</button>
             </div>
             <button type="button" class="cm-qc-reset" data-qc="reset">${t('qcReset')}</button>`;
@@ -1075,6 +1076,49 @@
         ctx.fillStyle = '#9ca3af'; ctx.font = font(600, 14);
         ctx.fillText(t('program') + (state.applyVat ? ` · ${t('qcInclVat')} ${iso(formatNumberForVatLabel(state.vatRate) + '%')}` : ''), W / 2, 528);
         return c;
+    }
+
+    // A one-page PDF holding the picture (no library needed): A4 width, page height follows the picture.
+    function canvasToPdf(canvas) {
+        const jpeg = atob(canvas.toDataURL('image/jpeg', 0.92).split(',')[1]);
+        const imgBytes = new Uint8Array(jpeg.length);
+        for (let i = 0; i < jpeg.length; i++) imgBytes[i] = jpeg.charCodeAt(i);
+        const pw = 595.28, ph = +(pw * canvas.height / canvas.width).toFixed(2);
+        const enc = s => new TextEncoder().encode(s);
+        const parts = [], offsets = [];
+        let len = 0;
+        const push = b => { parts.push(b); len += b.length; };
+        push(enc('%PDF-1.4\n%\xFF\xFF\n'));
+        const obj = (n, body) => { offsets[n] = len; push(enc(`${n} 0 obj\n`)); body.forEach(push); push(enc('\nendobj\n')); };
+        const content = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+        obj(1, [enc('<< /Type /Catalog /Pages 2 0 R >>')]);
+        obj(2, [enc('<< /Type /Pages /Kids [3 0 R] /Count 1 >>')]);
+        obj(3, [enc(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`)]);
+        obj(4, [enc(`<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`), imgBytes, enc('\nendstream')]);
+        obj(5, [enc(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`)]);
+        const xref = len;
+        let x = 'xref\n0 6\n0000000000 65535 f \n';
+        for (let n = 1; n <= 5; n++) x += String(offsets[n]).padStart(10, '0') + ' 00000 n \n';
+        push(enc(x + `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`));
+        return new Blob(parts, { type: 'application/pdf' });
+    }
+
+    async function shareBlob(blob, prefix, ext, sharedMsg, savedMsg) {
+        const fileName = `${prefix}-${new Date().toISOString().slice(0, 16).replace(/[-T:]/g, '')}.${ext}`;
+        if (typeof triggerUsageStats === 'function') triggerUsageStats();
+        try {
+            const file = new File([blob], fileName, { type: blob.type });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: appName() });
+                showToast(sharedMsg);
+                return;
+            }
+        } catch (e) { if (e && e.name === 'AbortError') return; }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob); a.download = fileName;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        showToast(savedMsg);
     }
 
     async function shareCanvas(canvas, prefix) {
@@ -1140,6 +1184,7 @@
                 if (!last) return;
                 if (act === 'text') window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(qcText(last)), '_blank', 'noopener');
                 if (act === 'image') shareCanvas(await qcImage(last), 'compare');
+                if (act === 'pdf') shareBlob(canvasToPdf(await qcImage(last)), 'compare', 'pdf', t('pdfShared'), t('pdfSaved'));
             }
         });
     }
@@ -1487,5 +1532,5 @@
     }
 
     window.addEventListener('DOMContentLoaded', setup);
-    window.CalcMode = { open, close, render, startTour, drawReceipt, qcImage, qcCompute };
+    window.CalcMode = { open, close, render, startTour, drawReceipt, qcImage, qcCompute, canvasToPdf };
 })();
