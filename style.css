@@ -3419,3 +3419,44 @@ body.calc-mode-open .toast.show { transform: translateX(-50%) translateY(0); }
     .calc-mode { overflow-y: auto; }
     .cm-credit { padding-top: 14px; }
 }
+
+/* =====================================================================
+   وضع الحاسبة v4 — placeholder 0, Clear key, reverse discount, compare two items
+   ===================================================================== */
+.cm-field input::placeholder { color: var(--text-muted); opacity: 0.55; }
+.cm-field input.cm-num::placeholder { text-align: center; }
+.cm-k-clear { font-size: 1.05rem !important; font-weight: 900; }
+
+/* reverse discount preview */
+.cm-rv { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 14px; border: 1px dashed var(--card-border); }
+.cm-rv-row { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--text-muted); }
+.cm-rv-row b { color: var(--text-secondary); }
+.cm-rv-big { display: flex; justify-content: space-between; align-items: center; padding-top: 6px; border-top: 1px solid var(--card-border); font-weight: 800; }
+.cm-rv-big b { font-size: 1.5rem; color: var(--text-muted); }
+.cm-rv-big b.ok { color: var(--success); }
+.cm-rv-big b.bad { font-size: 0.9rem; color: var(--danger); }
+
+/* compare two items */
+.cm-qc { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cm-qc-box { padding: 10px 10px 2px; border-radius: 16px; border: 1px solid var(--card-border); background: var(--cm-key-bg); }
+.cm-qc-head { font-weight: 800; color: var(--primary); font-size: 0.92rem; margin-bottom: 6px; text-align: center; }
+.cm-qc .cm-field { margin-bottom: 8px; font-size: 0.75rem; }
+.cm-qc .cm-field input { padding: 0.55rem 0.6rem; font-size: 0.95rem; border-radius: 11px; }
+.cm-qc .cm-field input.cm-num { font-size: 1.2rem; }
+.cm-cmp.cm-cmp-2 { grid-auto-flow: row; grid-template-columns: 1fr 1fr; overflow: visible; margin-top: 12px; }
+.cm-qc-summary {
+    margin-top: 10px; padding: 10px 12px; border-radius: 14px; text-align: center;
+    background: color-mix(in srgb, var(--success) 12%, transparent); color: var(--text-primary); font-size: 0.95rem; line-height: 1.7;
+}
+.cm-qc-summary b { color: var(--success); }
+.cm-qc-share { display: flex; gap: 8px; margin-top: 10px; }
+.cm-qc-btn {
+    flex: 1; height: 46px; border-radius: 14px; cursor: pointer;
+    font-family: inherit; font-weight: 800; font-size: 0.92rem;
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+}
+.cm-qc-img { border: 1px solid color-mix(in srgb, #8b5cf6 40%, transparent); background: color-mix(in srgb, #8b5cf6 12%, transparent); color: #8b5cf6; }
+.cm-qc-txt { border: 1px solid rgba(37, 211, 102, 0.35); background: rgba(37, 211, 102, 0.1); color: #25d366; }
+.cm-qc-reset { width: 100%; margin-top: 8px; height: 38px; border-radius: 12px; cursor: pointer; font-family: inherit; font-weight: 700; border: 1px dashed var(--card-border); background: transparent; color: var(--text-muted); }
+@media (min-width: 900px) { .cm-sheet-card { max-width: 560px; } }
+body.theme-elegant-light .cm-qc-box, body.theme-warehouse-light .cm-qc-box { background: #f8fafc; }

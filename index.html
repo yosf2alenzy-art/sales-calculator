@@ -457,11 +457,16 @@
                         <span data-i18n="settingsCalcHistory">وضع الحاسبة: تفعيل سجل آخر العمليات</span>
                     </label>
 
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; user-select: none;">
+                        <input type="checkbox" id="settingsToggleCalcClearConfirm" style="width: 1.15rem; height: 1.15rem; cursor: pointer; accent-color: var(--primary);">
+                        <span data-i18n="settingsCalcClearConfirm">وضع الحاسبة: طلب تأكيد قبل مسح العملية</span>
+                    </label>
+
                     <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer; user-select: none;">
                         <input type="checkbox" id="settingsToggleCalcProducts" checked style="width: 1.15rem; height: 1.15rem; cursor: pointer; accent-color: var(--primary); margin-top: 0.2rem;">
                         <span style="display: flex; flex-direction: column; gap: 0.2rem;">
                             <span data-i18n="settingsCalcProducts">وضع الحاسبة: تفعيل قائمة الأصناف وأسعارها في نافذة السعر</span>
-                            <small style="color: var(--text-muted); font-size: 0.78rem;" data-i18n="settingsCalcProductsHint">لإظهار سعر الصنف اكتبه بعد الاسم بخط عمودي، مثال: مكيف سبليت 18 | 2350</small>
+                            <small style="color: var(--text-muted); font-size: 0.78rem;" data-i18n="settingsCalcProductsHint">لإظهار سعر الصنف اكتبه بعد الاسم بخط عمودي، مثال: مكيف سبليت 18 | 2350. تظهر فقط إذا كان خيار «إظهار قائمة الأصناف» مفعّلاً.</small>
                         </span>
                     </label>
                     
@@ -1230,7 +1235,7 @@
                     <div class="cm-hint" id="cmHint"></div>
 
                     <div class="cm-keys">
-                        <button type="button" class="cm-key cm-k-danger" data-key="clear">C</button>
+                        <button type="button" class="cm-key cm-k-danger cm-k-clear" data-key="clear"><span data-cm="kClear">مسح</span></button>
                         <button type="button" class="cm-key cm-k-soft cm-k-back" data-key="back" aria-label="Undo">⌫</button>
                         <button type="button" class="cm-key cm-k-soft" data-key="vat" id="cmKeyVat"><span data-cm="kVat">ضريبة</span></button>
                         <button type="button" class="cm-key cm-k-fn" data-key="pct"><span data-cm="kPct">خصم %</span></button>
@@ -1257,9 +1262,9 @@
                     </div>
 
                     <div class="cm-dock">
+                        <button type="button" class="cm-dock-btn cm-d-reverse" data-dock="reverse"><i class="fa-solid fa-bolt"></i><span data-cm="dReverse">الخصم العكسي</span></button>
                         <button type="button" class="cm-dock-btn cm-d-history" data-dock="history"><i class="fa-solid fa-clock-rotate-left"></i><span data-cm="dHistory">السجل</span></button>
                         <button type="button" class="cm-dock-btn cm-d-compare" data-dock="compare"><i class="fa-solid fa-scale-balanced"></i><span data-cm="dCompare">مقارنة</span></button>
-                        <button type="button" class="cm-dock-btn cm-d-reverse" data-dock="reverse"><i class="fa-solid fa-bolt"></i><span data-cm="dReverse">سعر نهائي</span></button>
                         <button type="button" class="cm-dock-btn cm-d-quote" data-dock="quote"><i class="fa-solid fa-file-invoice-dollar"></i><span data-cm="dQuote">عرض سعر</span></button>
                         <button type="button" class="cm-dock-btn cm-d-image" data-dock="image"><i class="fa-solid fa-image"></i><span data-cm="dImage">صورة الإيصال</span></button>
                         <button type="button" class="cm-dock-btn cm-d-wa" data-dock="share"><i class="fa-brands fa-whatsapp"></i><span data-cm="dShare">واتساب</span></button>

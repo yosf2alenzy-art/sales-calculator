@@ -207,7 +207,8 @@ const translations = {
         settingsDisableOffline: "تعطيل العمل بالبرنامج بدون اتصال بالإنترنت",
         settingsCalcHistory: "وضع الحاسبة: تفعيل سجل آخر العمليات",
         settingsCalcProducts: "وضع الحاسبة: تفعيل قائمة الأصناف وأسعارها في نافذة السعر",
-        settingsCalcProductsHint: "لإظهار سعر الصنف اكتبه بعد الاسم بخط عمودي، مثال: مكيف سبليت 18 | 2350",
+        settingsCalcProductsHint: "لإظهار سعر الصنف اكتبه بعد الاسم بخط عمودي، مثال: مكيف سبليت 18 | 2350. تظهر فقط إذا كان خيار «إظهار قائمة الأصناف» مفعّلاً.",
+        settingsCalcClearConfirm: "وضع الحاسبة: طلب تأكيد قبل مسح العملية",
         offlineBlockedTitle: "عذراً، العمل بدون إنترنت معطل",
         offlineBlockedDesc: "تم إيقاف صلاحية استخدام هذا التطبيق بدون اتصال بالإنترنت من قبل الإدارة. يرجى الاتصال بالإنترنت للمتابعة.",
         targetFinalPriceLabel: "تعديل مبلغ النتيجة النهائية مباشرة (حاسبة الخصم العكسي ⚡):",
@@ -420,7 +421,8 @@ const translations = {
         settingsDisableOffline: "Disable offline usage of the application",
         settingsCalcHistory: "Calculator Mode: enable recent calculations history",
         settingsCalcProducts: "Calculator Mode: show product list with prices in the price window",
-        settingsCalcProductsHint: "To show a price, write it after the name with a bar, e.g. Split AC 18 | 2350",
+        settingsCalcProductsHint: "To show a price, write it after the name with a bar, e.g. Split AC 18 | 2350. Shown only when the product list option is on.",
+        settingsCalcClearConfirm: "Calculator Mode: ask for confirmation before clearing",
         offlineBlockedTitle: "Offline mode is disabled",
         offlineBlockedDesc: "Using this application offline has been disabled by the administrator. Please connect to the internet to proceed.",
         targetFinalPriceLabel: "Edit Grand Final Price Directly (Reverse Discount Calculator ⚡):",
@@ -553,6 +555,7 @@ let state = {
     disableOffline: false,
     calcHistory: true,
     calcProducts: true,
+    calcClearConfirm: false,
     lockTheme: false,
     lockedTheme: 'luxury-gold',
     visibleButtons: {
@@ -909,7 +912,7 @@ let authToken = null; // kept in memory only: closing the tab ends the session
 
 // Settings controlled by the admin for everyone
 const CENTRAL_ADMIN_KEYS = ['programTitle', 'programSubtitle', 'programTitleEn', 'programSubtitleEn', 'customProducts', 'tutorialLinks', 'customTutorials', 'visibleButtons',
-    'lockTheme', 'lockedTheme', 'showProductList', 'disableOffline', 'calcHistory', 'calcProducts', 'terms'];
+    'lockTheme', 'lockedTheme', 'showProductList', 'disableOffline', 'calcHistory', 'calcProducts', 'calcClearConfirm', 'terms'];
 // Settings published as defaults: applied on a visitor's first visit only, the visitor can still change them
 const CENTRAL_DEFAULT_KEYS = ['currency', 'customCurrency', 'applyVat', 'vatRate'];
 
@@ -1026,6 +1029,7 @@ function openSettingsModal() {
     document.getElementById('settingsToggleDisableOffline').checked = !!state.disableOffline;
     document.getElementById('settingsToggleCalcHistory').checked = state.calcHistory !== false;
     document.getElementById('settingsToggleCalcProducts').checked = state.calcProducts !== false;
+    document.getElementById('settingsToggleCalcClearConfirm').checked = !!state.calcClearConfirm;
     document.getElementById('settingsToggleThemeLock').checked = state.lockTheme;
     document.getElementById('settingsLockedThemeSelect').value = state.lockedTheme;
     document.getElementById('settingsProgramTitleInput').value = state.programTitle || '';
@@ -1206,6 +1210,7 @@ function init() {
             if (state.disableOffline === undefined) state.disableOffline = false;
             if (state.calcHistory === undefined) state.calcHistory = true;
             if (state.calcProducts === undefined) state.calcProducts = true;
+            if (state.calcClearConfirm === undefined) state.calcClearConfirm = false;
             if (state.lockTheme === undefined) state.lockTheme = false;
             if (state.lockedTheme === undefined) state.lockedTheme = 'luxury-gold';
             if (state.programTitle === undefined) state.programTitle = '';
@@ -2170,6 +2175,7 @@ function setupEventListeners() {
         document.getElementById('settingsToggleDisableOffline').checked = !!state.disableOffline;
         document.getElementById('settingsToggleCalcHistory').checked = state.calcHistory !== false;
         document.getElementById('settingsToggleCalcProducts').checked = state.calcProducts !== false;
+        document.getElementById('settingsToggleCalcClearConfirm').checked = !!state.calcClearConfirm;
         document.getElementById('settingsToggleThemeLock').checked = state.lockTheme;
         document.getElementById('settingsLockedThemeSelect').value = state.lockedTheme;
         document.getElementById('settingsProgramTitleInput').value = state.programTitle || '';
@@ -2199,11 +2205,12 @@ function setupEventListeners() {
         checkOfflineStatus();
     });
 
-    ['CalcHistory', 'CalcProducts'].forEach(name => {
+    const CALC_TOGGLES = { CalcHistory: 'calcHistory', CalcProducts: 'calcProducts', CalcClearConfirm: 'calcClearConfirm' };
+    Object.keys(CALC_TOGGLES).forEach(name => {
         const cb = document.getElementById('settingsToggle' + name);
         if (!cb) return;
         cb.addEventListener('change', () => {
-            state[name === 'CalcHistory' ? 'calcHistory' : 'calcProducts'] = cb.checked;
+            state[CALC_TOGGLES[name]] = cb.checked;
             saveState();
             if (window.CalcMode) window.CalcMode.render();
         });
@@ -2609,6 +2616,8 @@ function setupEventListeners() {
             if (calcHistoryCb) state.calcHistory = calcHistoryCb.checked;
             const calcProductsCb = document.getElementById('settingsToggleCalcProducts');
             if (calcProductsCb) state.calcProducts = calcProductsCb.checked;
+            const calcClearCb = document.getElementById('settingsToggleCalcClearConfirm');
+            if (calcClearCb) state.calcClearConfirm = calcClearCb.checked;
             
             const lockThemeCb = document.getElementById('settingsToggleThemeLock');
             if (lockThemeCb) state.lockTheme = lockThemeCb.checked;
@@ -2698,6 +2707,7 @@ function setupEventListeners() {
                 disableOffline: !!state.disableOffline,
                 calcHistory: state.calcHistory !== false,
                 calcProducts: state.calcProducts !== false,
+                calcClearConfirm: !!state.calcClearConfirm,
                 currency: state.currency || 'SAR',
                 customCurrency: state.customCurrency || '',
                 applyVat: state.applyVat !== false,
@@ -2756,6 +2766,7 @@ function setupEventListeners() {
                     if (data.disableOffline !== undefined) state.disableOffline = data.disableOffline;
                     if (data.calcHistory !== undefined) state.calcHistory = data.calcHistory;
                     if (data.calcProducts !== undefined) state.calcProducts = data.calcProducts;
+                    if (data.calcClearConfirm !== undefined) state.calcClearConfirm = data.calcClearConfirm;
                     if (data.currency !== undefined) state.currency = data.currency;
                     if (data.customCurrency !== undefined) state.customCurrency = data.customCurrency;
                     if (data.applyVat !== undefined) state.applyVat = data.applyVat;

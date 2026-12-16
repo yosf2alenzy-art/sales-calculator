@@ -43,6 +43,7 @@ function sanitize(input) {
     if (typeof s.disableOffline === 'boolean') out.disableOffline = s.disableOffline;
     if (typeof s.calcHistory === 'boolean') out.calcHistory = s.calcHistory;
     if (typeof s.calcProducts === 'boolean') out.calcProducts = s.calcProducts;
+    if (typeof s.calcClearConfirm === 'boolean') out.calcClearConfirm = s.calcClearConfirm;
     set('currency', str(s.currency, 20));
     set('customCurrency', str(s.customCurrency, 40));
     if (typeof s.applyVat === 'boolean') out.applyVat = s.applyVat;
