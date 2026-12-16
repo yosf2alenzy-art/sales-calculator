@@ -171,6 +171,8 @@ const translations = {
         btnHideDetailedReport: "إخفاء التقرير والتحليل التفصيلي 📊",
         settingsButtonsVisibility: "إعدادات ظهور أزرار العمليات الكبرى",
         btnWhatsAppSendPdf: "إرسال عبر واتساب",
+        btnDownloadPdf: "تنزيل PDF",
+        btnPrintOnly: "طباعة",
         waAlertTitle: "تنبيه لمستخدم الحاسبة",
         waAlertBody: "سيتم الآن فتح نافذة طباعة التقرير لحفظه كملف PDF على جهازك أولاً. بعد حفظ الملف، يرجى إرفاقه وإرساله يدوياً للعميل في محادثة الواتساب التي ستفتح تلقائياً.",
         smartImportBtn: "القارئ الذكي ✨",
@@ -385,6 +387,8 @@ const translations = {
         btnHideDetailedReport: "Hide Detailed Report & Analysis 📊",
         settingsButtonsVisibility: "Action Buttons Visibility Settings",
         btnWhatsAppSendPdf: "Send via WhatsApp",
+        btnDownloadPdf: "Download PDF",
+        btnPrintOnly: "Print",
         waAlertTitle: "Reminder for user",
         waAlertBody: "The print window will open to save the report as a PDF on your device first. After saving, please manually attach and send the file in the WhatsApp chat that opens automatically.",
         smartImportBtn: "Smart Reader ✨",
@@ -794,6 +798,11 @@ function populateVisibilityCheckboxes() {
 
 // Format Saudi phone number and trigger PDF print + WhatsApp redirect after alert modal confirmation
 function triggerWhatsAppSendPDF(phoneInputId) {
+    // The PDF is now built and linked directly, so the old print-and-attach explanation is skipped.
+    return executeWhatsAppSendPDF(phoneInputId);
+}
+
+function legacyWhatsAppPrintAlert(phoneInputId) {
     const lang = state.language || 'ar';
     const modal = document.getElementById('whatsappAlertModal');
     
@@ -837,23 +846,8 @@ function triggerWhatsAppSendPDF(phoneInputId) {
 }
 
 // Executes print layout and redirects to WhatsApp Web with cleaned client-facing message
-function executeWhatsAppSendPDF(phoneInputId) {
-    const phoneVal = document.getElementById(phoneInputId) ? document.getElementById(phoneInputId).value.trim() : '';
-    
-    // 1. Format the Saudi phone number if entered
-    let cleanedPhone = '';
-    if (phoneVal) {
-        cleanedPhone = phoneVal.replace(/\D/g, ''); // keep only digits
-        if (cleanedPhone.startsWith('05')) {
-            cleanedPhone = '966' + cleanedPhone.substring(1);
-        } else if (cleanedPhone.startsWith('5') && cleanedPhone.length === 9) {
-            cleanedPhone = '966' + cleanedPhone;
-        }
-    }
-    
-    // 2. Trigger printing layout
-    const isQuotation = (phoneInputId === 'quoteCustomerPhone');
-    
+// Copy the typed customer/company fields into the print-only boxes, so a PDF shows them.
+function syncPrintFields(isQuotation) {
     if (isQuotation) {
         // Sync printer values for quotation print layout
         const nameVal = document.getElementById('quoteCustomerName').value.trim();
@@ -874,7 +868,6 @@ function executeWhatsAppSendPDF(phoneInputId) {
         document.getElementById('quoteBranchName').setAttribute('value', branchVal);
         document.getElementById('quotePreparedByInput').setAttribute('value', prepVal);
         
-        document.body.classList.add('printing-quote');
     } else {
         // Sync printer values for results PDF print layout
         const nameVal = document.getElementById('pdfCustomerName').value.trim();
@@ -885,20 +878,50 @@ function executeWhatsAppSendPDF(phoneInputId) {
         
         document.getElementById('pdfCustomerName').setAttribute('value', nameVal);
         document.getElementById('pdfCustomerPhone').setAttribute('value', phoneInputVal);
-        
-        document.body.classList.add('printing-results');
     }
 
-    const message = encodeURIComponent(`السلام عليكم، مرفق لكم ملف الـ PDF الخاص بالمعادلات وعرض السعر من حاسبة الدهمشي الذكية.`);
-    const whatsappUrl = cleanedPhone 
-        ? `https://api.whatsapp.com/send?phone=${cleanedPhone}&text=${message}`
-        : `https://api.whatsapp.com/send?text=${message}`;
-    
-    pendingPrintRedirect = whatsappUrl;
+}
 
-    setTimeout(() => {
-        window.print();
-    }, 350);
+// The customer's PDF (quotation or results report) built directly, without the print dialog.
+function buildModalPdf(isQuotation) {
+    syncPrintFields(isQuotation);
+    const el = document.querySelector(isQuotation ? '.printable-quotation-content' : '.printable-results-pdf-content');
+    return window.ShareTools.elementToPdf(el);
+}
+
+function modalPdfName(isQuotation) {
+    const stamp = window.ShareTools.stamp();
+    if (isQuotation) {
+        const num = (document.getElementById('quoteNumber') || {}).textContent || '';
+        return `${(num.trim() || 'quote').replace(/[^\w-]/g, '')}-${stamp}.pdf`;
+    }
+    return `report-${stamp}.pdf`;
+}
+
+// Opens WhatsApp (Web on computers, the app on phones) straight away with a link to the PDF.
+function executeWhatsAppSendPDF(phoneInputId) {
+    const isQuotation = (phoneInputId === 'quoteCustomerPhone');
+    const phoneVal = document.getElementById(phoneInputId) ? document.getElementById(phoneInputId).value.trim() : '';
+    const ar = state.language !== 'en';
+    const title = (translations[state.language] && translations[state.language].title) || 'حاسبة الدهمشي الذكية';
+    const nameVal = (document.getElementById(isQuotation ? 'quoteCustomerName' : 'pdfCustomerName') || {}).value || '';
+    let message;
+    if (isQuotation) {
+        const num = ((document.getElementById('quoteNumber') || {}).textContent || '').trim();
+        message = ar
+            ? `السلام عليكم${nameVal.trim() ? ' ' + nameVal.trim() : ''}،\nمرفق لكم عرض السعر${num ? ' رقم ' + num : ''} من ${title}.`
+            : `Hello${nameVal.trim() ? ' ' + nameVal.trim() : ''},\nHere is the price quotation${num ? ' ' + num : ''} from ${title}.`;
+    } else {
+        message = ar
+            ? `السلام عليكم${nameVal.trim() ? ' ' + nameVal.trim() : ''}،\nمرفق لكم تقرير الحسابات والخصومات من ${title}.`
+            : `Hello${nameVal.trim() ? ' ' + nameVal.trim() : ''},\nHere is the calculation report from ${title}.`;
+    }
+    window.ShareTools.sendPdfToWhatsApp({
+        makePdf: () => buildModalPdf(isQuotation),
+        name: modalPdfName(isQuotation),
+        phone: phoneVal,
+        message
+    });
 }
 
 // =====================================================================
@@ -2917,6 +2940,18 @@ function setupEventListeners() {
         setTimeout(() => {
             window.print();
         }, 350);
+    });
+
+    // Direct PDF downloads (no print dialog)
+    [['btnQuoteDownloadPDF', true], ['btnPdfDownloadPDF', false]].forEach(([id, isQuote]) => {
+        const b = document.getElementById(id);
+        if (!b) return;
+        b.addEventListener('click', async () => {
+            b.disabled = true;
+            try { await window.ShareTools.downloadPdf(() => buildModalPdf(isQuote), modalPdfName(isQuote)); }
+            catch (e) { console.error(e); showToast(state.language === 'en' ? 'Could not create the PDF' : 'تعذّر إنشاء ملف PDF'); }
+            finally { b.disabled = false; }
+        });
     });
 
     // Results PDF Events

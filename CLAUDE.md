@@ -4,7 +4,7 @@
 > اقرأ هذا الملف أولاً في أي محادثة جديدة. يلخّص المشروع، وكيف نعمل عليه، وماذا أنجزنا، وإلى أين وصلنا.
 > Read this first in any new session. It summarises the project, how we work on it, what is done, and what is next.
 
-آخر تحديث: 2026-12-15 · الإصدار الحالي: **V13.0 (إصدار «وضع الحاسبة»)** · Service worker cache: `sales-calc-cache-v51`
+آخر تحديث: 2026-12-15 · الإصدار الحالي: **V13.0 (إصدار «وضع الحاسبة»)** · Service worker cache: `sales-calc-cache-v52`
 
 ---
 

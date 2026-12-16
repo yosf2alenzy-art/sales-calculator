@@ -1,10 +1,11 @@
-const CACHE_NAME = 'sales-calc-cache-v51';
+const CACHE_NAME = 'sales-calc-cache-v52';
 const ASSETS = [
     './',
     './index.html',
     './style.css',
     './app.js',
     './calc-mode.js',
+    './share-tools.js',
     './manifest.json',
     './icon-192.png',
     './icon-512.png',

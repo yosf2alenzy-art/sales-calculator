@@ -1,0 +1,198 @@
+// =====================================================================
+// أدوات المشاركة — Share tools
+// - Build PDFs directly (no print dialog): from canvases, or from a page element via html2canvas.
+// - Upload a PDF to the calculator server and open WhatsApp (Web on computers, the app on phones)
+//   straight away with a message that carries the PDF link. Links last 30 days.
+// =====================================================================
+(function () {
+    'use strict';
+
+    const isAr = () => !(window.state && state.language === 'en');
+    const T = {
+        preparing: () => isAr() ? 'جاري تجهيز ملف PDF وفتح واتساب…' : 'Preparing the PDF and opening WhatsApp…',
+        failed: () => isAr() ? 'تعذّر رفع الملف، فتم حفظه على جهازك. أرفقه في واتساب يدوياً.' : 'Could not upload the file, so it was saved to your device. Attach it in WhatsApp yourself.',
+        downloaded: () => isAr() ? 'تم حفظ ملف PDF ✅' : 'PDF saved ✅',
+        linkNote: () => isAr() ? 'رابط الملف (صالح 30 يوماً):' : 'File link (valid for 30 days):'
+    };
+
+    // ---------- PDF from one or more canvases (A4 width, pages follow the content) ----------
+    function canvasesToPdf(canvases) {
+        const enc = s => new TextEncoder().encode(s);
+        const parts = [];
+        let len = 0;
+        const offsets = [];
+        const push = b => { parts.push(b); len += b.length; };
+        const obj = (n, chunks) => { offsets[n] = len; push(enc(`${n} 0 obj\n`)); chunks.forEach(push); push(enc('\nendobj\n')); };
+        push(enc('%PDF-1.4\n%ÿÿ\n'));
+        const pw = 595.28;
+        const n = canvases.length;
+        // objects: 1 catalog, 2 pages, then per page: page, image, content
+        const kids = canvases.map((c, i) => `${3 + i * 3} 0 R`).join(' ');
+        obj(1, [enc('<< /Type /Catalog /Pages 2 0 R >>')]);
+        obj(2, [enc(`<< /Type /Pages /Kids [${kids}] /Count ${n} >>`)]);
+        canvases.forEach((c, i) => {
+            const pageN = 3 + i * 3, imgN = pageN + 1, contN = pageN + 2;
+            const ph = +(pw * c.height / c.width).toFixed(2);
+            const bin = atob(c.toDataURL('image/jpeg', 0.9).split(',')[1]);
+            const img = new Uint8Array(bin.length);
+            for (let k = 0; k < bin.length; k++) img[k] = bin.charCodeAt(k);
+            const content = `q ${pw} 0 0 ${ph} 0 0 cm /Im${i} Do Q`;
+            obj(pageN, [enc(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im${i} ${imgN} 0 R >> >> /Contents ${contN} 0 R >>`)]);
+            obj(imgN, [enc(`<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`), img, enc('\nendstream')]);
+            obj(contN, [enc(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`)]);
+        });
+        const total = 3 + n * 3;
+        const xref = len;
+        let x = `xref\n0 ${total}\n0000000000 65535 f \n`;
+        for (let k = 1; k < total; k++) x += String(offsets[k]).padStart(10, '0') + ' 00000 n \n';
+        push(enc(x + `trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`));
+        return new Blob(parts, { type: 'application/pdf' });
+    }
+
+    // split a tall canvas into A4-proportioned pages
+    function splitToPages(canvas) {
+        const pageH = Math.round(canvas.width * 841.89 / 595.28);
+        if (canvas.height <= pageH * 1.05) return [canvas];
+        const pages = [];
+        for (let y = 0; y < canvas.height; y += pageH) {
+            const h = Math.min(pageH, canvas.height - y);
+            const p = document.createElement('canvas');
+            p.width = canvas.width; p.height = h;
+            const ctx = p.getContext('2d');
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, p.width, h);
+            ctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
+            pages.push(p);
+        }
+        return pages;
+    }
+
+    // ---------- page element -> canvas (html2canvas, loaded only when needed) ----------
+    let h2cPromise = null;
+    function loadHtml2canvas() {
+        if (window.html2canvas) return Promise.resolve(window.html2canvas);
+        if (!h2cPromise) {
+            h2cPromise = new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = 'vendor/html2canvas.min.js';
+                s.onload = () => resolve(window.html2canvas);
+                s.onerror = () => { h2cPromise = null; reject(new Error('html2canvas_load_failed')); };
+                document.head.appendChild(s);
+            });
+        }
+        return h2cPromise;
+    }
+
+    async function elementToCanvas(el) {
+        const h2c = await loadHtml2canvas();
+        try { await document.fonts.ready; } catch (e) { /* ignore */ }
+        const marker = 'pdf-src-' + Date.now();
+        el.setAttribute('data-pdf-src', marker);
+        try {
+            return await h2c(el, {
+                scale: 2,
+                backgroundColor: '#ffffff',
+                useCORS: true,
+                logging: false,
+                windowWidth: 900,
+                onclone: doc => {
+                    doc.body.classList.add('html2pdf-active');
+                    const c = doc.querySelector(`[data-pdf-src="${marker}"]`);
+                    if (!c) return;
+                    c.style.maxHeight = 'none';
+                    c.style.overflow = 'visible';
+                    c.style.width = '820px';
+                    let p = c.parentElement;
+                    while (p && p !== doc.body) { p.style.transform = 'none'; p.style.animation = 'none'; p.style.maxHeight = 'none'; p.style.overflow = 'visible'; p = p.parentElement; }
+                }
+            });
+        } finally {
+            el.removeAttribute('data-pdf-src');
+        }
+    }
+
+    async function elementToPdf(el) {
+        return canvasesToPdf(splitToPages(await elementToCanvas(el)));
+    }
+
+    // ---------- files, phone numbers, WhatsApp ----------
+    function download(blob, name) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    }
+
+    function normalizePhone(v) {
+        let p = String(v || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '');
+        if (p.startsWith('00')) p = p.slice(2);
+        if (p.startsWith('05') && p.length === 10) p = '966' + p.slice(1);
+        else if (p.startsWith('5') && p.length === 9) p = '966' + p;
+        return p;
+    }
+
+    const isMobile = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+
+    function whatsappUrl(phone, text) {
+        const q = (phone ? `phone=${phone}&` : '') + `text=${encodeURIComponent(text)}`;
+        return (isMobile() ? 'https://api.whatsapp.com/send?' : 'https://web.whatsapp.com/send?') + q;
+    }
+
+    function blobToBase64(blob) {
+        return new Promise((resolve, reject) => {
+            const r = new FileReader();
+            r.onload = () => resolve(String(r.result).split(',')[1]);
+            r.onerror = reject;
+            r.readAsDataURL(blob);
+        });
+    }
+
+    async function uploadPdf(blob, name) {
+        const data = await blobToBase64(blob);
+        const res = await apiRequest('/api/share', { method: 'POST', body: { data, name } });
+        if (!res || !res.url) throw new Error('no_url');
+        return res.url;
+    }
+
+    // Call this directly inside a click handler: the WhatsApp tab is opened at once (so browsers
+    // do not block it) and pointed at WhatsApp when the PDF link is ready.
+    // opts: { makePdf: async () => Blob, name, phone, message }
+    function sendPdfToWhatsApp(opts) {
+        let win = null;
+        try { win = window.open('', '_blank'); } catch (e) { win = null; }
+        if (win) {
+            try {
+                win.document.write(`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:Tahoma,sans-serif;display:grid;place-items:center;height:90vh;margin:0;background:#0b141a;color:#e9edef" dir="${isAr() ? 'rtl' : 'ltr'}"><div style="text-align:center"><div style="font-size:42px">📄➜🟢</div><p style="font-size:18px">${T.preparing()}</p></div></body>`);
+            } catch (e) { /* ignore */ }
+        }
+        if (typeof showToast === 'function') showToast(T.preparing());
+        (async () => {
+            let blob = null;
+            try {
+                blob = await opts.makePdf();
+                const url = await uploadPdf(blob, opts.name);
+                const text = `${opts.message}\n\n📄 ${T.linkNote()}\n${url}`;
+                const target = whatsappUrl(normalizePhone(opts.phone), text);
+                if (typeof triggerUsageStats === 'function') triggerUsageStats();
+                if (win && !win.closed) win.location.href = target;
+                else window.location.href = target;
+            } catch (e) {
+                console.error('sendPdfToWhatsApp', e);
+                if (win && !win.closed) win.close();
+                if (blob) download(blob, opts.name);
+                if (typeof showToast === 'function') showToast(T.failed());
+            }
+        })();
+    }
+
+    async function downloadPdf(makePdf, name) {
+        const blob = await makePdf();
+        download(blob, name);
+        if (typeof showToast === 'function') showToast(T.downloaded());
+        return blob;
+    }
+
+    const stamp = () => new Date().toISOString().slice(0, 16).replace(/[-T:]/g, '');
+
+    window.ShareTools = { canvasesToPdf, splitToPages, elementToCanvas, elementToPdf, download, downloadPdf, normalizePhone, whatsappUrl, uploadPdf, sendPdfToWhatsApp, stamp };
+})();

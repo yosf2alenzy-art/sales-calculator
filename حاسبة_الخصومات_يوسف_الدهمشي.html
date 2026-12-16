@@ -785,8 +785,11 @@
                 <button type="button" class="btn btn-whatsapp" id="btnQuoteWhatsAppSend" style="width: auto; padding: 0.5rem 1.25rem; font-size: 0.95rem;">
                     <i class="fa-brands fa-whatsapp"></i> <span data-i18n="btnWhatsAppSendPdf">إرسال عبر واتساب</span>
                 </button>
+                <button type="button" class="btn btn-primary" id="btnQuoteDownloadPDF" style="width: auto; padding: 0.5rem 1.25rem; font-size: 0.95rem; background: #dc2626; border-color: #dc2626; color: #fff;">
+                    <i class="fa-solid fa-file-pdf"></i> <span data-i18n="btnDownloadPdf">تنزيل PDF</span>
+                </button>
                 <button type="button" class="btn btn-primary" id="btnQuotePrintPDF" style="width: auto; padding: 0.5rem 1.25rem; font-size: 0.95rem; background: var(--success); border-color: var(--success);">
-                    <i class="fa-solid fa-print"></i> <span>طباعة وتصدير PDF</span>
+                    <i class="fa-solid fa-print"></i> <span data-i18n="btnPrintOnly">طباعة</span>
                 </button>
                 <button type="button" class="btn btn-secondary" id="btnCloseQuotationFooter" style="width: auto; padding: 0.5rem 1.25rem; font-size: 0.95rem;">
                     <span>إغلاق</span>
@@ -867,8 +870,11 @@
                 <button type="button" class="btn btn-whatsapp" id="btnPdfWhatsAppSend" style="width: auto; padding: 0.5rem 1.25rem; font-size: 0.95rem;">
                     <i class="fa-brands fa-whatsapp"></i> <span data-i18n="btnWhatsAppSendPdf">إرسال عبر واتساب</span>
                 </button>
+                <button type="button" class="btn btn-primary" id="btnPdfDownloadPDF" style="width: auto; padding: 0.5rem 1.25rem; font-size: 0.95rem; background: #dc2626; border-color: #dc2626; color: #fff;">
+                    <i class="fa-solid fa-file-pdf"></i> <span data-i18n="btnDownloadPdf">تنزيل PDF</span>
+                </button>
                 <button type="button" class="btn btn-primary" id="btnPdfPrintPDF" style="width: auto; padding: 0.5rem 1.25rem; font-size: 0.95rem; background: var(--primary); border-color: var(--primary); color: #000;">
-                    <i class="fa-solid fa-print"></i> <span>طباعة وتصدير PDF</span>
+                    <i class="fa-solid fa-print"></i> <span data-i18n="btnPrintOnly">طباعة</span>
                 </button>
                 <button type="button" class="btn btn-secondary" id="btnCloseResultsPdfFooter" style="width: auto; padding: 0.5rem 1.25rem; font-size: 0.95rem;">
                     <span>إغلاق</span>
@@ -1347,6 +1353,7 @@
     </div>
 
     <script src="app.js"></script>
+    <script src="share-tools.js"></script>
     <script src="calc-mode.js"></script>
     <script>
         if ('serviceWorker' in navigator) {

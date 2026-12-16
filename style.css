@@ -3463,3 +3463,14 @@ body.theme-elegant-light .cm-qc-box, body.theme-warehouse-light .cm-qc-box { bac
 
 .cm-qc-pdf { border: 1px solid color-mix(in srgb, #ef4444 40%, transparent); background: color-mix(in srgb, #ef4444 10%, transparent); color: #ef4444; }
 .cm-qc-share .cm-qc-btn { font-size: 0.85rem; }
+
+/* Direct PDF (html2canvas): same look as printing */
+body.html2pdf-active .printable-quotation-content input,
+body.html2pdf-active .printable-quotation-content select,
+body.html2pdf-active .printable-results-pdf-content input,
+body.html2pdf-active .printable-results-pdf-content select { display: none !important; }
+body.html2pdf-active .print-box-field {
+    border: 1px solid #cbd5e1; background: #fff; color: #333;
+    padding: 0.35rem 0.6rem; border-radius: 4px; min-width: 180px;
+    font-size: 0.95rem; font-weight: 500; margin-top: 0.2rem;
+}

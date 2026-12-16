@@ -5,6 +5,14 @@
   "installCommand": "npm install",
   "outputDirectory": ".",
   "functions": {
-    "api/*.js": { "maxDuration": 10 }
-  }
+    "api/*.js": {
+      "maxDuration": 10
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/f/:id",
+      "destination": "/api/share?id=:id"
+    }
+  ]
 }

@@ -730,10 +730,14 @@
         ta.remove();
     }
 
+    // WhatsApp: opens WhatsApp straight away with the receipt text and a link to the receipt PDF
     function shareText() {
         if (!(compute().original > 0)) return flash(t('errNoProducts'));
-        if (typeof triggerUsageStats === 'function') triggerUsageStats();
-        window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(receiptText()), '_blank', 'noopener');
+        window.ShareTools.sendPdfToWhatsApp({
+            makePdf: async () => window.ShareTools.canvasesToPdf(window.ShareTools.splitToPages(await drawReceipt())),
+            name: `receipt-${window.ShareTools.stamp()}.pdf`,
+            message: receiptText()
+        });
     }
 
     // ---------- receipt image (drawn on a canvas, branded) ----------
@@ -1182,9 +1186,18 @@
                     return;
                 }
                 if (!last) return;
+                if (act === 'pdf') {
+                    const res = last;
+                    window.ShareTools.sendPdfToWhatsApp({
+                        makePdf: async () => window.ShareTools.canvasesToPdf([await qcImage(res)]),
+                        name: `compare-${window.ShareTools.stamp()}.pdf`,
+                        message: qcText(res)
+                    });
+                    return;
+                }
                 if (act === 'text') window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(qcText(last)), '_blank', 'noopener');
                 if (act === 'image') shareCanvas(await qcImage(last), 'compare');
-                if (act === 'pdf') shareBlob(canvasToPdf(await qcImage(last)), 'compare', 'pdf', t('pdfShared'), t('pdfSaved'));
+
             }
         });
     }
