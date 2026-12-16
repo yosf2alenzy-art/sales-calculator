@@ -15,7 +15,11 @@
         linkNote: () => isAr() ? 'رابط الملف (صالح 30 يوماً):' : 'File link (valid for 30 days):',
         fileReady: () => isAr() ? 'ملف PDF جاهز' : 'PDF ready',
         tapToShare: () => isAr() ? 'اضغط للمشاركة في واتساب' : 'Tap to share to WhatsApp',
-        building: () => isAr() ? 'جاري تجهيز ملف PDF…' : 'Preparing the PDF…'
+        building: () => isAr() ? 'جاري تجهيز ملف PDF…' : 'Preparing the PDF…',
+        imgCopied: () => isAr() ? 'تم نسخ الصورة ✅' : 'Image copied ✅',
+        imgHowTo: () => isAr() ? 'في واتساب ويب افتح محادثة العميل، ثم اضغط <span dir="ltr" style="unicode-bidi:isolate"><kbd>Ctrl</kbd> + <kbd>V</kbd></span> لإرفاق الصورة، ثم إرسال.' : 'In WhatsApp Web open the customer chat, press <span dir="ltr" style="unicode-bidi:isolate"><kbd>Ctrl</kbd> + <kbd>V</kbd></span> to attach the image, then send.',
+        imgSavedHowTo: () => isAr() ? 'تم حفظ الصورة على جهازك. في واتساب ويب اسحبها إلى محادثة العميل ثم إرسال.' : 'The image was saved. In WhatsApp Web drag it into the customer chat, then send.',
+        ok: () => isAr() ? 'حسناً' : 'OK'
     };
 
     // ---------- PDF from one or more canvases (A4 width, pages follow the content) ----------
@@ -226,6 +230,36 @@
         box.querySelector('.st-share-x').addEventListener('click', () => box.remove());
     }
 
+    // Computers: copy the image to the clipboard and open WhatsApp Web; the user pastes it (Ctrl+V) in the chat.
+    // If copying images is not supported, the image is saved and the user drags it in.
+    async function shareImageDesktop(blob, name) {
+        let copied = false;
+        try {
+            if (navigator.clipboard && window.ClipboardItem) {
+                await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                copied = true;
+            }
+        } catch (e) { copied = false; }
+        if (!copied) download(blob, name);
+        if (typeof triggerUsageStats === 'function') triggerUsageStats();
+        try { window.open('https://web.whatsapp.com/', 'dahmashy_whatsapp_web'); } catch (e) { /* ignore */ }
+        showNotice(copied ? T.imgCopied() : '📥', copied ? T.imgHowTo() : T.imgSavedHowTo());
+    }
+
+    function showNotice(title, html) {
+        let box = document.getElementById('stNotice');
+        if (box) box.remove();
+        box = document.createElement('div');
+        box.id = 'stNotice';
+        box.className = 'st-notice';
+        box.setAttribute('dir', isAr() ? 'rtl' : 'ltr');
+        box.innerHTML = `<div class="st-notice-card"><div class="st-notice-icon">🟢</div><div class="st-notice-text"><b>${title}</b><p>${html}</p></div><button type="button" class="st-notice-ok">${T.ok()}</button></div>`;
+        document.body.appendChild(box);
+        const close = () => box.remove();
+        box.querySelector('.st-notice-ok').addEventListener('click', close);
+        setTimeout(close, 15000);
+    }
+
     async function downloadPdf(makePdf, name) {
         const blob = await makePdf();
         download(blob, name);
@@ -235,5 +269,5 @@
 
     const stamp = () => new Date().toISOString().slice(0, 16).replace(/[-T:]/g, '');
 
-    window.ShareTools = { sharePdfFile, isMobile, canvasesToPdf, splitToPages, elementToCanvas, elementToPdf, download, downloadPdf, normalizePhone, whatsappUrl, uploadPdf, sendPdfToWhatsApp, stamp };
+    window.ShareTools = { sharePdfFile, shareImageDesktop, isMobile, canvasesToPdf, splitToPages, elementToCanvas, elementToPdf, download, downloadPdf, normalizePhone, whatsappUrl, uploadPdf, sendPdfToWhatsApp, stamp };
 })();

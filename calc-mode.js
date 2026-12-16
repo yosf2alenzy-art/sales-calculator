@@ -902,6 +902,7 @@
         if (!blob) return;
         const stamp = new Date().toISOString().slice(0, 16).replace(/[-T:]/g, '');
         const fileName = `receipt-${stamp}.png`;
+        if (!window.ShareTools.isMobile()) return window.ShareTools.shareImageDesktop(blob, fileName);
         if (typeof triggerUsageStats === 'function') triggerUsageStats();
         try {
             const file = new File([blob], fileName, { type: 'image/png' });
@@ -1161,6 +1162,7 @@
         const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
         if (!blob) return;
         const fileName = `${prefix}-${new Date().toISOString().slice(0, 16).replace(/[-T:]/g, '')}.png`;
+        if (!window.ShareTools.isMobile()) return window.ShareTools.shareImageDesktop(blob, fileName);
         try {
             const file = new File([blob], fileName, { type: 'image/png' });
             if (navigator.canShare && navigator.canShare({ files: [file] })) {
