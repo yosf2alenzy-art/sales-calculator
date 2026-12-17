@@ -1596,6 +1596,12 @@
         $('cmHelp').addEventListener('click', startTour);
         const cmpBtn = $('btnCompareItems');
         if (cmpBtn) cmpBtn.addEventListener('click', openCompare);
+        // «صورة الإيصال» in the detailed view: same picture and same sending as in calculator mode
+        const imgBtn = $('btnReceiptImage');
+        if (imgBtn) imgBtn.addEventListener('click', () => {
+            if (!(compute().original > 0)) { showToast(t('errNoProducts')); return; }
+            shareImage();
+        });
         $('cmAbout').addEventListener('click', () => { const b = $('btnAboutApp'); if (b) b.click(); });
         root.querySelectorAll('[data-key]').forEach(btn => btn.addEventListener('click', () => press(btn.getAttribute('data-key'))));
         root.querySelectorAll('[data-dock]').forEach(btn => btn.addEventListener('click', () => {
