@@ -3552,3 +3552,77 @@ body.theme-warehouse-light .cm-sheet { --cm-eq-text: #ffffff; }
     font-size: 0.78rem; font-weight: 600; letter-spacing: 0;
     color: var(--text-muted); opacity: 0.85;
 }
+
+/* =====================================================================
+   compare up to 8 items · VAT switch · tutorials window (2026-12-17)
+   ===================================================================== */
+.cm-qc-vat {
+    display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none;
+    padding: 10px 12px; margin-bottom: 10px; border-radius: 14px;
+    border: 1px solid var(--card-border); background: var(--cm-key-bg);
+    font-weight: 700; font-size: 0.9rem; color: var(--text-primary);
+}
+.cm-qc-vat input { position: absolute; opacity: 0; width: 0; height: 0; }
+.cm-qc-switch {
+    position: relative; flex: none; width: 44px; height: 26px; border-radius: 26px;
+    background: color-mix(in srgb, var(--text-muted) 35%, transparent); transition: background .2s;
+}
+.cm-qc-switch::after {
+    content: ''; position: absolute; top: 3px; inset-inline-start: 3px; width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: inset-inline-start .2s;
+}
+.cm-qc-vat input:checked + .cm-qc-switch { background: var(--primary); }
+.cm-qc-vat input:checked + .cm-qc-switch::after { inset-inline-start: 21px; }
+.cm-qc-vat input:focus-visible + .cm-qc-switch { outline: 2px solid var(--primary); outline-offset: 2px; }
+.cm-qc-head { position: relative; }
+.cm-qc-del {
+    position: absolute; top: -4px; inset-inline-end: -4px; width: 26px; height: 26px; border-radius: 50%;
+    border: 1px solid var(--card-border); background: var(--card-bg, transparent); color: var(--text-muted);
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.8rem;
+}
+.cm-qc-del:hover { color: #ef4444; border-color: #ef4444; }
+.cm-qc-add {
+    width: 100%; margin-top: 10px; height: 44px; border-radius: 14px; cursor: pointer;
+    font-family: inherit; font-weight: 800; font-size: 0.95rem;
+    border: 1.5px dashed var(--primary); background: var(--primary-glow); color: var(--primary);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.cm-qc-add[hidden] { display: none; }
+.cm-qc-vatnote {
+    margin: 8px auto 0; width: fit-content; padding: 4px 14px; border-radius: 999px;
+    border: 1px solid var(--card-border); color: var(--text-secondary); font-size: 0.8rem; font-weight: 700;
+    display: flex; align-items: center; gap: 6px;
+}
+.cm-qc-vatnote i { color: var(--primary); }
+
+.cm-d-videos i { color: #ef4444; }
+.cm-vids { display: flex; flex-direction: column; gap: 10px; }
+.cm-vid {
+    display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 16px; cursor: pointer;
+    font-family: inherit; text-align: start; color: var(--text-primary);
+    border: 1px solid var(--card-border); background: var(--cm-key-bg);
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+.cm-vid:hover { transform: translateY(-1px); border-color: var(--primary); box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+.cm-vid:active { transform: scale(.99); }
+.cm-vid-text { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cm-vid-text b { font-size: 0.95rem; font-weight: 800; }
+.cm-vid-text small { font-size: 0.75rem; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
+.cm-vid-text small .fa-youtube { color: #ef4444; }
+.cm-vid-num {
+    flex: none; width: 34px; height: 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 0.9rem; color: var(--primary); background: var(--primary-glow); border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
+}
+.cm-vid-play {
+    flex: none; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    background: var(--primary); color: #fff; font-size: 0.8rem; box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 40%, transparent);
+}
+.cm-vid-tour { border-color: color-mix(in srgb, var(--primary) 45%, transparent); background: var(--primary-glow); }
+.cm-vid-icon {
+    flex: none; width: 34px; height: 34px; border-radius: 11px; display: flex; align-items: center; justify-content: center;
+    background: var(--primary); color: #fff;
+}
+.cm-vid-go { color: var(--primary); }
+body.theme-elegant-light .cm-vid, body.theme-warehouse-light .cm-vid,
+body.theme-elegant-light .cm-qc-vat, body.theme-warehouse-light .cm-qc-vat { background: #f8fafc; }
+body.theme-elegant-light .cm-vid-tour, body.theme-warehouse-light .cm-vid-tour { background: var(--primary-glow); }

@@ -39,7 +39,7 @@
             clearConfirm: 'هل تريد مسح العملية والبدء من جديد؟', cleared: 'تم مسح العملية ✨', freshStart: 'بدأت عملية جديدة · العملية السابقة محفوظة في السجل',
             dReverse: 'الخصم العكسي', dQuote: 'عرض سعر', dImage: 'صورة الإيصال', dShare: 'واتساب',
             dCopy: 'نسخ', dPdf: 'PDF', dExcel: 'إكسل', dSmart: 'القارئ الذكي',
-            dHistory: 'السجل', dCompare: 'مقارنة', dSave: 'حفظ المشروع', dLoad: 'استيراد مشروع',
+            dHistory: 'السجل', dCompare: 'مقارنة', dVideos: 'شرح البرنامج', dSave: 'حفظ المشروع', dLoad: 'استيراد مشروع',
             presets: 'الخصومات المعتمدة', suggest: 'أصناف محفوظة',
             hTitle: 'سجل آخر العمليات', hHelp: 'اضغط على أي عملية لاسترجاعها. تُحفظ العملية تلقائياً عند المسح أو المشاركة أو عرض السعر.',
             hEmpty: 'لا توجد عمليات محفوظة بعد.', hClear: 'مسح السجل', hRestored: 'تم استرجاع العملية ✅', hItems: 'أصناف',
@@ -49,9 +49,9 @@
             cMore: 'أغلى بـ', cOpen: 'فتح', cRemove: 'حذف', cShare: 'مشاركة المقارنة', cSaved: 'تم حفظ العرض للمقارنة ✅',
             cNeedName: 'اكتب اسماً للعرض', cMax: 'الحد الأقصى 4 عروض، احذف عرضاً أولاً', cOrig: 'قبل الخصم', cDisc: 'الخصم',
             cHeader: 'مقارنة عروض الأسعار',
-            qcTitle: 'مقارنة صنفين', qcHelp: 'اكتب اسم الصنف وسعره وكميته في كل مربع، ثم اضغط «النتيجة».',
+            qcTitle: 'مقارنة الأصناف', qcHelp: 'اكتب اسم كل صنف وسعره وكميته، ويمكنك إضافة حتى 8 أصناف، ثم اضغط «النتيجة».', qcItem: 'الصنف', qcAdd: 'إضافة صنف', qcVat: 'احتساب الضريبة', qcPartial: 'أكمل السعر والكمية في {n}', qcImgTitle: 'مقارنة بين أصناف', qcMore: 'أغلى بـ', qcFrom: 'من', qcAnd: 'و', vTitle: 'شرح البرنامج', vHelp: 'اختر الشرح الذي تريد مشاهدته.', vTour: 'الشرح التفاعلي', vTourHint: 'جولة سريعة بالخطوات داخل وضع الحاسبة', vVideo: 'فيديو', vLink: 'رابط خارجي', vEmpty: 'لا توجد شروحات مضافة حالياً.',
             qcA: 'الصنف الأول', qcB: 'الصنف الثاني', qcName: 'اسم الصنف', qcPrice: 'السعر', qcQty: 'الكمية',
-            qcResult: 'النتيجة', qcNeed: 'اكتب السعر والكمية في المربعين', qcUnit: 'سعر القطعة', qcTotal: 'الإجمالي',
+            qcResult: 'النتيجة', qcNeed: 'اكتب السعر والكمية لصنفين على الأقل', qcUnit: 'سعر القطعة', qcTotal: 'الإجمالي',
             qcInclVat: 'شامل الضريبة', qcCheaper: 'أوفر بـ', qcSame: 'السعران متساويان', qcImage: 'إرسال صورة', qcText: 'إرسال نص', qcPdf: 'PDF للجوال', qcPdfHint: 'يرسل الملف نفسه', qcLink: 'رابط PDF للكمبيوتر', qcLinkHint: 'يفتح واتساب ويب', forDevice: 'مناسب لجهازك', waTitle: 'إرسال عبر واتساب', waHelp: 'اختر طريقة الإرسال المناسبة لجهازك.', waFile: 'ملف PDF (للجوال)', waFileHint: 'يرسل الملف نفسه عبر قائمة المشاركة', waLinkBtn: 'رابط PDF (للكمبيوتر)', waLinkHint: 'يفتح واتساب ويب برسالة فيها رابط الملف', waText: 'نص فقط', waTextHint: 'يرسل الإيصال كنص', pdfSaved: 'تم حفظ ملف PDF. أرفقه في واتساب ✅', pdfShared: 'تم تجهيز ملف PDF ✅', qcReset: 'مقارنة جديدة',
             shQtyTitle: 'الخطوة الأولى: الكمية', shQtyHelp: 'كم قطعة من هذا المنتج؟',
             shPriceTitle: 'الخطوة الثانية: السعر', shPriceHelp: 'سعر القطعة الواحدة قبل الخصم',
@@ -115,7 +115,7 @@
             clearConfirm: 'Clear this calculation and start over?', cleared: 'Calculation cleared ✨', freshStart: 'New calculation · the previous one is in History',
             dReverse: 'Reverse Discount', dQuote: 'Quote', dImage: 'Receipt Image', dShare: 'WhatsApp',
             dCopy: 'Copy', dPdf: 'PDF', dExcel: 'Excel', dSmart: 'Smart Reader',
-            dHistory: 'History', dCompare: 'Compare', dSave: 'Save Project', dLoad: 'Import Project',
+            dHistory: 'History', dCompare: 'Compare', dVideos: 'Tutorials', dSave: 'Save Project', dLoad: 'Import Project',
             presets: 'Approved discounts', suggest: 'Saved products',
             hTitle: 'Recent calculations', hHelp: 'Tap a calculation to bring it back. It is saved automatically when you clear, share or make a quote.',
             hEmpty: 'No saved calculations yet.', hClear: 'Clear history', hRestored: 'Calculation restored ✅', hItems: 'items',
@@ -125,9 +125,9 @@
             cMore: 'Costs more by', cOpen: 'Open', cRemove: 'Remove', cShare: 'Share comparison', cSaved: 'Offer saved for comparison ✅',
             cNeedName: 'Type a name for the offer', cMax: 'Maximum 4 offers; remove one first', cOrig: 'Before discount', cDisc: 'Discount',
             cHeader: 'Price offers comparison',
-            qcTitle: 'Compare two items', qcHelp: 'Type each item\'s name, price and quantity, then press "Result".',
+            qcTitle: 'Compare items', qcHelp: 'Type each item\'s name, price and quantity (up to 8 items), then press "Result".', qcItem: 'Item', qcAdd: 'Add item', qcVat: 'Include VAT', qcPartial: 'Complete the price and quantity of {n}', qcImgTitle: 'Items comparison', qcMore: 'Dearer by', qcFrom: 'than', qcAnd: 'and', vTitle: 'App tutorials', vHelp: 'Choose the tutorial you want to watch.', vTour: 'Interactive guide', vTourHint: 'A quick step-by-step tour of calculator mode', vVideo: 'Video', vLink: 'External link', vEmpty: 'No tutorials added yet.',
             qcA: 'First item', qcB: 'Second item', qcName: 'Item name', qcPrice: 'Price', qcQty: 'Quantity',
-            qcResult: 'Result', qcNeed: 'Enter price and quantity in both boxes', qcUnit: 'Unit price', qcTotal: 'Total',
+            qcResult: 'Result', qcNeed: 'Enter price and quantity for at least two items', qcUnit: 'Unit price', qcTotal: 'Total',
             qcInclVat: 'incl. VAT', qcCheaper: 'Cheaper by', qcSame: 'Both prices are equal', qcImage: 'Send image', qcText: 'Send text', qcPdf: 'PDF for phone', qcPdfHint: 'Sends the file itself', qcLink: 'PDF link for computer', qcLinkHint: 'Opens WhatsApp Web', forDevice: 'Best for this device', waTitle: 'Send via WhatsApp', waHelp: 'Choose the way that suits your device.', waFile: 'PDF file (phone)', waFileHint: 'Sends the file itself via the share menu', waLinkBtn: 'PDF link (computer)', waLinkHint: 'Opens WhatsApp Web with a link to the file', waText: 'Text only', waTextHint: 'Sends the receipt as text', pdfSaved: 'PDF saved. Attach it in WhatsApp ✅', pdfShared: 'PDF ready ✅', qcReset: 'New comparison',
             shQtyTitle: 'Step 1: Quantity', shQtyHelp: 'How many pieces of this product?',
             shPriceTitle: 'Step 2: Price', shPriceHelp: 'Price of one piece before discount',
@@ -1025,34 +1025,49 @@
     const QC_KEY = 'sales_calc_quickcmp_v1';
     function qcRead() { try { return JSON.parse(safeGetLocalStorage(QC_KEY) || '{}') || {}; } catch (e) { return {}; } }
 
-    function qcCompute(d) {
-        const vatF = state.applyVat ? 1 + (Number(state.vatRate) || 0) / 100 : 1;
-        const side = k => {
-            const price = num(d[k + 'price']), qty = num(d[k + 'qty']);
-            return { name: (d[k + 'name'] || '').trim() || (k === 'a' ? t('qcA') : t('qcB')), price, qty, unit: price * vatF, total: preciseRound(price * qty * vatF), ok: price > 0 && qty > 0 };
-        };
-        const A = side('a'), B = side('b');
-        const diff = Math.abs(A.total - B.total);
-        const best = A.total === B.total ? null : (A.total < B.total ? 'a' : 'b');
-        const pct = Math.max(A.total, B.total) > 0 ? diff / Math.max(A.total, B.total) * 100 : 0;
-        return { A, B, diff, best, pct };
+    const QC_MAX = 8;
+    const qcLabel = i => `${t('qcItem')} ${i + 1}`;
+    // items: [{name, price, qty}] as typed; vat: include VAT or not
+    function qcCompute(items, vat) {
+        const rate = Number(state.vatRate) || 0;
+        const vatF = vat ? 1 + rate / 100 : 1;
+        const list = [];
+        let partial = null;
+        items.forEach((d, i) => {
+            const price = num(d.price), qty = num(d.qty);
+            const filled = String(d.name || '').trim() || String(d.price || '').trim() || String(d.qty || '').trim();
+            const ok = price > 0 && qty > 0;
+            if (filled && !ok && partial === null) partial = i;
+            if (ok) list.push({ idx: i, name: String(d.name || '').trim() || qcLabel(i), price, qty, unit: price * vatF, total: preciseRound(price * qty * vatF) });
+        });
+        if (!list.length) return { ok: false, partial };
+        const min = Math.min(...list.map(x => x.total)), max = Math.max(...list.map(x => x.total));
+        const allSame = min === max;
+        list.forEach(x => { x.best = !allSame && x.total === min; x.diff = preciseRound(x.total - min); });
+        const bestNames = list.filter(x => x.best).map(x => x.name);
+        const dear = list.find(x => x.total === max);
+        const diff = preciseRound(max - min);
+        const pct = max > 0 ? diff / max * 100 : 0;
+        return { ok: list.length >= 2 && partial === null, partial, list, vat, rate, allSame, bestNames, dear, diff, pct };
     }
+    const qcVatNote = res => `${t('qcInclVat')} ${formatNumberForVatLabel(res.rate)}%`;
+    const qcBestText = res => res.bestNames.join(` ${t('qcAnd')} `);
 
     function qcResultHtml(res) {
         const cur = esc(getActiveCurrency());
-        const card = (S, k) => `<div class="cm-cmp-card${res.best === k ? ' best' : ''}">
-            ${res.best === k ? `<span class="cm-cmp-badge"><i class="fa-solid fa-crown"></i> ${t('cBest')}</span>` : ''}
+        const card = S => `<div class="cm-cmp-card${S.best ? ' best' : ''}">
+            ${S.best ? `<span class="cm-cmp-badge"><i class="fa-solid fa-crown"></i> ${t('cBest')}</span>` : ''}
             <div class="cm-cmp-name">${esc(S.name)}</div>
             <div class="cm-cmp-line"><span>${t('qcUnit')}</span><span class="cm-ltr">${fmt(S.unit)}</span></div>
             <div class="cm-cmp-line"><span>${t('qcQty')}</span><span class="cm-ltr">${S.qty}</span></div>
             <div class="cm-cmp-total cm-ltr">${fmt(S.total)} <small>${cur}</small></div>
-            <div class="cm-cmp-diff">${state.applyVat ? t('qcInclVat') : '&nbsp;'}</div>
+            <div class="cm-cmp-diff">${!res.allSame && !S.best ? `${t('qcMore')} <b class="cm-ltr">${fmt(S.diff)}</b>` : '&nbsp;'}</div>
         </div>`;
-        const summary = res.best
-            ? `<b>${esc((res.best === 'a' ? res.A : res.B).name)}</b> ${t('qcCheaper')} <b class="cm-ltr">${fmt(res.diff)} ${cur}</b> <span class="cm-ltr">(${res.pct.toFixed(2)}%)</span>`
-            : t('qcSame');
-        return `<div class="cm-cmp cm-cmp-2">${card(res.A, 'a')}${card(res.B, 'b')}</div>
+        const summary = res.allSame ? t('qcSame')
+            : `<b>${esc(qcBestText(res))}</b> ${t('qcCheaper')} <b class="cm-ltr">${fmt(res.diff)} ${cur}</b> <span class="cm-ltr">(${res.pct.toFixed(2)}%)</span> ${t('qcFrom')} ${esc(res.dear.name)}`;
+        return `<div class="cm-cmp cm-cmp-2">${res.list.map(card).join('')}</div>
             <div class="cm-qc-summary">${summary}</div>
+            ${res.vat ? `<div class="cm-qc-vatnote"><i class="fa-solid fa-receipt"></i> ${qcVatNote(res)}</div>` : ''}
             <div class="cm-qc-share">
                 <button type="button" class="cm-qc-btn cm-qc-img" data-qc="image"><i class="fa-solid fa-image"></i> ${t('qcImage')}</button>
                 <button type="button" class="cm-qc-btn cm-qc-pdf${window.ShareTools.isMobile() ? ' wa-recommended' : ''}" data-qc="pdffile"><span><i class="fa-solid fa-mobile-screen-button"></i> ${t('qcPdf')}</span><small>${t('qcPdfHint')}</small><em class="wa-rec">${t('forDevice')}</em></button>
@@ -1064,54 +1079,77 @@
 
     function qcText(res) {
         const cur = getActiveCurrency();
-        const line = (S, k) => `${res.best === k ? '👑' : '▫️'} ${S.name}: ${fmt(S.price)} × ${S.qty} = ${fmt(S.total)} ${cur}`;
-        const out = [`⚖️ ${t('qcTitle')} · ${appName()}`, '━━━━━━━━━━━━━━', line(res.A, 'a'), line(res.B, 'b'), '━━━━━━━━━━━━━━'];
-        out.push(res.best ? `✅ ${(res.best === 'a' ? res.A : res.B).name} ${t('qcCheaper')} ${fmt(res.diff)} ${cur} (${res.pct.toFixed(2)}%)` : `= ${t('qcSame')}`);
-        if (state.applyVat) out.push(`(${t('qcInclVat')} ${formatNumberForVatLabel(state.vatRate)}%)`);
+        const out = [`⚖️ ${t('qcImgTitle')} · ${appName()}`, '━━━━━━━━━━━━━━'];
+        res.list.forEach(S => out.push(`${S.best ? '👑' : '▫️'} ${S.name}: ${fmt(S.price)} × ${S.qty} = ${fmt(S.total)} ${cur}`));
+        out.push('━━━━━━━━━━━━━━');
+        out.push(res.allSame ? `= ${t('qcSame')}` : `✅ ${qcBestText(res)} ${t('qcCheaper')} ${fmt(res.diff)} ${cur} (${res.pct.toFixed(2)}%) ${t('qcFrom')} ${res.dear.name}`);
+        if (res.vat) out.push(`(${qcVatNote(res)})`);
         return out.join('\n');
     }
 
     async function qcImage(res) {
         const rtl = L() === 'ar', cur = getActiveCurrency();
         const primary = (getComputedStyle(document.body).getPropertyValue('--primary') || '').trim() || '#d4af37';
-        const W = 760, H = 560, S = 2, PAD = 36;
+        const n = res.list.length, rows = Math.ceil(n / 2);
+        const W = 760, S = 2, PAD = 36, HEAD = 142, CH = 262, GAP = 34;
+        const cardsTop = HEAD + 40;
+        const sumY = cardsTop + rows * CH + (rows - 1) * GAP + 34;
+        const H = sumY + 64 + 70;
         const font = (w, s) => `${w} ${s}px 'IBM Plex Sans Arabic', 'Tajawal', sans-serif`;
         try { await document.fonts.ready; } catch (e) { /* ignore */ }
         const c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
         const ctx = c.getContext('2d'); ctx.scale(S, S); ctx.direction = rtl ? 'rtl' : 'ltr'; ctx.textBaseline = 'middle';
+        const iso = s => '\u2066' + s + '\u2069';   // keep numbers like 5.62% left-to-right inside Arabic text
         const numText = (txt, x, y, align) => { ctx.save(); ctx.direction = 'ltr'; ctx.textAlign = align; ctx.fillText(txt, x, y); ctx.restore(); };
         const round = (x, y, w, h, r) => { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); };
+        const fit = (txt, max) => { let s = txt; while (s.length > 1 && ctx.measureText(s).width > max) s = s.slice(0, -1); return s === txt ? s : s.slice(0, -1) + '…'; };
         ctx.fillStyle = '#fffdf7'; ctx.fillRect(0, 0, W, H);
-        const g = ctx.createLinearGradient(0, 0, W, 120); g.addColorStop(0, '#111318'); g.addColorStop(1, '#24272e');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, W, 120); ctx.fillStyle = primary; ctx.fillRect(0, 114, W, 6);
+        // header: big title + the calculator's name in small type; the VAT note sits on the other side
+        const g = ctx.createLinearGradient(0, 0, W, HEAD); g.addColorStop(0, '#111318'); g.addColorStop(1, '#24272e');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, HEAD); ctx.fillStyle = primary; ctx.fillRect(0, HEAD - 6, W, 6);
+        const sx = rtl ? W - PAD : PAD;
         ctx.textAlign = rtl ? 'right' : 'left';
-        ctx.fillStyle = primary; ctx.font = font(800, 30); ctx.fillText(appName(), rtl ? W - PAD : PAD, 46);
-        ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.font = font(600, 19); ctx.fillText(t('qcTitle'), rtl ? W - PAD : PAD, 86);
-        const cw = (W - PAD * 3) / 2, cy = 150, ch = 250;
-        const order = rtl ? [['a', W - PAD - cw], ['b', PAD]] : [['a', PAD], ['b', PAD * 2 + cw]];
-        order.forEach(([k, x]) => {
-            const Sd = k === 'a' ? res.A : res.B, best = res.best === k;
-            ctx.fillStyle = '#ffffff'; round(x, cy, cw, ch, 18); ctx.fill();
-            ctx.lineWidth = best ? 4 : 1.5; ctx.strokeStyle = best ? '#10b981' : '#e5e1d8'; round(x, cy, cw, ch, 18); ctx.stroke();
+        ctx.fillStyle = '#f97316'; ctx.font = font(800, 38); ctx.fillText(t('qcImgTitle'), sx, 56);   // always orange, as Yousef asked
+        ctx.fillStyle = 'rgba(255,255,255,0.62)'; ctx.font = font(600, 17); ctx.fillText(appName(), sx, 102);
+        if (res.vat) {
+            ctx.font = font(700, 16);
+            const label = `${t('qcInclVat')} ${iso(formatNumberForVatLabel(res.rate) + '%')}`;
+            const pw = ctx.measureText(label).width + 34, px = rtl ? PAD : W - PAD - pw;
+            ctx.strokeStyle = primary; ctx.lineWidth = 1.5; round(px, 62, pw, 36, 18); ctx.stroke();
+            ctx.fillStyle = 'rgba(255,255,255,0.08)'; round(px, 62, pw, 36, 18); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.fillText(label, px + pw / 2, 80);
+        }
+        const cw = (W - PAD * 3) / 2;
+        res.list.forEach((Sd, i) => {
+            const row = Math.floor(i / 2), col = i % 2;
+            const lone = (i === n - 1) && n % 2 === 1;
+            let x = lone ? (W - cw) / 2 : (rtl ? (col === 0 ? W - PAD - cw : PAD) : (col === 0 ? PAD : PAD * 2 + cw));
+            const cy = cardsTop + row * (CH + GAP), best = Sd.best;
+            ctx.fillStyle = '#ffffff'; round(x, cy, cw, CH, 18); ctx.fill();
+            ctx.lineWidth = best ? 4 : 1.5; ctx.strokeStyle = best ? '#10b981' : '#e5e1d8'; round(x, cy, cw, CH, 18); ctx.stroke();
             const cx = x + cw / 2;
             if (best) {
                 ctx.fillStyle = '#10b981'; round(cx - 52, cy - 16, 104, 32, 16); ctx.fill();
                 ctx.fillStyle = '#fff'; ctx.font = font(800, 16); ctx.textAlign = 'center'; ctx.fillText('👑 ' + t('cBest'), cx, cy);
             }
             ctx.textAlign = 'center';
-            ctx.fillStyle = '#111827'; ctx.font = font(800, 24); ctx.fillText(Sd.name.length > 26 ? Sd.name.slice(0, 25) + '…' : Sd.name, cx, cy + 50);
+            ctx.fillStyle = '#111827'; ctx.font = font(800, 24); ctx.fillText(fit(Sd.name, cw - 40), cx, cy + 50);
             ctx.fillStyle = '#6b7280'; ctx.font = font(600, 17);
-            ctx.fillText(`${t('qcUnit')}: `, cx, cy + 96); numText(fmt(Sd.unit), cx, cy + 122, 'center');
-            ctx.fillText(`${t('qcQty')}: ${Sd.qty}`, cx, cy + 156);
-            ctx.fillStyle = best ? '#047857' : '#111827'; ctx.font = font(900, 32); numText(`${fmt(Sd.total)} ${cur}`, cx, cy + 206, 'center');
+            ctx.fillText(`${t('qcUnit')}: `, cx, cy + 92); numText(fmt(Sd.unit), cx, cy + 117, 'center');
+            ctx.fillText(`${t('qcQty')}: ${Sd.qty}`, cx, cy + 150);
+            ctx.fillStyle = best ? '#047857' : '#111827'; ctx.font = font(900, 32); numText(`${fmt(Sd.total)} ${cur}`, cx, cy + 197, 'center');
+            if (!res.allSame && !best) {
+                ctx.fillStyle = '#b91c1c'; ctx.font = font(700, 16);
+                ctx.fillText(`${t('qcMore')} ${iso(fmt(Sd.diff))} ${cur}`, cx, cy + 236);
+            }
         });
-        ctx.fillStyle = '#111318'; round(PAD, 430, W - PAD * 2, 64, 16); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.font = font(800, 21); ctx.textAlign = 'center';
-        const iso = s => '\u2066' + s + '\u2069';   // keep numbers like 5.62% left-to-right inside Arabic text
-        const sum = res.best ? `${(res.best === 'a' ? res.A : res.B).name} ${t('qcCheaper')} ${iso(fmt(res.diff))} ${cur} ${iso('(' + res.pct.toFixed(2) + '%)')}` : t('qcSame');
-        ctx.fillText(sum, W / 2, 462);
+        ctx.fillStyle = '#111318'; round(PAD, sumY, W - PAD * 2, 64, 16); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = font(800, 20); ctx.textAlign = 'center';
+        const sum = res.allSame ? t('qcSame')
+            : `${qcBestText(res)} ${t('qcCheaper')} ${iso(fmt(res.diff))} ${cur} ${iso('(' + res.pct.toFixed(2) + '%)')} ${t('qcFrom')} ${res.dear.name}`;
+        ctx.fillText(fit(sum, W - PAD * 2 - 30), W / 2, sumY + 32);
         ctx.fillStyle = '#9ca3af'; ctx.font = font(600, 14);
-        ctx.fillText(t('program') + (state.applyVat ? ` · ${t('qcInclVat')} ${iso(formatNumberForVatLabel(state.vatRate) + '%')}` : ''), W / 2, 528);
+        ctx.fillText(t('program'), W / 2, sumY + 64 + 38);
         return c;
     }
 
@@ -1178,31 +1216,42 @@
         showToast(t('imageSaved'));
     }
 
-    // the compare window always opens empty (0); nothing from an earlier comparison is kept
+    // the compare window always opens empty (0); nothing from an earlier comparison is kept.
+    // 2 boxes to start, «إضافة صنف» adds more (up to QC_MAX), and the VAT switch decides how totals are compared.
     function openCompare() {
         safeSetLocalStorage(QC_KEY, '{}');
-        const d = {};
-        const box = (k, title) => `<div class="cm-qc-box">
-            <div class="cm-qc-head">${title}</div>
-            <label class="cm-field"><span>${t('qcName')}</span><input id="cmQ_${k}name" type="text" autocomplete="off" placeholder="${t('qcName')}" value="${esc(d[k + 'name'] || '')}"></label>
-            <label class="cm-field"><span>${t('qcPrice')}</span><input id="cmQ_${k}price" type="text" inputmode="decimal" dir="ltr" class="cm-num" autocomplete="off" placeholder="0" value="${esc(d[k + 'price'] || '')}"></label>
-            <label class="cm-field"><span>${t('qcQty')}</span><input id="cmQ_${k}qty" type="text" inputmode="decimal" dir="ltr" class="cm-num" autocomplete="off" placeholder="0" value="${esc(d[k + 'qty'] || '')}"></label>
-        </div>`;
+        let items = [{}, {}];
+        let vat = !!state.applyVat;
         let last = null;
-        const read = () => {
-            const v = {};
-            ['a', 'b'].forEach(k => ['name', 'price', 'qty'].forEach(f => { v[k + f] = $('cmQ_' + k + f).value; }));
-            return v;
+        const box = (d, i) => `<div class="cm-qc-box">
+            <div class="cm-qc-head">${qcLabel(i)}${items.length > 2 ? `<button type="button" class="cm-qc-del" data-qc="del" data-i="${i}" aria-label="remove"><i class="fa-solid fa-xmark"></i></button>` : ''}</div>
+            <label class="cm-field"><span>${t('qcName')}</span><input id="cmQ_${i}name" type="text" autocomplete="off" placeholder="${t('qcName')}" value="${esc(d.name || '')}"></label>
+            <label class="cm-field"><span>${t('qcPrice')}</span><input id="cmQ_${i}price" type="text" inputmode="decimal" dir="ltr" class="cm-num" autocomplete="off" placeholder="0" value="${esc(d.price || '')}"></label>
+            <label class="cm-field"><span>${t('qcQty')}</span><input id="cmQ_${i}qty" type="text" inputmode="decimal" dir="ltr" class="cm-num" autocomplete="off" placeholder="0" value="${esc(d.qty || '')}"></label>
+        </div>`;
+        const read = () => items.map((d, i) => ({ name: $('cmQ_' + i + 'name').value, price: $('cmQ_' + i + 'price').value, qty: $('cmQ_' + i + 'qty').value }));
+        const drawBoxes = () => {
+            $('cmQcBoxes').innerHTML = items.map(box).join('');
+            const add = $('cmQcAdd'); if (add) add.hidden = items.length >= QC_MAX;
         };
+        const vatLabel = () => `${t('qcVat')} <span class="cm-ltr">${formatNumberForVatLabel(state.vatRate)}%</span>`;
         openSheet({
             title: t('qcTitle'), help: t('qcHelp'), fields: [],
-            body: `<div class="cm-qc">${box('a', t('qcA'))}${box('b', t('qcB'))}</div><div id="cmQcResult"></div>`,
+            body: `<label class="cm-qc-vat"><input type="checkbox" id="cmQ_vat"${vat ? ' checked' : ''}><span class="cm-qc-switch"></span><span>${vatLabel()}</span></label>
+                <div class="cm-qc" id="cmQcBoxes"></div>
+                <button type="button" class="cm-qc-add" id="cmQcAdd" data-qc="add"><i class="fa-solid fa-plus"></i> ${t('qcAdd')}</button>
+                <div id="cmQcResult"></div>`,
             primary: t('qcResult'),
-            onOpen: () => { const f = $('cmQ_aname'); if (f) setTimeout(() => f.focus(), 200); },
+            onOpen: () => {
+                drawBoxes();
+                $('cmQ_vat').addEventListener('change', e => { vat = e.target.checked; if (last) { last = null; $('cmQcResult').innerHTML = ''; } });
+                const f = $('cmQ_0name'); if (f) setTimeout(() => f.focus(), 200);
+            },
             onConfirm: () => {
-                const v = read();
-                const res = qcCompute(v);
-                if (!res.A.ok || !res.B.ok) { sheetError(t('qcNeed')); return false; }
+                items = read();
+                const res = qcCompute(items, vat);
+                if (res.partial !== null && res.partial !== undefined) { sheetError(t('qcPartial').replace('{n}', qcLabel(res.partial))); return false; }
+                if (!res.ok) { sheetError(t('qcNeed')); return false; }
                 $('cmSheetError').textContent = '';
                 last = res;
                 $('cmQcResult').innerHTML = qcResultHtml(res);
@@ -1214,10 +1263,19 @@
                 const b = e.target.closest('[data-qc]');
                 if (!b) return;
                 const act = b.getAttribute('data-qc');
+                if (act === 'add' || act === 'del') {
+                    items = read();
+                    if (act === 'add' && items.length < QC_MAX) items.push({});
+                    if (act === 'del' && items.length > 2) items.splice(Number(b.getAttribute('data-i')), 1);
+                    drawBoxes();
+                    $('cmQcResult').innerHTML = ''; last = null; $('cmSheetError').textContent = '';
+                    if (act === 'add') { const f = $('cmQ_' + (items.length - 1) + 'name'); if (f) { f.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => f.focus(), 250); } }
+                    return;
+                }
                 if (act === 'reset') {
-                    safeSetLocalStorage(QC_KEY, '{}');
-                    ['a', 'b'].forEach(k => ['name', 'price', 'qty'].forEach(f => { $('cmQ_' + k + f).value = ''; }));
-                    $('cmQcResult').innerHTML = ''; last = null; $('cmQ_aname').focus();
+                    items = [{}, {}];
+                    drawBoxes();
+                    $('cmQcResult').innerHTML = ''; last = null; $('cmQ_0name').focus();
                     return;
                 }
                 if (!last) return;
@@ -1241,7 +1299,36 @@
                 }
                 if (act === 'text') window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(qcText(last)), '_blank', 'noopener');
                 if (act === 'image') shareCanvas(await qcImage(last), 'compare');
+            }
+        });
+    }
 
+    // «شرح البرنامج» inside calculator mode: the interactive guide first, then the admin's tutorial videos
+    function openVideos() {
+        const vids = typeof getAllVideosList === 'function' ? getAllVideosList() : [];
+        const embed = v => typeof getYoutubeEmbedUrl === 'function' && !!getYoutubeEmbedUrl(v.url);
+        const body = `<div class="cm-vids">
+            <button type="button" class="cm-vid cm-vid-tour" data-vid="tour">
+                <span class="cm-vid-icon"><i class="fa-solid fa-hand-pointer"></i></span>
+                <span class="cm-vid-text"><b>${t('vTour')}</b><small>${t('vTourHint')}</small></span>
+                <i class="fa-solid fa-chevron-${L() === 'ar' ? 'left' : 'right'} cm-vid-go"></i>
+            </button>
+            ${vids.length ? vids.map((v, i) => `
+            <button type="button" class="cm-vid" data-vid="${i}">
+                <span class="cm-vid-num">${i + 1}</span>
+                <span class="cm-vid-text"><b>${esc(v.title || '')}</b><small><i class="fa-${embed(v) ? 'brands fa-youtube' : 'solid fa-arrow-up-right-from-square'}"></i> ${embed(v) ? t('vVideo') : t('vLink')}</small></span>
+                <span class="cm-vid-play"><i class="fa-solid fa-play"></i></span>
+            </button>`).join('') : `<div class="cm-sheet-empty cm-pad">${t('vEmpty')}</div>`}
+        </div>`;
+        openSheet({
+            title: t('vTitle'), help: t('vHelp'), fields: [], body, noPrimary: true,
+            onBodyClick: e => {
+                const b = e.target.closest('[data-vid]');
+                if (!b) return;
+                const v = b.getAttribute('data-vid');
+                closeSheet();
+                if (v === 'tour') { setTimeout(startTour, 250); return; }
+                if (typeof openVideoGallery === 'function') openVideoGallery(Number(v));
             }
         });
     }
@@ -1249,6 +1336,7 @@
     const DOCK = {
         history: openHistory,
         compare: openCompare,
+        videos: openVideos,
         reverse: openReverse,
         quote: () => clickExisting('btnCreateQuotation'),
         image: shareImage,
