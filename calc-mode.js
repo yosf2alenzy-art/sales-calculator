@@ -1178,8 +1178,10 @@
         showToast(t('imageSaved'));
     }
 
+    // the compare window always opens empty (0); nothing from an earlier comparison is kept
     function openCompare() {
-        const d = qcRead();
+        safeSetLocalStorage(QC_KEY, '{}');
+        const d = {};
         const box = (k, title) => `<div class="cm-qc-box">
             <div class="cm-qc-head">${title}</div>
             <label class="cm-field"><span>${t('qcName')}</span><input id="cmQ_${k}name" type="text" autocomplete="off" placeholder="${t('qcName')}" value="${esc(d[k + 'name'] || '')}"></label>
@@ -1199,7 +1201,6 @@
             onOpen: () => { const f = $('cmQ_aname'); if (f) setTimeout(() => f.focus(), 200); },
             onConfirm: () => {
                 const v = read();
-                safeSetLocalStorage(QC_KEY, JSON.stringify(v));
                 const res = qcCompute(v);
                 if (!res.A.ok || !res.B.ok) { sheetError(t('qcNeed')); return false; }
                 $('cmSheetError').textContent = '';

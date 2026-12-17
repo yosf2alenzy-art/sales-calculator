@@ -3545,3 +3545,10 @@ body.theme-warehouse-light .cm-sheet { --cm-eq-text: #ffffff; }
 .st-notice-text p { margin: 0; font-size: 0.88rem; line-height: 1.7; color: #d1d7db; }
 .st-notice-text kbd { display: inline-block; padding: 0 6px; border-radius: 6px; background: #2a3942; border: 1px solid #3b4a54; font-family: inherit; font-size: 0.8rem; color: #fff; direction: ltr; }
 .st-notice-ok { border: none; border-radius: 12px; background: #25d366; color: #111; font-weight: 800; font-family: inherit; padding: 9px 16px; cursor: pointer; }
+
+/* calculator mode footer: program number as a small last line */
+.cm-credit-program {
+    margin-top: 0.15rem;
+    font-size: 0.78rem; font-weight: 600; letter-spacing: 0;
+    color: var(--text-muted); opacity: 0.85;
+}
