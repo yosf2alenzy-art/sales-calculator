@@ -3765,3 +3765,7 @@ body.html2pdf-active .qx .qx-doc { border-radius: 0 !important; border: none !im
 .qx-qr-num { white-space: nowrap; font-size: 0.82rem; }
 .qx-meta #quoteNumber.qx-v { font-size: 0.95rem; overflow-wrap: anywhere; }
 @media print { .qx-sum { grid-template-columns: 1fr 1fr !important; } }
+
+/* Logo beside the program title (2026-12-19) */
+header .header-logo{width:56px;height:56px;flex:none;border-radius:14px;box-shadow:0 6px 16px rgba(17,24,39,.18)}
+@media (max-width:480px){header .header-logo{width:42px;height:42px;border-radius:11px}}
