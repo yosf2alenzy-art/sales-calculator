@@ -3759,3 +3759,9 @@ body.html2pdf-active .qx .qx-doc { border-radius: 0 !important; border: none !im
     .qx-meta-cell:nth-child(4) { grid-column: auto; border-top: 1px solid var(--qx-line); }
 }
 @media print { .qx-meta { grid-template-columns: repeat(4, 1fr) !important; } }
+/* roomier QR card next to the totals */
+.qx-sum { grid-template-columns: 1fr 1fr; }
+.qx-qr-title { white-space: nowrap; }
+.qx-qr-num { white-space: nowrap; font-size: 0.82rem; }
+.qx-meta #quoteNumber.qx-v { font-size: 0.95rem; overflow-wrap: anywhere; }
+@media print { .qx-sum { grid-template-columns: 1fr 1fr !important; } }

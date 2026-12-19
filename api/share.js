@@ -66,7 +66,7 @@ module.exports = async (req, res) => {
             res.setHeader('Content-Type', 'application/pdf');
             res.setHeader('Content-Length', buf.length);
             res.setHeader('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(row.name)}`);
-            res.setHeader('Cache-Control', 'private, max-age=300');
+            res.setHeader('Cache-Control', 'private, no-cache');   // always re-checked, so an expired quote stops at once
             return res.end(buf);
         }
 
