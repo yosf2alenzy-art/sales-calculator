@@ -3769,3 +3769,13 @@ body.html2pdf-active .qx .qx-doc { border-radius: 0 !important; border: none !im
 /* Logo beside the program title (2026-12-19) */
 header .header-logo{width:56px;height:56px;flex:none;border-radius:14px;box-shadow:0 6px 16px rgba(17,24,39,.18)}
 @media (max-width:480px){header .header-logo{width:42px;height:42px;border-radius:11px}}
+
+/* Logo beside the name in calculator mode (2026-12-19) */
+.cm-brand .cm-logo-img{width:34px;height:34px;flex:none;border-radius:9px;box-shadow:0 3px 8px rgba(17,24,39,.18)}
+@media (max-width:420px){.cm-brand .cm-logo-img{width:28px;height:28px;border-radius:7px}}
+@media (max-width:420px){
+  .calc-mode .cm-topbar{flex-wrap:wrap;row-gap:6px}
+  .calc-mode .cm-brand{order:-1;flex:1 1 100%;justify-content:center}
+  .calc-mode .cm-brand #cmBrandName{overflow:visible;font-size:1rem}
+  .calc-mode .cm-topbar .cm-back:not(.cm-icon-btn):not(.cm-lang){margin-inline-end:auto}
+}
