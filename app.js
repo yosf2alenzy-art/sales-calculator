@@ -81,7 +81,6 @@ const translations = {
         themeElegantLight: "مضيء أنيق",
         themeWarehouseLight: "فاتح المستودع",
         headerCreator: "عمل : يوسف عيد الدهمشي",
-        programNumber: "البرنامج رقم 1 من برامج الدهمشي",
         visitorCountLabel: "عدد زوار الحاسبة",
         usageCountLabel: "عدد مستخدمي البرنامج",
         addGroup: "إضافة مجموعة",
@@ -304,7 +303,6 @@ const translations = {
         themeElegantLight: "Elegant Light",
         themeWarehouseLight: "Warehouse Light",
         headerCreator: "Made by: Yousef Eid Al Dahmashy",
-        programNumber: "Program No. 1 by Al Dahmashy",
         visitorCountLabel: "Calculator Visitors",
         usageCountLabel: "Calculator Users",
         addGroup: "Add Group",
@@ -1698,10 +1696,11 @@ function renderQuotation() {
     // Set date
     const dateEl = document.getElementById('quoteDate');
     const today = new Date();
-    const formattedDate = today.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US', {
+    const formattedDate = today.toLocaleDateString(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', {
         year: 'numeric', month: 'long', day: 'numeric'
     });
     dateEl.textContent = formattedDate;
+    dateEl.dir = lang === 'ar' ? 'rtl' : 'ltr';
     
     // Set quote number
     const quoteNumEl = document.getElementById('quoteNumber');
@@ -1750,18 +1749,16 @@ function renderQuotation() {
             const netLineVal = originalLineVal - discountLineVal;
             
             const tr = document.createElement('tr');
-            tr.style.borderBottom = '1px solid #cbd5e1';
-            
             const discountPctText = (groupDiscountRatio * 100).toFixed(1) + "%";
-            
+            const safeName = String(prodName).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
             tr.innerHTML = `
-                <td style="padding: 0.75rem 0.5rem; text-align: center; border: 1px solid #cbd5e1;">${itemIndex++}</td>
-                <td style="padding: 0.75rem 0.5rem; border: 1px solid #cbd5e1;">${prodName}</td>
-                <td style="padding: 0.75rem 0.5rem; text-align: center; border: 1px solid #cbd5e1;">${product.quantity}</td>
-                <td style="padding: 0.75rem 0.5rem; text-align: center; border: 1px solid #cbd5e1; font-family: monospace;">${formatNumber(product.price)} ${currency}</td>
-                <td style="padding: 0.75rem 0.5rem; text-align: center; border: 1px solid #cbd5e1; font-family: monospace;">${formatNumber(originalLineVal)} ${currency}</td>
-                <td style="padding: 0.75rem 0.5rem; text-align: center; border: 1px solid #cbd5e1; color: var(--danger); font-weight: bold;">${discountPctText}</td>
-                <td style="padding: 0.75rem 0.5rem; text-align: center; border: 1px solid #cbd5e1; font-weight: bold; font-family: monospace;">${formatNumber(netLineVal)} ${currency}</td>
+                <td class="qx-c qx-idx">${itemIndex++}</td>
+                <td class="qx-name">${safeName}</td>
+                <td class="qx-c">${product.quantity}</td>
+                <td class="qx-c qx-num">${formatNumber(Number(product.price) || 0)}</td>
+                <td class="qx-c qx-num">${formatNumber(originalLineVal)}</td>
+                <td class="qx-c qx-disc">${groupDiscountRatio > 0 ? discountPctText : '—'}</td>
+                <td class="qx-c qx-num qx-net">${formatNumber(netLineVal)}</td>
             `;
             tbody.appendChild(tr);
         });
@@ -1782,6 +1779,17 @@ function renderQuotation() {
     const grandTotalSavedValue = Math.max(0, preciseRound(grandOriginalSum - grandNetSum));
     
     quoteOriginalSumEl.textContent = `${formatNumber(grandOriginalSum)} ${currency}`;
+    const curLabel = document.getElementById('quoteCurrencyLabel');
+    if (curLabel) curLabel.textContent = currency;
+    // «قيمة التوفير» card of the new quote design
+    const saveBox = document.getElementById('quoteSaveBox');
+    if (saveBox) {
+        const savePct = grandOriginalSum > 0 ? grandTotalSavedValue / grandOriginalSum * 100 : 0;
+        document.getElementById('quoteSaveAmount').textContent = `${formatNumber(grandTotalSavedValue)} ${currency}`;
+        document.getElementById('quoteSavePct').dir = lang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('quoteSavePct').textContent = grandTotalSavedValue > 0 ? (lang === 'ar' ? `بنسبة ${savePct.toFixed(2)}%` : `${savePct.toFixed(2)}% off`) : '';
+        saveBox.style.display = grandTotalSavedValue > 0 ? '' : 'none';
+    }
     quoteDiscountSumEl.textContent = `-${formatNumber(grandTotalSavedValue)} ${currency}`;
     quoteBeforeVatSumEl.textContent = `${formatNumber(grandNetSum)} ${currency}`;
     
@@ -1872,7 +1880,7 @@ function renderResultsPdf() {
     // Set date
     const dateEl = document.getElementById('pdfReportDate');
     const today = new Date();
-    const formattedDate = today.toLocaleDateString(lang === 'ar' ? 'ar-EG' : 'en-US', {
+    const formattedDate = today.toLocaleDateString(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', {
         year: 'numeric', month: 'long', day: 'numeric'
     });
     dateEl.textContent = formattedDate;

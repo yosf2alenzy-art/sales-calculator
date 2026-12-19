@@ -78,7 +78,7 @@
             imageSaved: 'تم حفظ صورة الإيصال. أرفقها في واتساب ✅',
             imageShared: 'تم تجهيز صورة الإيصال ✅',
             receiptOf: 'إيصال حساب',
-            program: 'سلسلة برامج الدهمشي · البرنامج رقم 1',
+            thanks: 'شكراً لتعاملكم معنا',
             shortcuts: 'لوحة المفاتيح: الأرقام · * للكمية · Enter للإضافة · % للخصم · Delete للمسح · Esc للخروج',
             tourSkip: 'تخطي', tourNext: 'التالي', tourDone: 'ابدأ الآن', tourOf: 'من',
             tour: [
@@ -154,7 +154,7 @@
             imageSaved: 'Receipt image saved. Attach it in WhatsApp ✅',
             imageShared: 'Receipt image ready ✅',
             receiptOf: 'Calculation receipt',
-            program: 'Al Dahmashy Programs Series · Program No. 1',
+            thanks: 'Thank you for your business',
             shortcuts: 'Keyboard: digits · * quantity · Enter add · % discount · Delete clear · Esc exit',
             tourSkip: 'Skip', tourNext: 'Next', tourDone: 'Start now', tourOf: 'of',
             tour: [
@@ -887,7 +887,7 @@
         numText(`${fmt(r.final)} ${cur}`, rtl ? bx + 24 : bx + bw - 24, y + bh / 2, alignEnd);
 
         ctx.fillStyle = '#9ca3af'; ctx.font = font(600, 15); ctx.textAlign = 'center';
-        ctx.fillText(t('program'), W / 2, H - 46);
+        ctx.fillText(t('thanks'), W / 2, H - 46);
         ctx.fillStyle = '#b8ae97'; ctx.font = font(500, 13);
         ctx.save(); ctx.direction = 'ltr'; ctx.textAlign = 'center';
         ctx.fillText((location.host + location.pathname).replace(/\/$/, ''), W / 2, H - 24);
@@ -1094,7 +1094,7 @@
         const W = 760, S = 2, PAD = 36, HEAD = 142, CH = 262, GAP = 34;
         const cardsTop = HEAD + 40;
         const sumY = cardsTop + rows * CH + (rows - 1) * GAP + 34;
-        const H = sumY + 64 + 70;
+        const H = sumY + 64 + 36;
         const font = (w, s) => `${w} ${s}px 'IBM Plex Sans Arabic', 'Tajawal', sans-serif`;
         try { await document.fonts.ready; } catch (e) { /* ignore */ }
         const c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
@@ -1148,8 +1148,6 @@
         const sum = res.allSame ? t('qcSame')
             : `${qcBestText(res)} ${t('qcCheaper')} ${iso(fmt(res.diff))} ${cur} ${iso('(' + res.pct.toFixed(2) + '%)')} ${t('qcFrom')} ${res.dear.name}`;
         ctx.fillText(fit(sum, W - PAD * 2 - 30), W / 2, sumY + 32);
-        ctx.fillStyle = '#9ca3af'; ctx.font = font(600, 14);
-        ctx.fillText(t('program'), W / 2, sumY + 64 + 38);
         return c;
     }
 

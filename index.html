@@ -339,10 +339,6 @@
                 <i class="fa-solid fa-signature" style="color: var(--primary);"></i>
                 <span data-i18n="headerCreator">عمل : يوسف عيد الدهمشي</span>
             </div>
-            <div class="program-number-badge">
-                <span class="program-number-digit">1</span>
-                <span data-i18n="programNumber">البرنامج رقم 1 من برامج الدهمشي</span>
-            </div>
             
             <!-- Employee Controls Bar in Footer (Hidden visually to standard users) -->
             <div class="employee-bar no-print" style="display: none !important;">
@@ -682,106 +678,124 @@
                 <button type="button" class="close-modal-btn" id="btnCloseQuotation" style="color: #333; background: transparent; border: none; font-size: 1.8rem; cursor: pointer;">&times;</button>
             </div>
             
-            <div class="modal-body printable-quotation-content" style="padding: 2rem; font-family: 'Tajawal', sans-serif;">
-                <!-- Header Block -->
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; border-bottom: 3px double #333; padding-bottom: 1rem;">
-                    <div>
-                        <div class="no-print" style="display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.25rem;">
-                            <input type="text" id="quoteCompanyName" value="الشركة الأساسية" style="font-size: 1.3rem; font-weight: 900; color: #111; border: 1px dashed #cbd5e1; background: #fff; padding: 0.2rem 0.5rem; border-radius: 4px; text-align: right; width: 220px;">
-                            <input type="text" id="quoteBranchName" value="فرع حفر الباطن" style="font-size: 1rem; font-weight: 700; color: #555; border: 1px dashed #cbd5e1; background: #fff; padding: 0.2rem 0.5rem; border-radius: 4px; text-align: right; width: 220px;">
+            <div class="modal-body printable-quotation-content qx" style="padding: 1.5rem; font-family: 'Tajawal', sans-serif;">
+                <div class="qx-doc" dir="rtl">
+                    <!-- Header band: company on one side, the document title on the other -->
+                    <div class="qx-head">
+                        <div class="qx-brand">
+                            <input type="text" id="quoteCompanyName" class="qx-in qx-in-company no-print" value="الشركة الأساسية" aria-label="اسم الشركة">
+                            <input type="text" id="quoteBranchName" class="qx-in qx-in-branch no-print" value="فرع حفر الباطن" aria-label="الفرع">
+                            <span id="printQuoteCompanyName" class="print-box-field qx-company" style="display: none;">الشركة الأساسية</span>
+                            <span id="printQuoteBranchName" class="print-box-field qx-branch" style="display: none;">فرع حفر الباطن</span>
                         </div>
-                        <div style="display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0.25rem;">
-                            <span id="printQuoteCompanyName" class="print-box-field" style="display: none; font-size: 1.2rem; font-weight: 900;">الشركة الأساسية</span>
-                            <span id="printQuoteBranchName" class="print-box-field" style="display: none; font-size: 1rem; font-weight: 700;">فرع حفر الباطن</span>
+                        <div class="qx-title">
+                            <span class="qx-title-ar">عرض سعر</span>
+                            <span class="qx-title-en">QUOTATION</span>
                         </div>
-                        <p style="font-size: 0.85rem; color: #777;">تاريخ عرض السعر: <span id="quoteDate">--/--/----</span></p>
                     </div>
-                    <div style="text-align: left;">
-                        <h1 style="font-size: 1.8rem; font-weight: 900; color: #10b981; margin-bottom: 0.25rem; text-transform: uppercase;">عرض سعر</h1>
-                        <p style="font-size: 0.9rem; color: #555;">رقم العرض: <span id="quoteNumber" style="font-weight: bold; font-family: monospace;">QD-1002</span></p>
-                        <p style="font-size: 0.85rem; color: #777; display: flex; align-items: center; gap: 0.35rem; justify-content: flex-end;">
-                            <span>بواسطة:</span> 
-                            <input type="text" id="quotePreparedByInput" value="الموظف" style="font-size: 0.85rem; font-weight: bold; color: #333; border: 1px dashed #cbd5e1; background: #fff; padding: 0.1rem 0.3rem; border-radius: 4px; text-align: right; width: 100px; display: inline-block;" class="no-print">
-                            <span id="printQuotePreparedBy" class="print-box-field" style="display: none; font-weight: bold; min-width: 100px !important;">الموظف</span>
-                        </p>
-                    </div>
-                </div>
+                    <div class="qx-accent"></div>
 
-                <!-- Customer Details Form / Text -->
-                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="customer-info-section">
-                    <div style="display: flex; flex-direction: column; gap: 0.35rem;">
-                        <label for="quoteCustomerName" style="color: #475569; font-size: 0.95rem; font-weight: 700;">اسم العميل:</label>
-                        <input type="text" id="quoteCustomerName" placeholder="اكتب اسم العميل هنا..." style="background: #fff; border: 1px solid #cbd5e1; color: #333; font-size: 0.95rem; padding: 0.45rem; border-radius: 4px; text-align: right;" class="no-print">
-                        <span id="printCustomerName" class="print-box-field" style="display: none; font-weight: bold; font-size: 1.05rem;">--</span>
+                    <!-- Document facts -->
+                    <div class="qx-meta">
+                        <div class="qx-meta-cell">
+                            <span class="qx-k"><i class="fa-solid fa-hashtag"></i> رقم العرض</span>
+                            <span class="qx-v qx-ltr" id="quoteNumber">QD-1001</span>
+                        </div>
+                        <div class="qx-meta-cell">
+                            <span class="qx-k"><i class="fa-regular fa-calendar"></i> تاريخ العرض</span>
+                            <span class="qx-v" id="quoteDate">--/--/----</span>
+                        </div>
+                        <div class="qx-meta-cell">
+                            <span class="qx-k"><i class="fa-regular fa-user"></i> أعدّه</span>
+                            <input type="text" id="quotePreparedByInput" class="qx-in qx-in-small no-print" value="الموظف" aria-label="أعدّه">
+                            <span id="printQuotePreparedBy" class="print-box-field qx-v" style="display: none;">الموظف</span>
+                        </div>
                     </div>
-                    <div style="display: flex; flex-direction: column; gap: 0.35rem;">
-                        <label for="quoteCustomerPhone" style="color: #475569; font-size: 0.95rem; font-weight: 700;">رقم الجوال:</label>
-                        <input type="text" id="quoteCustomerPhone" placeholder="05xxxxxxxx" style="background: #fff; border: 1px solid #cbd5e1; color: #333; font-size: 0.95rem; padding: 0.45rem; border-radius: 4px; text-align: right;" class="no-print">
-                        <span id="printCustomerPhone" class="print-box-field" style="display: none; font-weight: bold; font-size: 1.05rem;">--</span>
-                    </div>
-                </div>
 
-                <!-- Quotation Items Table -->
-                <table style="width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; text-align: right;" id="quoteItemsTable">
-                    <thead>
-                        <tr style="background: #f1f5f9; border-bottom: 2px solid #cbd5e1;">
-                            <th style="padding: 0.75rem 0.5rem; font-weight: 800; font-size: 0.95rem; text-align: center; width: 5%;">م</th>
-                            <th style="padding: 0.75rem 0.5rem; font-weight: 800; font-size: 0.95rem; width: 35%;">اسم الصنف</th>
-                            <th style="padding: 0.75rem 0.5rem; font-weight: 800; font-size: 0.95rem; text-align: center; width: 8%;">الكمية</th>
-                            <th style="padding: 0.75rem 0.5rem; font-weight: 800; font-size: 0.95rem; text-align: center; width: 13%;">سعر الوحدة</th>
-                            <th style="padding: 0.75rem 0.5rem; font-weight: 800; font-size: 0.95rem; text-align: center; width: 13%;">السعر قبل الخصم</th>
-                            <th style="padding: 0.75rem 0.5rem; font-weight: 800; font-size: 0.95rem; text-align: center; width: 13%;">نسبة الخصم</th>
-                            <th style="padding: 0.75rem 0.5rem; font-weight: 800; font-size: 0.95rem; text-align: center; width: 13%;">الصافي</th>
-                        </tr>
-                    </thead>
-                    <tbody style="font-size: 0.95rem;">
-                        <!-- Dynamic quotation rows go here -->
-                    </tbody>
-                </table>
-
-                <!-- Totals Section -->
-                <div style="display: flex; justify-content: flex-end; margin-bottom: 2rem;">
-                    <div style="width: 100%; max-width: 350px; display: flex; flex-direction: column; gap: 0.5rem; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); padding: 1rem;">
-                        <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: #475569;">
-                            <span>إجمالي السعر الأصلي:</span>
-                            <span id="quoteOriginalSum" style="font-weight: 700;">0.00</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: #475569;">
-                            <span>إجمالي مبلغ الخصم:</span>
-                            <span id="quoteDiscountSum" style="font-weight: 700; color: #e11d48;">-0.00</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: #475569;">
-                            <span>السعر الإجمالي قبل الضريبة:</span>
-                            <span id="quoteBeforeVatSum" style="font-weight: 700;">0.00</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: #475569;" id="quoteVatRow">
-                            <span>ضريبة القيمة المضافة (<span id="quoteVatRateLabel">15</span>%):</span>
-                            <span id="quoteVatSum" style="font-weight: 700;">0.00</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 900; color: #111; border-top: 1px dashed #cbd5e1; padding-top: 0.5rem; margin-top: 0.25rem;">
-                            <span>السعر الصافي النهائي:</span>
-                            <span id="quoteFinalSum" style="color: #059669;">0.00</span>
+                    <!-- Customer -->
+                    <div class="qx-client customer-info-section">
+                        <div class="qx-client-tag">مقدَّم إلى</div>
+                        <div class="qx-client-grid">
+                            <div class="qx-field">
+                                <label for="quoteCustomerName" class="qx-k">اسم العميل</label>
+                                <input type="text" id="quoteCustomerName" class="qx-in no-print" placeholder="اكتب اسم العميل هنا...">
+                                <span id="printCustomerName" class="print-box-field qx-v" style="display: none;">--</span>
+                            </div>
+                            <div class="qx-field">
+                                <label for="quoteCustomerPhone" class="qx-k">رقم الجوال</label>
+                                <input type="text" id="quoteCustomerPhone" class="qx-in no-print" placeholder="05xxxxxxxx" dir="ltr">
+                                <span id="printCustomerPhone" class="print-box-field qx-v qx-ltr" style="display: none;">--</span>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Terms & Signature Block -->
-                <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem; border-top: 1px solid #e2e8f0; padding-top: 1.5rem; font-size: 0.85rem; color: #64748b;">
-                    <div>
-                        <h4 style="font-weight: bold; color: #334155; margin-bottom: 0.35rem;">شروط وأحكام عرض السعر:</h4>
-                        <div id="quoteTermsEditContainer" class="no-print" style="display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 0.5rem;">
-                            <!-- Dynamic terms list inputs -->
-                        </div>
-                        <button type="button" id="btnQuoteAddTerm" class="btn btn-secondary no-print" style="width: auto; padding: 0.25rem 0.75rem; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 0.25rem; min-height: unset; height: 32px; background: rgba(0,0,0,0.05); color: #333; border: 1px solid #cbd5e1; border-radius: 4px; cursor: pointer; transition: var(--transition);">
-                            <i class="fa-solid fa-plus"></i> <span data-i18n="addTerm">إضافة شرط</span>
-                        </button>
-                        <ul id="quoteTermsPrintList" style="padding-right: 1.25rem; flex-direction: column; gap: 0.2rem; list-style-type: square; text-align: right;">
-                            <!-- Static terms list for printing -->
-                        </ul>
+                    <!-- Items -->
+                    <div class="qx-section-title"><span><i class="fa-solid fa-list-check"></i> تفاصيل الأصناف</span><span class="qx-cur">جميع المبالغ بـ <b id="quoteCurrencyLabel">ر.س</b></span></div>
+                    <div class="qx-table-wrap">
+                        <table class="qx-table" id="quoteItemsTable">
+                            <thead>
+                                <tr>
+                                    <th class="qx-c" style="width: 6%;">م</th>
+                                    <th style="width: 32%;">الصنف</th>
+                                    <th class="qx-c" style="width: 8%;">الكمية</th>
+                                    <th class="qx-c" style="width: 14%;">سعر الوحدة</th>
+                                    <th class="qx-c" style="width: 14%;">قبل الخصم</th>
+                                    <th class="qx-c" style="width: 11%;">الخصم</th>
+                                    <th class="qx-c" style="width: 15%;">الصافي</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Dynamic quotation rows go here -->
+                            </tbody>
+                        </table>
                     </div>
-                    <div style="text-align: center; display: flex; flex-direction: column; justify-content: space-between; align-items: center;">
-                        <p id="quoteSignatureTitle" style="font-weight: bold; color: #334155; margin: 0;">التوقيع</p>
-                        <div style="height: 60px; width: 120px; border-bottom: 1px dashed #999; margin-top: 1rem;"></div>
+
+                    <!-- Saving + totals -->
+                    <div class="qx-sum">
+                        <div class="qx-save" id="quoteSaveBox">
+                            <span class="qx-save-icon"><i class="fa-solid fa-tags"></i></span>
+                            <div>
+                                <span class="qx-k">قيمة التوفير للعميل</span>
+                                <span class="qx-save-amount qx-ltr" id="quoteSaveAmount">0.00</span>
+                                <span class="qx-save-pct" id="quoteSavePct"></span>
+                            </div>
+                        </div>
+                        <div class="qx-totals">
+                            <div class="qx-row"><span>إجمالي السعر الأصلي</span><span id="quoteOriginalSum" class="qx-ltr">0.00</span></div>
+                            <div class="qx-row qx-row-disc"><span>إجمالي الخصم</span><span id="quoteDiscountSum" class="qx-ltr">-0.00</span></div>
+                            <div class="qx-row"><span>الإجمالي قبل الضريبة</span><span id="quoteBeforeVatSum" class="qx-ltr">0.00</span></div>
+                            <div class="qx-row" id="quoteVatRow"><span>ضريبة القيمة المضافة (<span id="quoteVatRateLabel">15</span>%)</span><span id="quoteVatSum" class="qx-ltr">0.00</span></div>
+                            <div class="qx-final"><span>الإجمالي النهائي</span><span id="quoteFinalSum" class="qx-ltr">0.00</span></div>
+                        </div>
+                    </div>
+
+                    <!-- Terms + approval -->
+                    <div class="qx-bottom">
+                        <div class="qx-terms">
+                            <h4 class="qx-h"><i class="fa-solid fa-file-contract"></i> الشروط والأحكام</h4>
+                            <div id="quoteTermsEditContainer" class="no-print qx-terms-edit">
+                                <!-- Dynamic terms list inputs -->
+                            </div>
+                            <button type="button" id="btnQuoteAddTerm" class="qx-add-term no-print">
+                                <i class="fa-solid fa-plus"></i> <span data-i18n="addTerm">إضافة شرط</span>
+                            </button>
+                            <ol id="quoteTermsPrintList" class="qx-terms-list">
+                                <!-- Static terms list for printing and PDF -->
+                            </ol>
+                        </div>
+                        <div class="qx-sign">
+                            <h4 class="qx-h" id="quoteSignatureTitle"><i class="fa-solid fa-stamp"></i> الاعتماد</h4>
+                            <div class="qx-sign-boxes">
+                                <div class="qx-sign-box"><span class="qx-sign-line"></span><span class="qx-k">التوقيع</span></div>
+                                <div class="qx-sign-box"><span class="qx-sign-stamp"></span><span class="qx-k">الختم</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="qx-foot">
+                        <span class="qx-thanks">شكراً لثقتكم بنا</span>
+                        <span class="qx-made"><i class="fa-solid fa-calculator"></i> صادر من حاسبة الدهمشي الذكية</span>
                     </div>
                 </div>
             </div>
@@ -964,27 +978,38 @@
             <div class="modal-body" style="direction: rtl; text-align: right; line-height: 1.8; display: flex; flex-direction: column; gap: 1.5rem; max-height: 75vh; overflow-y: auto; padding: 1.75rem; font-size: 1.1rem; color: var(--text-secondary);">
                 <div style="text-align: center; border-bottom: 1px dashed rgba(255, 255, 255, 0.1); padding-bottom: 1.25rem;">
                     <h2 id="aboutBodyTitle" style="color: var(--primary); font-weight: 900; font-size: 1.7rem; margin-bottom: 0.5rem;">حاسبة الدهمشي الذكية الاحترافية للمبيعات</h2>
-                    <p style="color: var(--text-primary); font-size: 1.15rem; font-weight: 700;">الإصدار V13.0 · إصدار «وضع الحاسبة»</p>
-                    <p style="color: var(--text-muted); font-size: 0.95rem; margin: 0.25rem 0 0;">البرنامج رقم 1 من سلسلة برامج الدهمشي</p>
+                    <p style="color: var(--text-primary); font-size: 1.15rem; font-weight: 700;">الإصدار V13.5 · وضع الحاسبة والمشاركة الذكية</p>
                 </div>
 
                 <div>
                     <h3 style="color: var(--primary); font-weight: 900; font-size: 1.35rem; margin: 0 0 0.75rem 0;"><i class="fa-solid fa-star"></i> مقدمة عن البرنامج:</h3>
-                    <p style="font-size: 1.1rem; color: var(--text-primary); margin: 0;">برنامج احترافي لتسهيل حسابات المبيعات وسلسلة الخصومات المتتالية بدقة ومرونة، يعمل بطريقتين: <strong>الوضع المفصّل</strong> للعمليات الكبيرة، و<strong>وضع الحاسبة</strong> للسرعة اليومية. ويتيح مشاركة عروض الأسعار الرسمية والتقارير وصورة الإيصال مع العملاء مباشرة.</p>
+                    <p style="font-size: 1.1rem; color: var(--text-primary); margin: 0;">برنامج احترافي لتسهيل حسابات المبيعات وسلسلة الخصومات المتتالية بدقة ومرونة، يعمل بطريقتين: <strong>الوضع المفصّل</strong> للعمليات الكبيرة، و<strong>وضع الحاسبة</strong> للسرعة اليومية. ويتيح إرسال عروض الأسعار والتقارير وصورة الإيصال ومقارنة الأصناف إلى العملاء عبر واتساب مباشرة.</p>
                 </div>
 
                 <div style="background: color-mix(in srgb, var(--primary) 8%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent); border-radius: 14px; padding: 1rem 1.1rem;">
-                    <h3 style="color: var(--primary); font-weight: 900; font-size: 1.35rem; margin: 0 0 0.75rem 0;"><i class="fa-solid fa-calculator"></i> الجديد: وضع الحاسبة</h3>
+                    <h3 style="color: var(--primary); font-weight: 900; font-size: 1.35rem; margin: 0 0 0.75rem 0;"><i class="fa-solid fa-wand-magic-sparkles"></i> الجديد في هذا الإصدار</h3>
                     <ul style="padding-right: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; font-size: 1.1rem; color: var(--text-primary); margin: 0; list-style-type: square;">
-                        <li><strong>أزرار الخطوات:</strong> الكمية (الخطوة الأولى) ثم السعر (الخطوة الثانية) ثم الخصم (الخطوة الثالثة) والخصم الثابت عند الحاجة، كل خطوة بنافذة إدخال، والخطوة التالية تضيء لتدلّك عليها.</li>
-                        <li><strong>لوحة أرقام مثل الحاسبة:</strong> للمحترفين: السعر × الكمية ثم =، وأزرار الخصم والمجموعة والضريبة، وتعمل لوحة مفاتيح الكمبيوتر أيضاً.</li>
-                        <li><strong>إيصال حي:</strong> كل سطر يُطبع على إيصال ورقي مع الخصم الفعلي، واضغط على أي صنف لتسميته أو تعديله أو حذفه.</li>
-                        <li><strong>صورة الإيصال:</strong> صورة أنيقة باسم الحاسبة والتاريخ والإجمالي تُشارك مباشرة في واتساب.</li>
-                        <li><strong>الأصناف المحفوظة بأسعارها:</strong> اكتب جزءاً من اسم الصنف فتظهر أصناف المدير بأسعارها وتُكتب بضغطة.</li>
-                        <li><strong>الخصومات المعتمدة بضغطة:</strong> تظهر في نافذة الخصم كاختيار جاهز.</li>
-                        <li><strong>سجل آخر العمليات:</strong> آخر 10 عمليات تُحفظ تلقائياً وتُسترجع بضغطة.</li>
-                        <li><strong>مقارنة العروض:</strong> قارن حتى 4 عروض بأسماء تختارها جنباً إلى جنب، مع إبراز الأوفر ومشاركة المقارنة.</li>
-                        <li><strong>شرح تفاعلي:</strong> يد متحركة تشرح الحاسبة عند أول استخدام، ويمكن إعادتها من زر المساعدة.</li>
+                        <li><strong>عرض سعر بتصميم جديد:</strong> رأس داكن باسم الشركة والفرع، وبطاقة «قيمة التوفير للعميل»، وجدول أصناف أنيق، وإجمالي نهائي بارز، وشروط مرقّمة، ومكان للتوقيع والختم.</li>
+                        <li><strong>مقارنة الأصناف:</strong> قارن من صنفين إلى 8 أصناف، مع اختيار احتساب الضريبة أو عدمه، وإبراز الأوفر وكم يزيد كل صنف عنه، وإرسال النتيجة صورةً أو PDF أو نصاً.</li>
+                        <li><strong>واتساب بطريقتين:</strong> «ملف PDF» للجوال يرسل الملف نفسه، و«رابط PDF» للكمبيوتر يفتح واتساب ويب برسالة فيها رابط الملف، مع شارة «مناسب لجهازك».</li>
+                        <li><strong>إرسال الصورة من الكمبيوتر:</strong> تُنسخ الصورة تلقائياً ويُفتح واتساب ويب، ثم Ctrl + V في محادثة العميل.</li>
+                        <li><strong>تنزيل PDF مباشرة:</strong> لعرض السعر والتقرير دون المرور بنافذة الطباعة، والطباعة زر مستقل.</li>
+                        <li><strong>صورة الإيصال في الوضعين:</strong> في وضع الحاسبة وفي الوضع المفصّل.</li>
+                        <li><strong>شرح البرنامج داخل وضع الحاسبة:</strong> الشرح التفاعلي وفيديوهات الشرح في نافذة واحدة.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 style="color: var(--primary); font-weight: 900; font-size: 1.35rem; margin: 0 0 0.75rem 0;"><i class="fa-solid fa-calculator"></i> وضع الحاسبة:</h3>
+                    <ul style="padding-right: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; font-size: 1.1rem; color: var(--text-primary); margin: 0; list-style-type: square;">
+                        <li><strong>أزرار الخطوات:</strong> الكمية ثم السعر ثم الخصم، والخصم الثابت عند الحاجة، والخطوة التالية تضيء لتدلّك عليها، وتنتقل تلقائياً من السعر إلى الخصم.</li>
+                        <li><strong>لوحة أرقام مثل الحاسبة:</strong> السعر × الكمية ثم =، وأزرار الخصم والمجموعة والضريبة و«مسح»، وتعمل لوحة مفاتيح الكمبيوتر أيضاً.</li>
+                        <li><strong>إيصال حي:</strong> كل سطر يظهر على إيصال مع الخصم الفعلي، واضغط على أي صنف لتسميته أو تعديله أو حذفه.</li>
+                        <li><strong>نسب خصم جاهزة:</strong> 2% و3% و4% و5% و6% و35%، والخصومات المعتمدة بضغطة واحدة.</li>
+                        <li><strong>الخصم العكسي بمعاينة:</strong> اكتب المبلغ الذي يطلبه العميل فتظهر النسبة المطلوبة قبل اعتمادها.</li>
+                        <li><strong>الأصناف المحفوظة بأسعارها:</strong> تظهر أصناف المدير بأسعارها وتُكتب بضغطة.</li>
+                        <li><strong>سجل آخر العمليات:</strong> آخر 10 عمليات تُحفظ تلقائياً وتُسترجع بضغطة، وكل فتح لوضع الحاسبة يبدأ من الصفر.</li>
+                        <li><strong>شرح تفاعلي:</strong> يد متحركة تشرح الحاسبة عند أول استخدام، ويمكن إعادتها في أي وقت.</li>
                     </ul>
                 </div>
 
@@ -992,7 +1017,6 @@
                     <h3 style="color: var(--primary); font-weight: 900; font-size: 1.35rem; margin: 0 0 0.75rem 0;"><i class="fa-solid fa-list-check"></i> الميزات الأساسية للبرنامج:</h3>
                     <ul style="padding-right: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; font-size: 1.1rem; color: var(--text-primary); margin: 0; list-style-type: square;">
                         <li><strong>الحساب التراكمي المتسلسل:</strong> سلسلة خصومات متعاقبة (نسبة أو مبلغ ثابت للوحدة) على مستوى كل مجموعة.</li>
-                        <li><strong>حاسبة الخصم العكسي:</strong> اكتب المبلغ النهائي الذي يريده العميل فتُحسب نسبة الخصم المطلوبة وتُطبّق.</li>
                         <li><strong>القارئ الذكي للطلبات:</strong> استيراد الطلب من نص الواتساب أو بالإملاء الصوتي أو من مقطع صوتي.</li>
                         <li><strong>عرض سعر رسمي برقم متسلسل:</strong> أرقام عروض الأسعار مركزية ومتسلسلة ولا تتكرر.</li>
                         <li><strong>تصدير ومشاركة:</strong> تقرير PDF، وإكسل CSV، ونسخ التقرير المنسق، والإرسال عبر واتساب.</li>
@@ -1000,7 +1024,7 @@
                         <li><strong>تعدد العملات والضرائب:</strong> تغيير العملة والتحكم بنسبة ضريبة القيمة المضافة أو إيقافها.</li>
                         <li><strong>المجموعات:</strong> مجموعات بخصومات مختلفة، مع طي الكل وإلغاء الطي ومسح العملية بضغطة.</li>
                         <li><strong>اللغتان والثيمات:</strong> العربية والإنجليزية مع اتجاه الصفحة الصحيح، وستة ثيمات منها «فاتح المستودع».</li>
-                        <li><strong>لوحة تحكم المسؤولين:</strong> إعدادات مركزية على الخادم: اسم البرنامج، والأصناف وأسعارها، والموظفون وصلاحياتهم، وإظهار الأزرار، وتفعيل سجل العمليات وقائمة الأصناف في وضع الحاسبة.</li>
+                        <li><strong>لوحة تحكم المسؤولين:</strong> إعدادات مركزية على الخادم: اسم البرنامج، والأصناف وأسعارها، والموظفون وصلاحياتهم، وإظهار الأزرار، وفيديوهات الشرح، وخيارات وضع الحاسبة.</li>
                         <li><strong>يعمل بدون إنترنت (PWA):</strong> يُثبّت على الجوال أو الكمبيوتر كبرنامج مستقل، ويصل كل تحديث جديد من أول فتح.</li>
                     </ul>
                 </div>
@@ -1329,7 +1353,6 @@
                 <i class="fa-solid fa-building"></i>
                 <span data-i18n="footerCompany">الشركة الأساسية - فرع حفر الباطن</span>
             </div>
-            <div class="cm-credit-program" data-i18n="programNumber">البرنامج رقم 1 من برامج الدهمشي</div>
         </footer>
 
         <!-- first-run guide -->
