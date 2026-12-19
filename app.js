@@ -879,6 +879,7 @@ function syncPrintFields(isQuotation) {
         document.getElementById('quoteCompanyName').setAttribute('value', compVal);
         document.getElementById('quoteBranchName').setAttribute('value', branchVal);
         document.getElementById('quotePreparedByInput').setAttribute('value', prepVal);
+        updateQuoteQr();
         
     } else {
         // Sync printer values for results PDF print layout
@@ -1685,7 +1686,37 @@ async function assignQuoteNumber(el) {
         const p = n => String(n).padStart(2, '0');
         text = 'QD-' + p(d.getFullYear() % 100) + p(d.getMonth() + 1) + p(d.getDate()) + '-' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
     }
-    if (requestId === quoteNumberRequestId) el.textContent = text;
+    if (requestId === quoteNumberRequestId) { el.textContent = text; if (el.id === 'quoteNumber') updateQuoteQr(); }
+}
+
+// the QR follows what is typed in the quotation
+document.addEventListener('input', e => {
+    const id = e.target && e.target.id;
+    if (['quoteCustomerName', 'quoteCustomerPhone', 'quoteCompanyName', 'quoteBranchName'].includes(id)) updateQuoteQr();
+});
+
+// QR code of the quotation: number, company, date, customer and total, readable by any phone camera
+function updateQuoteQr() {
+    const img = document.getElementById('quoteQrImg');
+    if (!img || typeof qrcode !== 'function') return;
+    const val = id => { const el = document.getElementById(id); return el ? (el.value !== undefined && el.tagName === 'INPUT' ? el.value : el.textContent).trim() : ''; };
+    const num = val('quoteNumber');
+    // kept short so the code stays easy to scan (Arabic letters take two bytes each)
+    const lines = [
+        `عرض سعر ${num}`,
+        val('quoteCompanyName') || 'الشركة الأساسية',
+        val('quoteDate'),
+        val('quoteCustomerName') ? `العميل: ${val('quoteCustomerName')}` : '',
+        `الإجمالي: ${val('quoteFinalSum')}${state.applyVat ? ' شامل الضريبة' : ''}`
+    ].filter(Boolean).join('\n');
+    try {
+        const qr = qrcode(0, 'L');
+        qr.addData(lines);
+        qr.make();
+        img.src = qr.createDataURL(6, 2);
+    } catch (e) { /* too long for a QR: leave the old picture */ }
+    const n = document.getElementById('quoteQrNumber');
+    if (n) n.textContent = num;
 }
 
 // Quotation Formatter
@@ -1781,15 +1812,7 @@ function renderQuotation() {
     quoteOriginalSumEl.textContent = `${formatNumber(grandOriginalSum)} ${currency}`;
     const curLabel = document.getElementById('quoteCurrencyLabel');
     if (curLabel) curLabel.textContent = currency;
-    // «قيمة التوفير» card of the new quote design
-    const saveBox = document.getElementById('quoteSaveBox');
-    if (saveBox) {
-        const savePct = grandOriginalSum > 0 ? grandTotalSavedValue / grandOriginalSum * 100 : 0;
-        document.getElementById('quoteSaveAmount').textContent = `${formatNumber(grandTotalSavedValue)} ${currency}`;
-        document.getElementById('quoteSavePct').dir = lang === 'ar' ? 'rtl' : 'ltr';
-        document.getElementById('quoteSavePct').textContent = grandTotalSavedValue > 0 ? (lang === 'ar' ? `بنسبة ${savePct.toFixed(2)}%` : `${savePct.toFixed(2)}% off`) : '';
-        saveBox.style.display = grandTotalSavedValue > 0 ? '' : 'none';
-    }
+    updateQuoteQr();
     quoteDiscountSumEl.textContent = `-${formatNumber(grandTotalSavedValue)} ${currency}`;
     quoteBeforeVatSumEl.textContent = `${formatNumber(grandNetSum)} ${currency}`;
     

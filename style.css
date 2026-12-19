@@ -3733,3 +3733,16 @@ body.html2pdf-active .qx .qx-doc { border-radius: 0 !important; border: none !im
 .qx input.qx-in-small { font-size: 0.9rem !important; padding: 0.25rem 0.5rem !important; }
 .qx input.qx-in::placeholder { color: #9ca3af !important; }
 .qx input.qx-in:focus { outline: 2px solid #ea580c !important; outline-offset: 1px; }
+/* quote v2.1: QR card in place of the saving card, numbers under their labels, centred footer */
+.qx-qr { display: flex; align-items: center; gap: 1rem; padding: 0.9rem 1rem; border-radius: 14px; background: var(--qx-soft); border: 1px solid var(--qx-line); }
+.qx-qr-img { flex: none; width: 140px; height: 140px; image-rendering: pixelated; background: #fff; border-radius: 10px; border: 1px solid var(--qx-line); padding: 4px; }
+.qx-qr-text { display: flex; flex-direction: column; gap: 0.35rem; min-width: 0; }
+.qx-qr-title { font-weight: 900; font-size: 0.95rem; color: var(--qx-ink); display: inline-flex; align-items: center; gap: 0.4rem; }
+.qx-qr-title i { color: var(--qx-accent); }
+.qx-qr-hint { font-size: 0.78rem; line-height: 1.6; color: var(--qx-muted); }
+.qx-qr-num { font-weight: 800; font-size: 0.9rem; color: var(--qx-ink); font-family: 'Tajawal', monospace; text-align: right; }
+.qx .qx-field .qx-v, .qx .qx-meta-cell .qx-v { text-align: right; }
+.qx input#quoteCustomerPhone { text-align: right !important; }
+.qx-foot { justify-content: center; }
+@media (max-width: 640px) { .qx-qr-img { width: 110px; height: 110px; } }
+.qx input.qx-in { text-align: right !important; }

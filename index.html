@@ -752,12 +752,12 @@
 
                     <!-- Saving + totals -->
                     <div class="qx-sum">
-                        <div class="qx-save" id="quoteSaveBox">
-                            <span class="qx-save-icon"><i class="fa-solid fa-tags"></i></span>
-                            <div>
-                                <span class="qx-k">قيمة التوفير للعميل</span>
-                                <span class="qx-save-amount qx-ltr" id="quoteSaveAmount">0.00</span>
-                                <span class="qx-save-pct" id="quoteSavePct"></span>
+                        <div class="qx-qr" id="quoteQrBox">
+                            <img id="quoteQrImg" class="qx-qr-img" alt="QR">
+                            <div class="qx-qr-text">
+                                <span class="qx-qr-title"><i class="fa-solid fa-qrcode"></i> رمز عرض السعر</span>
+                                <span class="qx-qr-hint">امسح الرمز بكاميرا الجوال لعرض بيانات العرض: الرقم، والتاريخ، والعميل، والإجمالي.</span>
+                                <span class="qx-qr-num qx-ltr" id="quoteQrNumber"></span>
                             </div>
                         </div>
                         <div class="qx-totals">
@@ -794,7 +794,6 @@
 
                     <!-- Footer -->
                     <div class="qx-foot">
-                        <span class="qx-thanks">شكراً لثقتكم بنا</span>
                         <span class="qx-made"><i class="fa-solid fa-calculator"></i> صادر من حاسبة الدهمشي الذكية</span>
                     </div>
                 </div>
@@ -1394,6 +1393,7 @@
     </div>
 
 
+    <script src="vendor/qrcode.js"></script>
     <script src="app.js"></script>
     <script src="share-tools.js"></script>
     <script src="calc-mode.js"></script>
