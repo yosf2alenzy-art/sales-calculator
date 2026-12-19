@@ -77,8 +77,7 @@
             vatOn: 'الضريبة مفعّلة', vatOff: 'الضريبة متوقفة',
             imageSaved: 'تم حفظ صورة الإيصال. أرفقها في واتساب ✅',
             imageShared: 'تم تجهيز صورة الإيصال ✅',
-            receiptOf: 'إيصال حساب',
-            thanks: 'شكراً لتعاملكم معنا',
+            receiptOf: 'إيصال حساب', issuedBy: 'صادر من',
             shortcuts: 'لوحة المفاتيح: الأرقام · * للكمية · Enter للإضافة · % للخصم · Delete للمسح · Esc للخروج',
             tourSkip: 'تخطي', tourNext: 'التالي', tourDone: 'ابدأ الآن', tourOf: 'من',
             tour: [
@@ -153,8 +152,7 @@
             vatOn: 'VAT on', vatOff: 'VAT off',
             imageSaved: 'Receipt image saved. Attach it in WhatsApp ✅',
             imageShared: 'Receipt image ready ✅',
-            receiptOf: 'Calculation receipt',
-            thanks: 'Thank you for your business',
+            receiptOf: 'Calculation receipt', issuedBy: 'Issued by',
             shortcuts: 'Keyboard: digits · * quantity · Enter add · % discount · Delete clear · Esc exit',
             tourSkip: 'Skip', tourNext: 'Next', tourDone: 'Start now', tourOf: 'of',
             tour: [
@@ -186,6 +184,7 @@
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const $ = id => document.getElementById(id);
     const appName = () => (translations[L()] && translations[L()].title) || (L() === 'ar' ? 'حاسبة الدهمشي الذكية' : 'Al Dahmashy Smart Calculator');
+    const issuedLine = () => `${t('issuedBy')} ${appName()}`;   // «صادر من …» at the bottom of every output
     const isOpen = () => { const r = $('calcModeOverlay'); return r && !r.hidden; };
 
     // ---------- pure computation, same rules as calculate() ----------
@@ -710,7 +709,7 @@
     function receiptText() {
         const r = compute();
         const cur = getActiveCurrency();
-        const out = [`🧾 ${appName()}`, '━━━━━━━━━━━━━━'];
+        const out = [`🧾 ${t('receiptOf')}`, '━━━━━━━━━━━━━━'];
         r.groups.forEach(g => {
             if (!g.lines.length) return;
             if (r.groups.length > 1) out.push(`▸ ${g.name}`);
@@ -726,7 +725,7 @@
             out.push(`${t('vatLine')} ${formatNumberForVatLabel(state.vatRate)}%: ${fmt(r.vat)} ${cur}`);
         }
         if (r.saved > 0) out.push(`${t('saved')}: ${fmt(r.saved)} ${cur} (${r.savedPct.toFixed(2)}%)`);
-        out.push('━━━━━━━━━━━━━━', `${t('grand')}: ${fmt(r.final)} ${cur}`);
+        out.push('━━━━━━━━━━━━━━', `${t('grand')}: ${fmt(r.final)} ${cur}`, '', issuedLine());
         return out.join('\n');
     }
 
@@ -823,15 +822,13 @@
         ctx.fillStyle = primary;
         ctx.font = font(800, 34);
         ctx.textAlign = alignStart;
-        ctx.fillText(appName(), startX, 54);
+        ctx.fillText(t('receiptOf'), startX, 54);
         ctx.fillStyle = 'rgba(255,255,255,0.72)';
         ctx.font = font(500, 18);
         const now = new Date();
         const p2 = n => String(n).padStart(2, '0');
         const dateStr = `${now.getFullYear()}/${p2(now.getMonth() + 1)}/${p2(now.getDate())}  ${p2(now.getHours())}:${p2(now.getMinutes())}`;
-        ctx.fillText(t('receiptOf'), startX, 96);
-        const labelW = ctx.measureText(t('receiptOf') + '   ').width;
-        numText(dateStr, rtl ? startX - labelW : startX + labelW, 96, alignStart);
+        numText(dateStr, startX, 96, alignStart);
 
         let y = HEADER + 24;
         rows.forEach(row => {
@@ -887,11 +884,7 @@
         numText(`${fmt(r.final)} ${cur}`, rtl ? bx + 24 : bx + bw - 24, y + bh / 2, alignEnd);
 
         ctx.fillStyle = '#9ca3af'; ctx.font = font(600, 15); ctx.textAlign = 'center';
-        ctx.fillText(t('thanks'), W / 2, H - 46);
-        ctx.fillStyle = '#b8ae97'; ctx.font = font(500, 13);
-        ctx.save(); ctx.direction = 'ltr'; ctx.textAlign = 'center';
-        ctx.fillText((location.host + location.pathname).replace(/\/$/, ''), W / 2, H - 24);
-        ctx.restore();
+        ctx.fillText(issuedLine(), W / 2, H - 38);
         return c;
     }
 
@@ -1014,7 +1007,7 @@
 
     function compareText(list) {
         const best = Math.min(...list.map(o => o.final));
-        const lines = [`⚖️ ${t('cHeader')} · ${appName()}`, '━━━━━━━━━━━━━━'];
+        const lines = [`⚖️ ${t('cHeader')}`, '━━━━━━━━━━━━━━'];
         list.forEach(o => {
             lines.push(`${o.final === best ? '👑 ' : '▫️ '}${o.name}: ${fmt(o.final)} ${o.currency || ''}` + (o.final !== best ? ` (+${fmt(o.final - best)})` : ''));
             if (o.label) lines.push(`   ${o.label}`);
@@ -1079,11 +1072,12 @@
 
     function qcText(res) {
         const cur = getActiveCurrency();
-        const out = [`⚖️ ${t('qcImgTitle')} · ${appName()}`, '━━━━━━━━━━━━━━'];
+        const out = [`⚖️ ${t('qcImgTitle')}`, '━━━━━━━━━━━━━━'];
         res.list.forEach(S => out.push(`${S.best ? '👑' : '▫️'} ${S.name}: ${fmt(S.price)} × ${S.qty} = ${fmt(S.total)} ${cur}`));
         out.push('━━━━━━━━━━━━━━');
         out.push(res.allSame ? `= ${t('qcSame')}` : `✅ ${qcBestText(res)} ${t('qcCheaper')} ${fmt(res.diff)} ${cur} (${res.pct.toFixed(2)}%) ${t('qcFrom')} ${res.dear.name}`);
         if (res.vat) out.push(`(${qcVatNote(res)})`);
+        out.push('', issuedLine());
         return out.join('\n');
     }
 
@@ -1094,7 +1088,7 @@
         const W = 760, S = 2, PAD = 36, HEAD = 142, CH = 262, GAP = 34;
         const cardsTop = HEAD + 40;
         const sumY = cardsTop + rows * CH + (rows - 1) * GAP + 34;
-        const H = sumY + 64 + 36;
+        const H = sumY + 64 + 70;
         const font = (w, s) => `${w} ${s}px 'IBM Plex Sans Arabic', 'Tajawal', sans-serif`;
         try { await document.fonts.ready; } catch (e) { /* ignore */ }
         const c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
@@ -1109,8 +1103,7 @@
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, HEAD); ctx.fillStyle = primary; ctx.fillRect(0, HEAD - 6, W, 6);
         const sx = rtl ? W - PAD : PAD;
         ctx.textAlign = rtl ? 'right' : 'left';
-        ctx.fillStyle = '#f97316'; ctx.font = font(800, 38); ctx.fillText(t('qcImgTitle'), sx, 56);   // always orange, as Yousef asked
-        ctx.fillStyle = 'rgba(255,255,255,0.62)'; ctx.font = font(600, 17); ctx.fillText(appName(), sx, 102);
+        ctx.fillStyle = '#f97316'; ctx.font = font(800, 40); ctx.fillText(t('qcImgTitle'), sx, 72);   // always orange, as Yousef asked
         if (res.vat) {
             ctx.font = font(700, 16);
             const label = `${t('qcInclVat')} ${iso(formatNumberForVatLabel(res.rate) + '%')}`;
@@ -1148,6 +1141,8 @@
         const sum = res.allSame ? t('qcSame')
             : `${qcBestText(res)} ${t('qcCheaper')} ${iso(fmt(res.diff))} ${cur} ${iso('(' + res.pct.toFixed(2) + '%)')} ${t('qcFrom')} ${res.dear.name}`;
         ctx.fillText(fit(sum, W - PAD * 2 - 30), W / 2, sumY + 32);
+        ctx.fillStyle = '#9ca3af'; ctx.font = font(600, 14); ctx.textAlign = 'center';
+        ctx.fillText(issuedLine(), W / 2, sumY + 64 + 36);
         return c;
     }
 

@@ -58,7 +58,7 @@ const translations = {
         shareVat: "ضريبة القيمة المضافة",
         shareFinalPriceVat: "السعر النهائي الصافي (شامل الضريبة):",
         shareFinalPriceNoVat: "السعر النهائي الصافي:",
-        calcAppLabel: "تم الحساب عبر حاسبة الدهمشي الذكية ✨",
+        calcAppLabel: "صادر من حاسبة الدهمشي الذكية",
         optSAR: "ريال سعودي (SAR)",
         optEGP: "جنيه مصري (EGP)",
         optAED: "درهم إماراتي (AED)",
@@ -282,7 +282,7 @@ const translations = {
         shareVat: "VAT",
         shareFinalPriceVat: "Final Net Price (incl. VAT):",
         shareFinalPriceNoVat: "Final Net Price:",
-        calcAppLabel: "Calculated via Al Dahmashy Smart Calculator ✨",
+        calcAppLabel: "Issued by Al Dahmashy Smart Calculator",
         optSAR: "Saudi Riyal (SAR)",
         optEGP: "Egyptian Pound (EGP)",
         optAED: "UAE Dirham (AED)",
@@ -617,6 +617,7 @@ let state = {
             ]
         }
     ],
+    quoteValidityDays: 15,
     terms: [
         "هذا العرض ساري المفعول لمدة 15 يوماً من تاريخ صدوره.",
         "الأسعار المذكورة أعلاه تشمل التركيب الأساسي (إن كان متفقاً عليه).",
@@ -896,10 +897,12 @@ function syncPrintFields(isQuotation) {
 }
 
 // The customer's PDF (quotation or results report) built directly, without the print dialog.
-function buildModalPdf(isQuotation) {
+async function buildModalPdf(isQuotation, publish = true) {
     syncPrintFields(isQuotation);
     const el = document.querySelector(isQuotation ? '.printable-quotation-content' : '.printable-results-pdf-content');
-    return window.ShareTools.elementToPdf(el);
+    const blob = await window.ShareTools.elementToPdf(el);
+    if (isQuotation && publish) publishQuoteQuietly(blob);   // the QR in the quote opens this same PDF
+    return blob;
 }
 
 function modalPdfName(isQuotation) {
@@ -924,17 +927,20 @@ function shareModalPdfFile(isQuotation) {
 function whatsappModalMessage(phoneInputId) {
     const isQuotation = (phoneInputId === 'quoteCustomerPhone');
     const ar = state.language !== 'en';
-    const title = (translations[state.language] && translations[state.language].title) || 'حاسبة الدهمشي الذكية';
+    const issued = (translations[state.language] && translations[state.language].calcAppLabel) || 'صادر من حاسبة الدهمشي الذكية';
     const nameVal = ((document.getElementById(isQuotation ? 'quoteCustomerName' : 'pdfCustomerName') || {}).value || '').trim();
     if (isQuotation) {
         const num = ((document.getElementById('quoteNumber') || {}).textContent || '').trim();
+        const company = ((document.getElementById('quoteCompanyName') || {}).value || '').trim();
+        const branch = ((document.getElementById('quoteBranchName') || {}).value || '').trim();
+        const from = [company, branch].filter(Boolean).join(' - ');
         return ar
-            ? `السلام عليكم${nameVal ? ' ' + nameVal : ''}،\nمرفق لكم عرض السعر${num ? ' رقم ' + num : ''} من ${title}.`
-            : `Hello${nameVal ? ' ' + nameVal : ''},\nHere is the price quotation${num ? ' ' + num : ''} from ${title}.`;
+            ? `السلام عليكم${nameVal ? ' ' + nameVal : ''}،\nمرفق لكم عرض السعر${num ? ' رقم ' + num : ''}${from ? ' من ' + from : ''}.\n\n${issued}`
+            : `Hello${nameVal ? ' ' + nameVal : ''},\nHere is the price quotation${num ? ' ' + num : ''}${from ? ' from ' + from : ''}.\n\n${issued}`;
     }
     return ar
-        ? `السلام عليكم${nameVal ? ' ' + nameVal : ''}،\nمرفق لكم تقرير الحسابات والخصومات من ${title}.`
-        : `Hello${nameVal ? ' ' + nameVal : ''},\nHere is the calculation report from ${title}.`;
+        ? `السلام عليكم${nameVal ? ' ' + nameVal : ''}،\nمرفق لكم تقرير الحسابات والخصومات.\n\n${issued}`
+        : `Hello${nameVal ? ' ' + nameVal : ''},\nHere is the calculation report.\n\n${issued}`;
 }
 
 // Computers: open WhatsApp Web straight away with a link to the PDF.
@@ -943,7 +949,8 @@ function executeWhatsAppSendPDF(phoneInputId) {
     const phoneVal = document.getElementById(phoneInputId) ? document.getElementById(phoneInputId).value.trim() : '';
     const message = whatsappModalMessage(phoneInputId);
     window.ShareTools.sendPdfToWhatsApp({
-        makePdf: () => buildModalPdf(isQuotation),
+        makePdf: () => buildModalPdf(isQuotation, false),
+        upload: isQuotation ? (blob => publishQuoteDoc(blob)) : undefined,   // same link as the quote's QR
         name: modalPdfName(isQuotation),
         phone: phoneVal,
         message
@@ -1691,32 +1698,80 @@ async function assignQuoteNumber(el) {
 
 // the QR follows what is typed in the quotation
 document.addEventListener('input', e => {
-    const id = e.target && e.target.id;
-    if (['quoteCustomerName', 'quoteCustomerPhone', 'quoteCompanyName', 'quoteBranchName'].includes(id)) updateQuoteQr();
+    if (e.target && e.target.id === 'quoteValidityDays') {
+        updateQuoteValidity();
+        const d = Math.round(Number(e.target.value));
+        if (d >= 1 && d <= 90) { state.quoteValidityDays = d; saveState(); }
+    }
 });
 
-// QR code of the quotation: number, company, date, customer and total, readable by any phone camera
+// QR code of the quotation: a link to this very quotation's PDF, which stops working when the quote expires.
+// The id is chosen here (it must be printed before the PDF exists); the secret key lets only this browser
+// replace the stored PDF later. Every time the quote's PDF is made (download, WhatsApp, print) it is
+// stored under that id with the validity date as its end (api/share.js).
+let quoteDoc = null;   // { id, key, until: Date }
+function randomToken(len) {
+    const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    const bytes = new Uint8Array(len);
+    (window.crypto || window.msCrypto).getRandomValues(bytes);
+    return Array.from(bytes, b => abc[b % abc.length]).join('');
+}
+function quoteValidityDays() {
+    const el = document.getElementById('quoteValidityDays');
+    let d = Math.round(Number(el ? el.value : state.quoteValidityDays) || 15);
+    return Math.min(90, Math.max(1, d));
+}
+function quoteLinkUrl() {
+    const origin = API_BASE || window.location.origin;
+    return quoteDoc ? `${origin}/f/${quoteDoc.id}` : '';
+}
+function updateQuoteValidity() {
+    if (!quoteDoc) return;
+    const days = quoteValidityDays();
+    const until = new Date();
+    until.setDate(until.getDate() + days);
+    until.setHours(23, 59, 59, 0);        // valid to the end of that day
+    quoteDoc.until = until;
+    const lang = state.language;
+    const el = document.getElementById('quoteValidUntil');
+    if (el) {
+        el.textContent = until.toLocaleDateString(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+        el.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    }
+    const hint = document.getElementById('quoteQrHint');
+    if (hint) hint.textContent = lang === 'ar'
+        ? `امسح الرمز بكاميرا الجوال لفتح نسخة من عرض السعر هذا. يعمل حتى ${el ? el.textContent : ''} ثم يتوقف.`
+        : `Scan with a phone camera to open this quotation. Works until ${el ? el.textContent : ''}, then stops.`;
+}
 function updateQuoteQr() {
     const img = document.getElementById('quoteQrImg');
-    if (!img || typeof qrcode !== 'function') return;
-    const val = id => { const el = document.getElementById(id); return el ? (el.value !== undefined && el.tagName === 'INPUT' ? el.value : el.textContent).trim() : ''; };
-    const num = val('quoteNumber');
-    // kept short so the code stays easy to scan (Arabic letters take two bytes each)
-    const lines = [
-        `عرض سعر ${num}`,
-        val('quoteCompanyName') || 'الشركة الأساسية',
-        val('quoteDate'),
-        val('quoteCustomerName') ? `العميل: ${val('quoteCustomerName')}` : '',
-        `الإجمالي: ${val('quoteFinalSum')}${state.applyVat ? ' شامل الضريبة' : ''}`
-    ].filter(Boolean).join('\n');
+    if (!img || typeof qrcode !== 'function' || !quoteDoc) return;
     try {
-        const qr = qrcode(0, 'L');
-        qr.addData(lines);
+        const qr = qrcode(0, 'M');
+        qr.addData(quoteLinkUrl());
         qr.make();
         img.src = qr.createDataURL(6, 2);
-    } catch (e) { /* too long for a QR: leave the old picture */ }
+    } catch (e) { /* leave the old picture */ }
     const n = document.getElementById('quoteQrNumber');
-    if (n) n.textContent = num;
+    const num = (document.getElementById('quoteNumber') || {}).textContent || '';
+    if (n) n.textContent = num.trim();
+}
+// store (or replace) this quotation's PDF under its QR link; resolves to the link
+async function publishQuoteDoc(blob) {
+    if (!quoteDoc) throw new Error('no_quote');
+    updateQuoteValidity();
+    const data = await window.ShareTools.blobToBase64(blob);
+    const res = await apiRequest('/api/share', { method: 'POST', body: {
+        id: quoteDoc.id, key: quoteDoc.key, data, name: modalPdfName(true), expiresAt: quoteDoc.until.toISOString(), kind: 'quote'
+    } });
+    if (!res || !res.url) throw new Error('no_url');
+    return res.url;
+}
+function publishQuoteQuietly(blob) {
+    publishQuoteDoc(blob).catch(e => {
+        console.warn('quote link not stored', e);
+        showToast(state.language === 'en' ? 'The QR copy could not be stored (no connection?)' : 'تعذّر حفظ نسخة الرمز على الخادم (تحقق من الإنترنت)');
+    });
 }
 
 // Quotation Formatter
@@ -1733,6 +1788,12 @@ function renderQuotation() {
     dateEl.textContent = formattedDate;
     dateEl.dir = lang === 'ar' ? 'rtl' : 'ltr';
     
+    // a new quotation: new number, new QR link
+    quoteDoc = { id: randomToken(24), key: randomToken(32), until: null };
+    const daysEl = document.getElementById('quoteValidityDays');
+    if (daysEl) daysEl.value = Math.min(90, Math.max(1, Math.round(Number(state.quoteValidityDays) || 15)));
+    updateQuoteValidity();
+
     // Set quote number
     const quoteNumEl = document.getElementById('quoteNumber');
     assignQuoteNumber(quoteNumEl);
@@ -2997,6 +3058,8 @@ function setupEventListeners() {
         document.body.classList.add('printing-quote');
         setTimeout(() => {
             window.print();
+            // a printed quote carries the QR too: store its PDF so the code opens it
+            setTimeout(() => { buildModalPdf(true).catch(() => {}); }, 300);
         }, 350);
     });
 
@@ -3852,8 +3915,10 @@ function applyProgramTitle() {
     translations.ar.aboutHeader = "حول " + titleAr;
     translations.en.aboutHeader = "About " + titleEn;
 
-    translations.ar.calcAppLabel = `تم الحساب عبر ${titleAr} ✨`;
-    translations.en.calcAppLabel = `Calculated via ${titleEn} ✨`;
+    translations.ar.calcAppLabel = `صادر من ${titleAr}`;
+    translations.en.calcAppLabel = `Issued by ${titleEn}`;
+    // «صادر من …» line at the bottom of every document the calculator issues
+    document.querySelectorAll('.doc-issued-text').forEach(el => { el.textContent = translations[lang] ? translations[lang].calcAppLabel : `صادر من ${titleAr}`; });
 
     // Update document title
     if (customTitle) {
@@ -4885,6 +4950,7 @@ function exportCSV() {
     });
     
     // Download triggering
+    csvContent += `\n"${(translations[lang].calcAppLabel || '').replace(/"/g, '""')}"\n`;
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -5124,7 +5190,7 @@ function generateTextReport() {
     }
 
     report += `-----\n`;
-    report += `📱 ${translations[lang].calcAppLabel}`;
+    report += `${translations[lang].calcAppLabel}`;
     return report;
 }
 

@@ -3746,3 +3746,16 @@ body.html2pdf-active .qx .qx-doc { border-radius: 0 !important; border: none !im
 .qx-foot { justify-content: center; }
 @media (max-width: 640px) { .qx-qr-img { width: 110px; height: 110px; } }
 .qx input.qx-in { text-align: right !important; }
+/* «صادر من حاسبة الدهمشي الذكية» at the bottom of the results report */
+.doc-issued-by { margin-top: 1.5rem; padding-top: 0.75rem; border-top: 1px solid #e5e7eb; text-align: center; font-size: 0.8rem; font-weight: 600; color: #6b7280; }
+.doc-issued-by i { color: #ea580c; margin-inline-end: 0.3rem; }
+/* quote validity: «صالح حتى» date with an editable number of days (screen only) */
+.qx-meta { grid-template-columns: repeat(4, 1fr); }
+.qx-valid-edit { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 700; color: var(--qx-muted); margin-top: 0.15rem; }
+.qx input.qx-in-days { width: 64px !important; max-width: 64px !important; padding: 0.15rem 0.35rem !important; font-size: 0.85rem !important; text-align: center !important; }
+@media (max-width: 640px) {
+    .qx-meta { grid-template-columns: 1fr 1fr; }
+    .qx-meta-cell:nth-child(3) { grid-column: auto; border-top: 1px solid var(--qx-line); border-inline-start: none; }
+    .qx-meta-cell:nth-child(4) { grid-column: auto; border-top: 1px solid var(--qx-line); }
+}
+@media print { .qx-meta { grid-template-columns: repeat(4, 1fr) !important; } }

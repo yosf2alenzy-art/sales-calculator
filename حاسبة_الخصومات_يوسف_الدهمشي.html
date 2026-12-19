@@ -706,6 +706,11 @@
                             <span class="qx-v" id="quoteDate">--/--/----</span>
                         </div>
                         <div class="qx-meta-cell">
+                            <span class="qx-k"><i class="fa-regular fa-hourglass-half"></i> صالح حتى</span>
+                            <span class="qx-v" id="quoteValidUntil">--</span>
+                            <label class="qx-valid-edit no-print"><input type="number" id="quoteValidityDays" class="qx-in qx-in-days" min="1" max="90" step="1" value="15" inputmode="numeric" aria-label="مدة صلاحية العرض بالأيام"> يوماً</label>
+                        </div>
+                        <div class="qx-meta-cell">
                             <span class="qx-k"><i class="fa-regular fa-user"></i> أعدّه</span>
                             <input type="text" id="quotePreparedByInput" class="qx-in qx-in-small no-print" value="الموظف" aria-label="أعدّه">
                             <span id="printQuotePreparedBy" class="print-box-field qx-v" style="display: none;">الموظف</span>
@@ -756,7 +761,7 @@
                             <img id="quoteQrImg" class="qx-qr-img" alt="QR">
                             <div class="qx-qr-text">
                                 <span class="qx-qr-title"><i class="fa-solid fa-qrcode"></i> رمز عرض السعر</span>
-                                <span class="qx-qr-hint">امسح الرمز بكاميرا الجوال لعرض بيانات العرض: الرقم، والتاريخ، والعميل، والإجمالي.</span>
+                                <span class="qx-qr-hint" id="quoteQrHint">امسح الرمز بكاميرا الجوال لفتح نسخة من عرض السعر هذا، ويعمل حتى نهاية صلاحية العرض.</span>
                                 <span class="qx-qr-num qx-ltr" id="quoteQrNumber"></span>
                             </div>
                         </div>
@@ -794,7 +799,7 @@
 
                     <!-- Footer -->
                     <div class="qx-foot">
-                        <span class="qx-made"><i class="fa-solid fa-calculator"></i> صادر من حاسبة الدهمشي الذكية</span>
+                        <span class="qx-made"><i class="fa-solid fa-calculator"></i> <span class="doc-issued-text">صادر من حاسبة الدهمشي الذكية</span></span>
                     </div>
                 </div>
             </div>
@@ -841,7 +846,6 @@
                     </div>
                     <div style="text-align: left;">
                         <h1 style="font-size: 1.6rem; font-weight: 900; color: var(--primary); margin: 0;">تقرير نتائج</h1>
-                        <p style="font-size: 0.85rem; color: #777; margin-top: 0.25rem;">تم الحساب عبر حاسبة الدهمشي الذكية ✨</p>
                     </div>
                 </div>
 
@@ -889,6 +893,7 @@
                         </div>
                     </div>
                 </div>
+                <div class="doc-issued-by"><i class="fa-solid fa-calculator"></i> <span class="doc-issued-text">صادر من حاسبة الدهمشي الذكية</span></div>
             </div>
 
             <!-- Footer Action Panel -->

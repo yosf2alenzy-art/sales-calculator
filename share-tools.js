@@ -177,7 +177,7 @@
             let blob = null;
             try {
                 blob = await opts.makePdf();
-                const url = await uploadPdf(blob, opts.name);
+                const url = opts.upload ? await opts.upload(blob) : await uploadPdf(blob, opts.name);
                 const text = `${opts.message}\n\n📄 ${T.linkNote()}\n${url}`;
                 const target = whatsappUrl(normalizePhone(opts.phone), text);
                 if (typeof triggerUsageStats === 'function') triggerUsageStats();
@@ -269,5 +269,5 @@
 
     const stamp = () => new Date().toISOString().slice(0, 16).replace(/[-T:]/g, '');
 
-    window.ShareTools = { sharePdfFile, shareImageDesktop, isMobile, canvasesToPdf, splitToPages, elementToCanvas, elementToPdf, download, downloadPdf, normalizePhone, whatsappUrl, uploadPdf, sendPdfToWhatsApp, stamp };
+    window.ShareTools = { blobToBase64, sharePdfFile, shareImageDesktop, isMobile, canvasesToPdf, splitToPages, elementToCanvas, elementToPdf, download, downloadPdf, normalizePhone, whatsappUrl, uploadPdf, sendPdfToWhatsApp, stamp };
 })();
