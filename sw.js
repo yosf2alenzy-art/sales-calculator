@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sales-calc-cache-v63';
+const CACHE_NAME = 'sales-calc-cache-v64';
 const ASSETS = [
     './',
     './index.html',
@@ -11,6 +11,7 @@ const ASSETS = [
     './icon-192.png',
     './icon-512.png',
     './favicon.svg',
+    './logo.svg',
     './apple-touch-icon.png',
     './screenshot.png',
     './screenshot-mobile.png',
