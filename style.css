@@ -3779,3 +3779,11 @@ header .header-logo{width:56px;height:56px;flex:none;border-radius:14px;box-shad
   .calc-mode .cm-brand #cmBrandName{overflow:visible;font-size:1rem}
   .calc-mode .cm-topbar .cm-back:not(.cm-icon-btn):not(.cm-lang){margin-inline-end:auto}
 }
+
+/* Top bar: About button beside the theme picker; picker hidden when the admin locks a theme (2026-12-19) */
+.top-start{display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap}
+.about-top-btn{display:inline-flex;align-items:center;gap:0.35rem}
+html.theme-locked .theme-selector{display:none !important}
+footer .calc-mode-toggle-big{margin-top:0.35rem}
+@media (max-width:768px){.top-start{width:100%;justify-content:center}html.theme-locked .top-start{width:auto}}
+@media (max-width:768px){.top-start .about-top-btn{flex:0 0 auto}}
