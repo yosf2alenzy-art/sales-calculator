@@ -756,6 +756,8 @@ function isMobileDevice() {
 
 // Apply custom CSS theme class to body
 function applyTheme(theme) {
+    // Hide the theme picker when the admin has locked one theme
+    document.documentElement.classList.toggle('theme-locked', !!(typeof state !== 'undefined' && state.lockTheme));
     document.body.className = '';
     if (theme && theme !== 'luxury-gold') {
         // The warehouse light theme builds on the light theme base rules

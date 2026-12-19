@@ -48,7 +48,11 @@
         
         <!-- Top Actions Bar -->
         <div class="top-bar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.75rem;">
-            <!-- Theme Selector -->
+            <div class="top-start">
+            <button type="button" class="lang-btn about-top-btn" id="btnAboutApp">
+                <i class="fa-solid fa-circle-info"></i> <span data-i18n="btnAbout">حول البرنامج</span>
+            </button>
+            <!-- Theme Selector (hidden when the admin locks one theme) -->
             <div class="theme-selector" style="display: flex; align-items: center; gap: 0.5rem;">
                 <label for="themeSelect" style="font-size: 1.05rem; font-weight: 700; color: var(--text-secondary); margin-bottom: 0; display: flex; align-items: center; gap: 0.35rem;">
                     <i class="fa-solid fa-palette"></i> <span data-i18n="themeLabel">المظهر:</span>
@@ -61,6 +65,7 @@
                     <option value="elegant-light" data-i18n="themeElegantLight">مضيء أنيق</option>
                     <option value="warehouse-light" data-i18n="themeWarehouseLight">فاتح المستودع</option>
                 </select>
+            </div>
             </div>
             
             <!-- Language Switcher Bar -->
@@ -347,13 +352,6 @@
             <input type="file" id="importProjectFile" accept=".json" style="display: none;">
         </div>
 
-        <!-- Second entry to Calculator Mode, at the bottom of the detailed view -->
-        <div class="calc-mode-bottom no-print">
-            <button type="button" class="calc-mode-toggle calc-mode-toggle-big" id="btnCalcModeToggleBottom" data-calc-toggle>
-                <i class="fa-solid fa-calculator"></i> <span>وضع الحاسبة</span>
-            </button>
-        </div>
-
         <!-- Footer Credit -->
         <footer id="footerCredit" style="text-align: center; margin: 2rem 0 1rem 0; color: var(--text-secondary); display: flex; flex-direction: column; gap: 0.65rem; align-items: center; justify-content: center;">
             <div class="creator-badge" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.4rem 1.25rem; background: var(--primary-glow); border: 1px solid var(--primary); border-radius: 50px; font-size: 1.15rem; font-weight: 800; color: var(--text-primary);">
@@ -376,8 +374,9 @@
                 <span data-i18n="footerCompany">الشركة الأساسية - فرع حفر الباطن</span>
             </div>
 
-            <button type="button" class="lang-btn" id="btnAboutApp" style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.95rem; padding: 0.45rem 1.1rem; margin-top: 0.25rem;">
-                <i class="fa-solid fa-circle-info"></i> <span data-i18n="btnAbout">حول البرنامج</span>
+            <!-- Second entry to Calculator Mode (where the About button used to be) -->
+            <button type="button" class="calc-mode-toggle calc-mode-toggle-big no-print" id="btnCalcModeToggleBottom" data-calc-toggle>
+                <i class="fa-solid fa-calculator"></i> <span>وضع الحاسبة</span>
             </button>
         </footer>
     </div>
