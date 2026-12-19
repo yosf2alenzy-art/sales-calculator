@@ -1,8 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64"><defs>
-<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#262a33"/><stop offset="1" stop-color="#0d0f13"/></linearGradient>
-<linearGradient id="or" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdba74"/><stop offset=".45" stop-color="#f97316"/><stop offset="1" stop-color="#ea580c"/></linearGradient>
-</defs>
-<rect width="64" height="64" rx="14" fill="url(#bg)"/>
-<path d="M 50 10 L 50 21 L 38 21 L 38 33 L 26 33 L 26 44 L 18 44 L 18 53" fill="none" stroke="url(#or)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="17" cy="18" r="6" fill="#fff"/><circle cx="47" cy="46" r="6" fill="#fff"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2e38"/><stop offset="1" stop-color="#0e1015"/></linearGradient>
+<linearGradient id="or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdba74"/><stop offset="1" stop-color="#ea580c"/></linearGradient>
+<linearGradient id="orG" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#fdba74"/><stop offset="1" stop-color="#ea580c"/></linearGradient>
+<linearGradient id="or2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fb923c"/><stop offset="1" stop-color="#ea580c"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#bg)"/><path transform="translate(80.40 330.00) scale(0.52 -0.52)" d="M174 0Q104 0 67.0 35.0Q30 70 30 147V214H145V150H298Q365 150 365 202Q365 214 359.0 227.5Q353 241 340.0 258.0Q327 275 306.5 296.0Q286 317 256 345L157 437L259 547L340 467Q377 430 403.0 398.0Q429 366 445.0 335.0Q461 304 468.0 271.5Q475 239 475 202Q475 106 426.0 53.0Q377 0 288 0Z" fill="url(#orG)"/><rect x="64" y="370" width="384" height="84" rx="28" fill="url(#or2)"/><rect x="196" y="392" width="120" height="14" rx="7" fill="#fff"/><rect x="196" y="418" width="120" height="14" rx="7" fill="#fff"/></svg>
