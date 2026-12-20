@@ -1331,7 +1331,7 @@
 
     function receiptText() {
         const r = compute();
-        const cur = getActiveCurrency();
+        const cur = getTextCurrency();
         const out = [`🧾 ${t('receiptOf')}`, '━━━━━━━━━━━━━━'];
         r.groups.forEach(g => {
             if (!g.lines.length) return;
@@ -1403,7 +1403,7 @@
         const primary = (getComputedStyle(document.body).getPropertyValue('--primary') || '').trim() || '#d4af37';
         const W = 720, S = 2, PAD = 44;
         const font = (w, s) => `${w} ${s}px 'IBM Plex Sans Arabic', 'Tajawal', sans-serif`;
-        try { await document.fonts.ready; } catch (e) { /* ignore */ }
+        try { await loadRiyalSign(); await document.fonts.ready; } catch (e) { /* ignore */ }
 
         const rows = [];
         const multi = r.groups.length > 1;
@@ -1696,7 +1696,7 @@
     }
 
     function qcText(res) {
-        const cur = getActiveCurrency();
+        const cur = getTextCurrency();
         const out = [`⚖️ ${t('qcImgTitle')}`, '━━━━━━━━━━━━━━'];
         res.list.forEach(S => out.push(`${S.best ? '👑' : '▫️'} ${S.name}: ${fmt(S.price)} × ${S.qty} = ${fmt(S.total)} ${cur}`));
         out.push('━━━━━━━━━━━━━━');
@@ -1715,7 +1715,7 @@
         const sumY = cardsTop + rows * CH + (rows - 1) * GAP + 34;
         const H = sumY + 64 + 70;
         const font = (w, s) => `${w} ${s}px 'IBM Plex Sans Arabic', 'Tajawal', sans-serif`;
-        try { await document.fonts.ready; } catch (e) { /* ignore */ }
+        try { await loadRiyalSign(); await document.fonts.ready; } catch (e) { /* ignore */ }
         const c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
         const ctx = c.getContext('2d'); ctx.scale(S, S); ctx.direction = rtl ? 'rtl' : 'ltr'; ctx.textBaseline = 'middle';
         const iso = s => '\u2066' + s + '\u2069';   // keep numbers like 5.62% left-to-right inside Arabic text

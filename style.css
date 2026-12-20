@@ -4114,3 +4114,6 @@ body.theme-elegant-light .cm-nx-key.cm-nx-done { background: var(--primary); col
 .cm-sd-client-in { min-height: 0; overflow: hidden; }
 .cm-sd-client.open .cm-sd-client-body { padding: 0; }
 .cm-sd-client.open .cm-sd-client-in { padding: 0 12px 10px; }
+/* the Saudi Riyal sign reads a little small next to big numbers */
+.cm-sheet-live-row em, .cm-currency { font-size: 1.15em; }
+.cm-sheet-send .cm-sheet-live-row em { font-size: 1.5rem; }

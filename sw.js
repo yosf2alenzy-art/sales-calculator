@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sales-calc-cache-v70';
+const CACHE_NAME = 'sales-calc-cache-v71';
 const ASSETS = [
     './',
     './index.html',
@@ -12,6 +12,9 @@ const ASSETS = [
     './icon-512.png',
     './favicon.svg',
     './logo.svg',
+    './vendor/saudi-riyal/saudi-riyal.css',
+    './vendor/saudi-riyal/saudi_riyal-regular.woff2',
+    './vendor/saudi-riyal/saudi_riyal-bold.woff2',
     './apple-touch-icon.png',
     './screenshot.png',
     './screenshot-mobile.png',
