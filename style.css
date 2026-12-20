@@ -3815,3 +3815,131 @@ footer .calc-mode-toggle-big{margin-top:0.35rem}
 .cm-rv-copy { width: 100%; margin-top: 10px; padding: 10px; border-radius: 12px; border: 1px solid var(--card-border); background: var(--cm-key-bg); color: var(--text-primary); font-family: inherit; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .cm-rv-copy:disabled { opacity: .45; cursor: default; }
 @media (max-width: 380px) { .cm-rv-fields { grid-template-columns: 1fr; } }
+
+/* =====================================================================
+   Windows redesign (2026-12-20): calculator-screen header, logo stamp,
+   progress bar, live total, spring motion, swipe to close, success tick,
+   and a branded header for the large windows.
+   ===================================================================== */
+.cm-sheet { transition: background 0.3s ease, backdrop-filter 0.3s ease; }
+.cm-sheet.open { background: rgba(8, 10, 14, 0.45); backdrop-filter: blur(7px) saturate(1.1); -webkit-backdrop-filter: blur(7px) saturate(1.1); }
+.cm-sheet-card {
+    position: relative;
+    padding: 0 0 calc(14px + env(safe-area-inset-bottom));
+    overflow: visible;
+    max-height: none;
+    display: flex; flex-direction: column;
+    margin-top: 34px;
+    transition: transform 0.46s cubic-bezier(.34, 1.42, .55, 1);
+}
+.cm-sheet-stamp {
+    position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+    width: 52px; height: 52px; border-radius: 15px; z-index: 2;
+    box-shadow: 0 0 0 4px var(--cm-stamp-ring, #14171c), 0 10px 24px -8px rgba(0, 0, 0, 0.6);
+    background: #16181d;
+}
+.cm-sheet-head {
+    position: relative; overflow: hidden;
+    border-radius: 24px 24px 0 0;
+    padding: 34px 18px 14px;
+    text-align: center;
+    color: #f8fafc;
+    background:
+        radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--primary) 20%, transparent), transparent 55%),
+        linear-gradient(180deg, #0b0d10 0%, #14171c 100%);
+    touch-action: none;
+}
+.cm-sheet-head::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,0.018) 0 1px, transparent 1px 3px); }
+.cm-sheet-head .cm-sheet-grip { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); margin: 0; background: rgba(255,255,255,0.35); opacity: 1; width: 38px; height: 4px; }
+.cm-sheet-card .cm-sheet-head h3 { color: #ffffff; font-size: 1.12rem; position: relative; z-index: 1; }
+.cm-sheet-card .cm-sheet-head p { color: #9ca3af; margin: 4px 0 0; position: relative; z-index: 1; }
+.cm-sheet-live { position: relative; z-index: 1; margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(255,255,255,0.14); }
+.cm-sheet-live[hidden] { display: none; }
+.cm-sheet-live-label { display: block; font-size: 0.74rem; font-weight: 700; color: #9ca3af; }
+.cm-sheet-live-row { display: inline-flex; align-items: baseline; gap: 6px; direction: ltr; }
+.cm-sheet-live-row b { font-size: 2rem; font-weight: 800; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; color: #ffffff; line-height: 1.15; display: inline-block; }
+.cm-sheet-live-row em { font-style: normal; font-size: 0.85rem; font-weight: 800; color: var(--primary); }
+.cm-sheet-live-row b.bump { animation: cmBump 0.32s ease; }
+@keyframes cmBump { 0% { transform: scale(1); } 45% { transform: scale(1.07); color: color-mix(in srgb, var(--primary) 60%, #fff); } 100% { transform: scale(1); } }
+.cm-sheet-prog { display: flex; gap: 6px; padding: 12px 18px 2px; }
+.cm-sheet-prog[hidden] { display: none; }
+.cm-prog-step { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.cm-prog-bar { width: 100%; height: 5px; border-radius: 3px; background: color-mix(in srgb, var(--primary) 20%, transparent); }
+.cm-prog-lbl { font-size: 0.7rem; font-weight: 700; color: var(--text-muted); }
+.cm-prog-step.done .cm-prog-bar { background: var(--primary); }
+.cm-prog-step.done .cm-prog-lbl { color: var(--text-secondary); }
+.cm-prog-step.cur .cm-prog-bar { background: var(--primary); animation: cmProgPulse 1.4s ease-in-out infinite; }
+.cm-prog-step.cur .cm-prog-lbl { color: var(--primary); font-weight: 800; }
+@keyframes cmProgPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+.cm-sheet-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; max-height: calc(88dvh - 190px); padding: 12px 18px 0; }
+@media (min-width: 900px) { .cm-sheet-head { border-radius: 24px 24px 0 0; } .cm-sheet-card { margin-top: 0; } }
+
+/* number fields look like the calculator screen */
+.cm-sheet .cm-field input.cm-num {
+    background: linear-gradient(180deg, #0b0d10, #171a20);
+    color: #ffffff; caret-color: var(--primary);
+    border: 1px solid rgba(255,255,255,0.08);
+    font-size: 1.9rem; letter-spacing: 0.03em;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.6);
+}
+.cm-sheet .cm-field input.cm-num::placeholder { color: rgba(255,255,255,0.28); }
+.cm-sheet .cm-field input.cm-num:focus { border-color: var(--primary); box-shadow: inset 0 2px 10px rgba(0,0,0,0.6), 0 0 0 3px color-mix(in srgb, var(--primary) 28%, transparent); }
+
+/* «ماذا بعد؟» as calculator keys */
+.cm-nx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cm-nx-key {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-align: center;
+    min-height: 104px; padding: 12px 8px; border-radius: 20px; cursor: pointer; font-family: inherit;
+    border: 1px solid var(--cm-key-border); background: var(--cm-key-bg); color: var(--text-primary);
+    box-shadow: var(--cm-key-shadow);
+    transition: transform 0.12s ease;
+}
+.cm-nx-key:active { transform: translateY(2px) scale(0.98); }
+.cm-nx-key i { font-size: 1.45rem; color: var(--primary); }
+.cm-nx-key b { font-size: 0.95rem; font-weight: 800; }
+.cm-nx-key small { font-size: 0.72rem; color: var(--text-muted); line-height: 1.35; }
+.cm-nx-key.cm-nx-done { border: none; background: var(--header-gradient, var(--primary)); color: var(--cm-eq-text, #1c1917); box-shadow: 0 12px 26px -10px var(--primary-glow, rgba(234,88,12,.5)); }
+.cm-nx-key.cm-nx-done small { color: inherit; opacity: 0.85; }
+.cm-nx-eq { font-size: 2rem; font-weight: 800; line-height: 1; }
+
+/* success tick after «انتهيت» */
+.cm-success { position: fixed; inset: 0; z-index: 2500; display: flex; align-items: center; justify-content: center; background: rgba(8,10,14,0.35); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); pointer-events: none; }
+.cm-success[hidden] { display: none; }
+.cm-success svg { background: #16181d; border-radius: 50%; box-shadow: 0 20px 50px -12px rgba(0,0,0,0.7); }
+.cm-success-ring { fill: none; stroke: var(--primary); stroke-width: 7; stroke-linecap: round; stroke-dasharray: 315; stroke-dashoffset: 315; transform: rotate(-90deg); transform-origin: 60px 60px; }
+.cm-success-tick { fill: none; stroke: #ffffff; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 80; stroke-dashoffset: 80; }
+.cm-success.play svg { animation: cmPopIn 0.35s cubic-bezier(.34, 1.56, .64, 1); }
+.cm-success.play .cm-success-ring { animation: cmDraw 0.45s ease forwards; }
+.cm-success.play .cm-success-tick { animation: cmDraw 0.3s 0.35s ease forwards; }
+@keyframes cmDraw { to { stroke-dashoffset: 0; } }
+@keyframes cmPopIn { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* light themes: the ring around the stamp matches the head */
+@media (prefers-reduced-motion: reduce) {
+    .cm-sheet-card { transition: none; }
+    .cm-prog-step.cur .cm-prog-bar, .cm-sheet-live-row b.bump { animation: none; }
+}
+
+/* ---- large windows: same calculator-screen header with the logo on top ---- */
+.modal-header.modal-head-brand {
+    position: relative;
+    flex-direction: column; justify-content: center; gap: 8px; text-align: center;
+    padding: 18px 56px 14px !important;
+    border-bottom: none !important;
+    color: #f8fafc;
+    background:
+        radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--primary) 20%, transparent), transparent 55%),
+        linear-gradient(180deg, #0b0d10 0%, #14171c 100%) !important;
+}
+.modal-header.modal-head-brand .modal-logo { width: 46px; height: 46px; border-radius: 13px; box-shadow: 0 0 0 3px rgba(255,255,255,0.08), 0 8px 20px -8px rgba(0,0,0,0.7); }
+.modal-header.modal-head-brand h3 { color: #ffffff !important; justify-content: center; font-size: 1.15rem; margin: 0 !important; }
+.modal-header.modal-head-brand h3 > i:first-child { color: var(--primary) !important; }
+.modal-header.modal-head-brand > :not(.modal-logo):not(h3) { position: absolute; top: 10px; inset-inline-end: 12px; }
+.modal-header.modal-head-brand .close-modal-btn { color: #e5e7eb !important; }
+.modal-card { animation: scaleIn 0.42s cubic-bezier(0.34, 1.45, 0.55, 1) forwards; }
+.modal-overlay { background: rgba(8, 10, 14, 0.55); backdrop-filter: blur(7px) saturate(1.1); -webkit-backdrop-filter: blur(7px) saturate(1.1); }
+.login-avatar.login-avatar-logo { background: none !important; box-shadow: none !important; padding: 0 !important; }
+.login-avatar.login-avatar-logo img { width: 64px; height: 64px; border-radius: 18px; display: block; }
+body.theme-warehouse-light .cm-nx-key.cm-nx-done,
+body.theme-elegant-light .cm-nx-key.cm-nx-done { background: var(--primary); color: #ffffff; }
+.cm-nx-key.cm-nx-done { box-shadow: 0 3px 0 color-mix(in srgb, var(--primary) 55%, #000), 0 12px 26px -10px var(--primary-glow, rgba(234,88,12,.5)); }
