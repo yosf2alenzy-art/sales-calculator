@@ -1,3 +1,28 @@
+// Release number: raise it together with version.json, the ?v= numbers in index.html and CACHE_NAME in sw.js.
+const APP_BUILD = 73;
+
+// If a phone keeps an older copy (installed app, browser cache), fetch the current release number
+// and, when it is newer, clear the stored copy and reload once.
+(function keepFresh() {
+    if (!('fetch' in window) || location.protocol === 'file:') return;
+    const check = () => fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null)
+        .then(async v => {
+            if (!v || !(Number(v.build) > APP_BUILD)) return;
+            if (window.__appReloading) return;
+            const key = 'sales_calc_refreshed_to_' + v.build;
+            try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) { /* ignore */ }
+            try {
+                if (navigator.serviceWorker) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.update().catch(() => null))); }
+                if (window.caches) { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); }
+            } catch (e) { /* ignore */ }
+            window.__appReloading = true;
+            location.reload();
+        }).catch(() => null);
+    window.addEventListener('load', () => setTimeout(check, 1500));
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+})();
+
 // Translations Dictionary
 const translations = {
     ar: {

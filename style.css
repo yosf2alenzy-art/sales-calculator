@@ -4121,3 +4121,8 @@ body.theme-elegant-light .cm-nx-key.cm-nx-done { background: var(--primary); col
 .doc-logo { width: 28px; height: 28px; border-radius: 8px; vertical-align: middle; display: inline-block; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
 .qx-made { display: inline-flex; align-items: center; gap: 8px; }
 .doc-issued-by { display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* printing a quotation or report from calculator mode: hide the calculator layers */
+@media print {
+    #calcModeOverlay, #cmSheet, #cmSuccess, .cm-tour, #cmTour { display: none !important; }
+}
