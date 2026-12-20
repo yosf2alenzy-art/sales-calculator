@@ -99,6 +99,11 @@
             sdShare: 'واتساب', sdShareHint: 'ملف أو رابط أو نص',
             sdPdf: 'PDF', sdPdfHint: 'تقرير النتائج',
             sdCopy: 'نسخ النص', sdLast: 'آخر استخدام',
+            sdReady: 'النتيجة جاهزة', sdFinal: 'الإجمالي النهائي', sdSavedPill: 'وفّر العميل', sdGroups: 'مجموعات', sdVatIncl: 'شامل الضريبة',
+            sdQuick: 'إرسال سريع', sdFav: 'الأكثر استخداماً', sdOr: 'أو أرسلها بطريقة أخرى',
+            sdClient: 'العميل', sdClientAdd: 'أضف اسم العميل وجواله (اختياري)', sdClientName: 'اسم العميل', sdClientPhone: 'جوال العميل',
+            sdClientNote: 'يظهر في عرض السعر والتقرير، وتصله رسالة واتساب مباشرة', sdTo: 'إلى',
+            sdNew: 'عملية جديدة', sdNewDone: 'بدأت عملية جديدة · السابقة محفوظة في السجل', sdClose: 'إغلاق', sdHello: 'السلام عليكم',
             copied: 'تم نسخ الإيصال ✅',
             groupAdded: 'بدأت مجموعة جديدة',
             undone: 'تم التراجع عن آخر سطر',
@@ -202,6 +207,11 @@
             sdShare: 'WhatsApp', sdShareHint: 'File, link or text',
             sdPdf: 'PDF', sdPdfHint: 'Results report',
             sdCopy: 'Copy text', sdLast: 'Last used',
+            sdReady: 'Result ready', sdFinal: 'Final total', sdSavedPill: 'Client saves', sdGroups: 'groups', sdVatIncl: 'VAT incl.',
+            sdQuick: 'Quick send', sdFav: 'Most used', sdOr: 'or send it another way',
+            sdClient: 'Client', sdClientAdd: 'Add the client name and mobile (optional)', sdClientName: 'Client name', sdClientPhone: 'Client mobile',
+            sdClientNote: 'Shown on the quotation and report; WhatsApp opens their chat directly', sdTo: 'to',
+            sdNew: 'New calculation', sdNewDone: 'New calculation started · the previous one is in the history', sdClose: 'Close', sdHello: 'Hello',
             copied: 'Receipt copied ✅',
             groupAdded: 'New group started',
             undone: 'Last line undone',
@@ -303,7 +313,8 @@
     let flowStack = [];
     let flowGroupId = null;      // set when adding to a group chosen from «العملية الحالية»
     let skipDiscOnce = false;    // «صنف آخر بنفس الخصومات»: no discount window for this item
-    const resetFlow = () => { flowStack = []; flowGroupId = null; skipDiscOnce = false; };
+    let client = { name: '', phone: '' };   // optional client details from «إرسال النتيجة»
+    const resetFlow = () => { flowStack = []; flowGroupId = null; skipDiscOnce = false; client = { name: '', phone: '' }; };
     function currentGroup() {
         if (flowGroupId && state.groups) {
             const fg = state.groups.find(x => String(x.id) === String(flowGroupId));
@@ -513,6 +524,8 @@
         $('cmSheetTitle').textContent = cfg.title;
         $('cmSheetHelp').textContent = cfg.help || '';
         renderProg(cfg.step || 0);
+        const sheetEl = $('cmSheet');
+        sheetEl.className = 'cm-sheet' + (sheetEl.classList.contains('open') ? ' open' : '') + (cfg.className ? ' ' + cfg.className : '');
         const backBtn = $('cmSheetBack');
         if (backBtn) {
             backBtn.hidden = !cfg.back;
@@ -550,7 +563,7 @@
         $('cmSheetPrimary').textContent = cfg.primary || t('confirm');
         $('cmSheetPrimary').hidden = !!cfg.noPrimary;
         $('cmSheetCancel').classList.toggle('cm-full', !!cfg.noPrimary);
-        $('cmSheetCancel').textContent = t('cancel');
+        $('cmSheetCancel').textContent = cfg.cancelLabel || t('cancel');
         const sec = $('cmSheetSecondary');
         if (cfg.secondary) { sec.hidden = false; sec.textContent = cfg.secondary.label; sec.classList.toggle('danger', !!cfg.secondary.danger); }
         else sec.hidden = true;
@@ -593,7 +606,10 @@
             res = { label: t('lvCurrent'), value: fmt(r.final), cur: getActiveCurrency() };
         }
         box.hidden = false;
-        $('cmSheetLiveLabel').textContent = res.label;
+        if (res.html) $('cmSheetLiveLabel').innerHTML = res.label; else $('cmSheetLiveLabel').textContent = res.label;
+        let extra = $('cmSheetLiveExtra');
+        if (!extra) { extra = document.createElement('div'); extra.id = 'cmSheetLiveExtra'; extra.className = 'cm-sheet-live-extra'; box.appendChild(extra); }
+        if (first) extra.innerHTML = sheetCfg.liveExtra || '';
         $('cmSheetLiveCur').textContent = res.cur === undefined ? getActiveCurrency() : res.cur;
         const v = $('cmSheetLiveValue');
         if (v.textContent !== res.value) {
@@ -1047,38 +1063,119 @@
         return !!el && getComputedStyle(el).display !== 'none';
     }
 
+    // fills the client fields of the quotation / report windows after they open
+    function fillClient(nameId, phoneId) {
+        if (!client.name && !client.phone) return;
+        setTimeout(() => {
+            [[nameId, client.name], [phoneId, client.phone]].forEach(([id, v]) => {
+                const el = $(id);
+                if (el && v) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }
+            });
+        }, 60);
+    }
+    const SEND_RUN = {
+        quote: () => { DOCK.quote(); fillClient('quoteCustomerName', 'quoteCustomerPhone'); },
+        pdf: () => { DOCK.pdf(); fillClient('pdfCustomerName', 'pdfCustomerPhone'); },
+        image: () => DOCK.image(),
+        share: () => DOCK.share(),
+        copy: () => DOCK.copy()
+    };
+
+    // counts the hero total up from zero
+    function countUp(el, to, ms) {
+        const reduce = document.documentElement.hasAttribute('data-reduce-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (!el || reduce) { if (el) el.textContent = fmt(to); return; }
+        const t0 = performance.now();
+        const step = now => {
+            const k = Math.min(1, (now - t0) / ms);
+            const e = 1 - Math.pow(1 - k, 3);
+            el.textContent = fmt(k < 1 ? to * e : to);
+            if (k < 1 && el.isConnected) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+    }
+
     function openSend() {
         const r = compute();
         if (!(r.original > 0)) return flash(t('errNoProducts'));
         saveToHistory();
         const items = r.groups.reduce((s, g) => s + g.lines.filter(l => l.kind === 'product').length, 0);
+        const groups = r.groups.filter(g => g.hasProducts).length;
         const cur = getActiveCurrency();
-        const last = safeGetLocalStorage(SEND_LAST_KEY) || '';
-        const opts = [
-            ['quote', 'fa-solid fa-file-invoice-dollar', t('sdQuote'), t('sdQuoteHint')],
-            ['image', 'fa-solid fa-image', t('sdImage'), t('sdImageHint')],
-            ['share', 'fa-brands fa-whatsapp', t('sdShare'), t('sdShareHint')],
-            ['pdf', 'fa-solid fa-file-pdf', t('sdPdf'), t('sdPdfHint')]
-        ].filter(o => dockAllowed(o[0]));
-        const summary = `<div class="cm-sd-sum">
-            <span><b class="cm-ltr">${items}</b> ${t('sdItems')}</span>
-            <span>${t('sdTotal')} <b class="cm-ltr">${fmt(r.final)} ${esc(cur)}</b></span>
-            ${r.saved > 0 ? `<span>${t('sdSaved')} <b class="cm-ltr">${fmt(r.saved)}</b></span>` : ''}
-        </div>`;
+        const META = {
+            share: ['fa-brands fa-whatsapp', t('sdShare'), t('sdShareHint')],
+            quote: ['fa-solid fa-file-invoice-dollar', t('sdQuote'), t('sdQuoteHint')],
+            image: ['fa-solid fa-image', t('sdImage'), t('sdImageHint')],
+            pdf: ['fa-solid fa-file-pdf', t('sdPdf'), t('sdPdfHint')]
+        };
+        const avail = ['share', 'quote', 'image', 'pdf'].filter(dockAllowed);
+        if (!avail.length) avail.push('image');
+        const lastRaw = safeGetLocalStorage(SEND_LAST_KEY) || '';
+        const hero = avail.includes(lastRaw) ? lastRaw : avail[0];
+        const rest = avail.filter(k => k !== hero);
+        const toLine = () => client.phone ? `${t('sdTo')} <b class="cm-ltr">${esc(client.phone)}</b>` : META[hero][2];
+        const heroHtml = `<button type="button" class="cm-sd-hero cm-sd-${hero}" data-sd="${hero}" style="--i:1">
+                <span class="cm-sd-hero-ic"><i class="${META[hero][0]}"></i></span>
+                <span class="cm-sd-hero-txt"><em>${lastRaw === hero ? t('sdLast') : t('sdQuick')}</em><b>${META[hero][1]}</b><small id="cmSdHeroSub">${toLine()}</small></span>
+                <span class="cm-sd-hero-go"><i class="fa-solid ${L() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right'}"></i></span>
+            </button>`;
+        const restHtml = rest.map((k, i) => `<button type="button" class="cm-sd-tile cm-sd-${k}" data-sd="${k}" style="--i:${i + 2}"><i class="${META[k][0]}"></i><b>${META[k][1]}</b></button>`).join('');
+        const hasClient = !!(client.name || client.phone);
+        const clientHtml = `<div class="cm-sd-client${hasClient ? ' open' : ''}" id="cmSdClient" style="--i:0">
+                <button type="button" class="cm-sd-client-toggle" data-sd="client"><i class="fa-solid fa-user-plus"></i><span>${hasClient ? t('sdClient') : t('sdClientAdd')}</span><i class="fa-solid fa-chevron-down cm-sd-chev"></i></button>
+                <div class="cm-sd-client-body"><div class="cm-sd-client-in">
+                    <div class="cm-sd-client-row">
+                        <input type="text" id="cmSdName" autocomplete="off" placeholder="${t('sdClientName')}" value="${esc(client.name)}">
+                        <input type="tel" id="cmSdPhone" inputmode="tel" dir="ltr" autocomplete="off" placeholder="05xxxxxxxx" value="${esc(client.phone)}">
+                    </div>
+                    <small>${t('sdClientNote')}</small>
+                </div></div>
+            </div>`;
+        const utilHtml = `<div class="cm-sd-util" style="--i:${rest.length + 2}">
+                ${dockAllowed('copy') ? `<button type="button" data-sd="copy"><i class="fa-regular fa-copy"></i>${t('sdCopy')}</button>` : ''}
+                <button type="button" data-sd="edit"><i class="fa-solid fa-pen-to-square"></i>${t('editOp')}</button>
+                <button type="button" data-sd="new"><i class="fa-solid fa-plus"></i>${t('sdNew')}</button>
+            </div>`;
+        const metaLine = [`<span><b class="cm-ltr">${items}</b> ${t('sdItems')}</span>`,
+            groups > 1 ? `<span><b class="cm-ltr">${groups}</b> ${t('sdGroups')}</span>` : '',
+            state.applyVat ? `<span>${t('sdVatIncl')} <b class="cm-ltr">${formatNumberForVatLabel(state.vatRate)}%</b></span>` : ''].filter(Boolean).join('<i class="cm-dot"></i>');
         openSheet({
-            title: t('sdTitle'), help: '', fields: [], noPrimary: true, step: 5, live: false,
+            title: t('sdTitle'), help: '', fields: [], noPrimary: true, step: 5,
+            className: 'cm-sheet-send', cancelLabel: t('sdClose'),
             back: guideOn() ? () => goBack(openWhatNext) : null,
-            secondary: { label: `✎ ${t('editOp')}`, onClick: () => goBack(openOperation) },
-            body: `${summary}<div class="cm-sd-grid">${opts.map(o => optBtn('data-sd', o[0], o[1], o[2], o[3], o[0] === last ? 'cm-go-last' : '', o[0] === last ? t('sdLast') : '')).join('')}</div>
-                ${dockAllowed('copy') ? `<button type="button" class="cm-rv-copy" data-sd="copy"><i class="fa-regular fa-copy"></i> ${t('sdCopy')}</button>` : ''}`,
+            preview: () => ({ label: `<i class="fa-solid fa-circle-check"></i> ${t('sdReady')}`, html: true, value: fmt(r.final), cur }),
+            liveExtra: `${r.saved > 0 ? `<div class="cm-sd-save"><i class="fa-solid fa-tags"></i> ${t('sdSavedPill')} <b class="cm-ltr">${fmt(r.saved)}</b> <span class="cm-ltr">(${r.savedPct.toFixed(1)}%)</span></div>` : ''}<div class="cm-sd-meta">${metaLine}</div>`,
+            body: `${clientHtml}${heroHtml}${rest.length ? `<div class="cm-sd-or"><span>${t('sdOr')}</span></div><div class="cm-sd-tiles cm-sd-n${rest.length}">${restHtml}</div>` : ''}${utilHtml}`,
+            onOpen: () => {
+                countUp($('cmSheetLiveValue'), r.final, 750);
+                const nm = $('cmSdName'), ph = $('cmSdPhone');
+                const sync = () => {
+                    client.name = nm.value.trim(); client.phone = ph.value.trim();
+                    const sub = $('cmSdHeroSub');
+                    if (sub) sub.innerHTML = toLine();
+                };
+                nm.addEventListener('input', sync); ph.addEventListener('input', sync);
+            },
             onBodyClick: e => {
                 const b = e.target.closest('[data-sd]');
                 if (!b) return;
                 const k = b.getAttribute('data-sd');
-                safeSetLocalStorage(SEND_LAST_KEY, k);
-                closeSheet();
-                const fn = DOCK[k];
-                if (fn) setTimeout(fn, 240);
+                if (k === 'client') {
+                    const box = $('cmSdClient');
+                    box.classList.toggle('open');
+                    if (box.classList.contains('open')) setTimeout(() => $('cmSdName').focus(), 120);
+                    return;
+                }
+                if (k === 'edit') return goBack(openOperation);
+                if (k === 'new') {
+                    closeSheet();
+                    clearAll();
+                    showToast(t('sdNewDone'));
+                    return setTimeout(stepQty, 320);
+                }
+                if (k !== 'copy') safeSetLocalStorage(SEND_LAST_KEY, k);
+                b.classList.add('cm-sd-pressed');
+                setTimeout(() => { closeSheet(); const fn = SEND_RUN[k]; if (fn) setTimeout(fn, 240); }, 140);
             }
         });
     }
@@ -1226,6 +1323,12 @@
         if (btn) btn.click();
     }
 
+    // the receipt text, greeting the client by name when it is known
+    function waMessage() {
+        const hello = client.name ? `${t('sdHello')} ${client.name}${L() === 'ar' ? '،' : ','}\n\n` : '';
+        return hello + receiptText();
+    }
+
     function receiptText() {
         const r = compute();
         const cur = getActiveCurrency();
@@ -1279,11 +1382,13 @@
                 if (!b) return;
                 const how = b.getAttribute('data-wa');
                 const name = `receipt-${window.ShareTools.stamp()}.pdf`;
-                if (how === 'link') window.ShareTools.sendPdfToWhatsApp({ makePdf, name, message: receiptText() });
-                else if (how === 'file') window.ShareTools.sharePdfFile({ makePdf, name, message: receiptText() });
+                const msg = waMessage();
+                if (how === 'link') window.ShareTools.sendPdfToWhatsApp({ makePdf, name, message: msg, phone: client.phone });
+                else if (how === 'file') window.ShareTools.sharePdfFile({ makePdf, name, message: msg });
                 else {
                     if (typeof triggerUsageStats === 'function') triggerUsageStats();
-                    window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(receiptText()), '_blank', 'noopener');
+                    const ph = window.ShareTools.normalizePhone(client.phone);
+                    window.open('https://api.whatsapp.com/send?' + (ph ? `phone=${ph}&` : '') + 'text=' + encodeURIComponent(msg), '_blank', 'noopener');
                 }
                 closeSheet();
             }
