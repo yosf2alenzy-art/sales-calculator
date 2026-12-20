@@ -484,6 +484,11 @@
                         <span data-i18n="settingsCalcClearConfirm">وضع الحاسبة: طلب تأكيد قبل مسح العملية</span>
                     </label>
 
+                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; user-select: none;">
+                        <input type="checkbox" id="settingsToggleCalcGuide" style="width: 1.15rem; height: 1.15rem; cursor: pointer; accent-color: var(--primary);">
+                        <span data-i18n="settingsCalcGuide">وضع الحاسبة: اقتراح الخطوة التالية بعد الخصم (ماذا بعد؟ والإرسال)</span>
+                    </label>
+
                     <label style="display: flex; align-items: flex-start; gap: 0.5rem; cursor: pointer; user-select: none;">
                         <input type="checkbox" id="settingsToggleCalcProducts" checked style="width: 1.15rem; height: 1.15rem; cursor: pointer; accent-color: var(--primary); margin-top: 0.2rem;">
                         <span style="display: flex; flex-direction: column; gap: 0.2rem;">
@@ -1013,6 +1018,9 @@
                 <div style="background: color-mix(in srgb, var(--primary) 8%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent); border-radius: 14px; padding: 1rem 1.1rem;">
                     <h3 style="color: var(--primary); font-weight: 900; font-size: 1.35rem; margin: 0 0 0.75rem 0;"><i class="fa-solid fa-wand-magic-sparkles"></i> الجديد في هذا الإصدار</h3>
                     <ul style="padding-right: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; font-size: 1.1rem; color: var(--text-primary); margin: 0; list-style-type: square;">
+                        <li><strong>الحاسبة تقودك خطوة بخطوة:</strong> بعد الخصم تظهر «ماذا بعد؟»: صنف آخر بنفس الخصومات، أو مجموعة جديدة، أو خصم مبلغ، أو «انتهيت ✓» التي تفتح «إرسال النتيجة» (عرض سعر، صورة الإيصال، واتساب، PDF، نسخ) مع ملخص العملية.</li>
+                        <li><strong>الخصم العكسي بطريقتين:</strong> «حساب مستقل» بخانتي السعر والسعر بعد الخصم لمعرفة نسبة الخصم الدقيقة، و«على العملية الحالية» يُظهر النسبة الإضافية فوق خصوماتك والنسبة الكلية من السعر الأصلي.</li>
+                        <li><strong>شعار جديد للحاسبة:</strong> في تبويب المتصفح وأيقونة الجوال ومعاينة الرابط في واتساب، وبجوار اسم الحاسبة في الوضعين.</li>
                         <li><strong>عرض سعر بتصميم جديد:</strong> رأس داكن باسم الشركة والفرع، وخانات رقم العرض والتاريخ و«صالح حتى» ومُعدّ العرض، وجدول أصناف أنيق، وإجمالي نهائي بارز، وشروط مرقّمة تظهر في ملف PDF، ومكان للتوقيع والختم.</li>
                         <li><strong>رمز QR لعرض السعر:</strong> يفتح نسخة PDF من نفس العرض بكاميرا الجوال، ويعمل حتى تاريخ «صالح حتى» (15 يوماً افتراضياً، تُغيَّر حتى 90 يوماً)، ثم يتوقف ويُظهر للعميل أن العرض انتهت صلاحيته.</li>
                         <li><strong>«صادر من حاسبة الدهمشي الذكية»:</strong> في أسفل كل ما يصدر عن الحاسبة: عرض السعر، والتقرير، وصورة الإيصال، وصورة المقارنة، والرسائل النصية، وملف الإكسل، وكل مستند بعنوانه هو.</li>

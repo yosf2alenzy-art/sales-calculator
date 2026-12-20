@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sales-calc-cache-v66';
+const CACHE_NAME = 'sales-calc-cache-v67';
 const ASSETS = [
     './',
     './index.html',
