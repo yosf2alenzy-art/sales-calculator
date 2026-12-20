@@ -51,9 +51,12 @@ function previewPage(req, res, row) {
     const desc = isQuote
         ? `الشركة الأساسية - فرع حفر الباطن · صالح حتى ${fmtDate(row.expires_at)}`
         : 'الشركة الأساسية - فرع حفر الباطن · صادر من حاسبة الدهمشي الذكية';
+    const pdfUrl = base + '/f/' + id + '?raw=1';
     res.statusCode = 200;
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=600');
+    // never cached by the CDN: people opening the same link must always get the PDF
+    res.setHeader('Cache-Control', 'private, no-cache, no-store');
+    res.setHeader('Vary', 'User-Agent');
     res.end(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${escHtml(title)}</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="حاسبة الدهمشي الذكية">
 <meta property="og:title" content="${escHtml(title)}"><meta property="og:description" content="${escHtml(desc)}">
@@ -62,8 +65,11 @@ function previewPage(req, res, row) {
 <meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="شعار حاسبة الدهمشي الذكية">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${base}/og-image.png">
-<link rel="icon" href="${base}/favicon.svg"></head>
-<body><h1>${escHtml(title)}</h1><p>${escHtml(desc)}</p></body></html>`);
+<link rel="icon" href="${base}/favicon.svg">
+<script>location.replace(${JSON.stringify(pdfUrl)});</script></head>
+<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#f8f7f4;font-family:Tahoma,'Segoe UI',sans-serif;color:#111827;text-align:center">
+<div><img src="${base}/icon-192.png" width="72" height="72" alt="" style="border-radius:18px"><h1 style="font-size:20px">${escHtml(title)}</h1><p style="color:#6b7280">${escHtml(desc)}</p>
+<a href="${escHtml(pdfUrl)}" style="display:inline-block;margin-top:8px;padding:12px 22px;border-radius:12px;background:#ea580c;color:#fff;text-decoration:none;font-weight:bold">فتح الملف PDF</a></div></body></html>`);
 }
 
 const fmtDate = d => {
@@ -92,13 +98,15 @@ module.exports = async (req, res) => {
             }
             // link-preview robots (WhatsApp, Telegram…) get a small page with the program logo and a title;
             // people who open the link still get the PDF itself
-            if (isPreviewBot(req)) return previewPage(req, res, row);
+            const raw = !!(req.query && req.query.raw);
+            if (!raw && isPreviewBot(req)) return previewPage(req, res, row);
             const buf = Buffer.from(row.data, 'base64');
             res.statusCode = 200;
             res.setHeader('Content-Type', 'application/pdf');
             res.setHeader('Content-Length', buf.length);
             res.setHeader('Content-Disposition', `inline; filename*=UTF-8''${encodeURIComponent(row.name)}`);
-            res.setHeader('Cache-Control', 'private, no-cache');   // always re-checked, so an expired quote stops at once
+            res.setHeader('Cache-Control', 'private, no-cache, no-store');   // always re-checked, so an expired quote stops at once
+            res.setHeader('Vary', 'User-Agent');
             return res.end(buf);
         }
 
