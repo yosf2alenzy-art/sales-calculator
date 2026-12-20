@@ -82,6 +82,11 @@
             rvAddExtra: 'إضافة النسبة الإضافية كخصم ⚡', rvReplace: 'استبدال كل الخصومات بالنسبة الكلية',
             rvExtraHigh: 'المبلغ أعلى من الإجمالي الحالي',
             stQty: 'كمية', stPrice: 'سعر', stDisc: 'خصم', stSend: 'إرسال',
+            backBtn: 'رجوع', editOp: 'تعديل العملية', opTitle: 'العملية الحالية', opHelp: 'اضغط على أي سطر لتعديله أو حذفه',
+            opAddItem: 'صنف', opAddDisc: 'خصم', opRename: 'تسمية المجموعة', opRenameLabel: 'اسم المجموعة', opDelGroup: 'حذف المجموعة',
+            opEmpty: 'لا توجد عملية بعد', opDone: 'تم',
+            shEditDiscTitle: 'تعديل الخصم', shEditDiscPct: 'نسبة الخصم %', shEditDiscFixed: 'مبلغ الخصم للوحدة',
+            sameHint: 'نفس خصومات المجموعة تُطبَّق تلقائياً', delDisc: 'حذف الخصم',
             lvAfterAdd: 'الإجمالي بعد الإضافة', lvAfterDisc: 'الإجمالي بعد الخصم', lvAfterEdit: 'الإجمالي بعد التعديل', lvCurrent: 'الإجمالي الحالي',
             nxTitle: 'ماذا بعد؟', nxSame: 'صنف آخر بنفس الخصومات', nxSameHint: 'يُضاف إلى نفس المجموعة وتُطبّق عليه خصوماتها',
             nxGroup: 'مجموعة جديدة', nxGroupHint: 'صنف بخصومات مختلفة',
@@ -180,6 +185,11 @@
             rvAddExtra: 'Add the extra rate as a discount ⚡', rvReplace: 'Replace all discounts with the total rate',
             rvExtraHigh: 'Amount is higher than the current total',
             stQty: 'Qty', stPrice: 'Price', stDisc: 'Discount', stSend: 'Send',
+            backBtn: 'Back', editOp: 'Edit calculation', opTitle: 'Current calculation', opHelp: 'Tap any line to edit or delete it',
+            opAddItem: 'Item', opAddDisc: 'Discount', opRename: 'Rename group', opRenameLabel: 'Group name', opDelGroup: 'Delete group',
+            opEmpty: 'No calculation yet', opDone: 'Done',
+            shEditDiscTitle: 'Edit discount', shEditDiscPct: 'Discount rate %', shEditDiscFixed: 'Discount per unit',
+            sameHint: 'The group discounts apply automatically', delDisc: 'Delete discount',
             lvAfterAdd: 'Total after adding', lvAfterDisc: 'Total after discount', lvAfterEdit: 'Total after editing', lvCurrent: 'Current total',
             nxTitle: 'What next?', nxSame: 'Another item, same discounts', nxSameHint: 'Added to the same group with its discounts',
             nxGroup: 'New group', nxGroupHint: 'An item with different discounts',
@@ -263,7 +273,7 @@
                         label = `${t('disc')} ${fmt(d.value)} ${t('perUnit')}` + (totalQty > 1 ? ` × ${totalQty}` : '');
                     }
                     current = Math.max(0, preciseRound(start - amount));
-                    lines.push({ kind: 'discount', key: 'd' + d.id, label, amount });
+                    lines.push({ kind: 'discount', key: 'd' + d.id, gid: g.id, did: d.id, label, amount });
                 });
             }
             original += gOriginal;
@@ -289,7 +299,17 @@
     }
 
     // ---------- mutations on state.groups ----------
+    // the guided flow remembers what it just did, so «رجوع» can undo it step by step
+    let flowStack = [];
+    let flowGroupId = null;      // set when adding to a group chosen from «العملية الحالية»
+    let skipDiscOnce = false;    // «صنف آخر بنفس الخصومات»: no discount window for this item
+    const resetFlow = () => { flowStack = []; flowGroupId = null; skipDiscOnce = false; };
     function currentGroup() {
+        if (flowGroupId && state.groups) {
+            const fg = state.groups.find(x => String(x.id) === String(flowGroupId));
+            if (fg) return fg;
+            flowGroupId = null;
+        }
         if (!state.groups || state.groups.length === 0) {
             state.groups = [{ id: generateId(), name: getGroupName(0, L()), products: [], discounts: [], activePresetId: '', collapsed: false }];
         }
@@ -312,23 +332,45 @@
         g.products.push({ id, name: name || '', price, quantity: qty });
         lastAddedKey = 'p' + id;
         commit();
+        return { gid: g.id, pid: id };
     }
 
     function addDiscounts(list) {
         const g = currentGroup();
         if (!groupHasProducts(g)) { flash(t('errNoProducts')); return false; }
         g.discounts = g.discounts || [];
+        const ids = [];
         list.forEach(({ type, value }) => {
             const id = generateId();
             g.discounts.push({ id, type, value });
+            ids.push(id);
             lastAddedKey = 'd' + id;
         });
         g.activePresetId = '';
         commit();
-        return true;
+        return { gid: g.id, ids };
+    }
+
+    function removeProduct(gid, pid) {
+        const g = (state.groups || []).find(x => String(x.id) === String(gid));
+        if (!g) return null;
+        const p = (g.products || []).find(x => String(x.id) === String(pid));
+        g.products = (g.products || []).filter(x => String(x.id) !== String(pid));
+        if (!groupHasProducts(g)) g.discounts = [];
+        commit();
+        return p || null;
+    }
+    function removeDiscounts(gid, ids) {
+        const g = (state.groups || []).find(x => String(x.id) === String(gid));
+        if (!g) return [];
+        const removed = (g.discounts || []).filter(d => ids.includes(d.id));
+        g.discounts = (g.discounts || []).filter(d => !ids.includes(d.id));
+        commit();
+        return removed;
     }
 
     function newGroup() {
+        flowGroupId = null;
         const g = currentGroup();
         if (!groupHasProducts(g)) return flash(t('errNoProducts'));
         state.groups.push({ id: generateId(), name: getGroupName(state.groups.length, L()), products: [], discounts: [], activePresetId: '', collapsed: false });
@@ -354,7 +396,7 @@
         const hasData = compute().original > 0 || state.groups.length > 1;
         if (hasData && state.calcClearConfirm && !confirm(t('clearConfirm'))) return;
         saveToHistory();
-        buffer = ''; pendingPrice = null; pendingQty = null;
+        buffer = ''; pendingPrice = null; pendingQty = null; resetFlow();
         state.groups = [{ id: generateId(), name: getGroupName(0, L()), products: [{ id: generateId(), name: '', price: '', quantity: '' }], discounts: [], activePresetId: '', collapsed: false }];
         const target = $('targetFinalPriceInput'); if (target) target.value = '';
         const badge = $('reverseDiscountBadge'); if (badge) badge.style.display = 'none';
@@ -363,7 +405,7 @@
 
     // opening calculator mode starts from 0; the previous calculation is kept in the history
     function startFresh() {
-        buffer = ''; pendingPrice = null; pendingQty = null;
+        buffer = ''; pendingPrice = null; pendingQty = null; resetFlow();
         const hadData = compute().original > 0 || (state.groups || []).length > 1;
         if (!hadData) return;
         saveToHistory();
@@ -471,6 +513,11 @@
         $('cmSheetTitle').textContent = cfg.title;
         $('cmSheetHelp').textContent = cfg.help || '';
         renderProg(cfg.step || 0);
+        const backBtn = $('cmSheetBack');
+        if (backBtn) {
+            backBtn.hidden = !cfg.back;
+            backBtn.innerHTML = `<i class="fa-solid ${L() === 'ar' ? 'fa-arrow-right' : 'fa-arrow-left'}"></i> ${t('backBtn')}`;
+        }
         const card = document.querySelector('#cmSheet .cm-sheet-card');
         if (card) { card.style.transform = ''; card.style.transition = ''; }
         const fields = $('cmSheetFields');
@@ -647,9 +694,11 @@
     }
 
     // ---------- the steps ----------
+    function goBack(fn) { closeSheet(); setTimeout(fn, 240); }
+
     function stepQty() {
         openSheet({
-            title: t('shQtyTitle'), help: t('shQtyHelp'), step: 1,
+            title: t('shQtyTitle'), help: skipDiscOnce ? t('sameHint') : t('shQtyHelp'), step: 1,
             fields: [{ key: 'qty', label: t('shQty'), type: 'num', value: pendingQty || '', placeholder: '0' }],
             chips: [1, 2, 3, 4, 5, 10],
             primary: t('next'),
@@ -663,10 +712,12 @@
         });
     }
 
-    function stepPrice() {
+    function stepPrice(prefill) {
+        prefill = prefill || {};
         const hasList = adminProducts().length > 0;
         openSheet({
             title: t('shPriceTitle'), step: 2,
+            back: () => goBack(stepQty),
             preview: v => {
                 const price = num(v.price);
                 if (!(price > 0)) return null;
@@ -678,8 +729,8 @@
             },
             help: t('shPriceHelp') + (pendingQty ? ` · ${t('shQty')}: ${pendingQty}` : ''),
             fields: [
-                { key: 'price', label: t('shPrice'), type: 'num', value: buffer || '', placeholder: '0' },
-                { key: 'name', label: t('shNameOpt'), type: 'text', placeholder: t('shNamePh') }
+                { key: 'price', label: t('shPrice'), type: 'num', value: prefill.price || buffer || '', placeholder: '0' },
+                { key: 'name', label: t('shNameOpt'), type: 'text', value: prefill.name || '', placeholder: t('shNamePh') }
             ],
             suggest: hasList,
             onConfirm: v => {
@@ -687,8 +738,14 @@
                 if (!(price > 0)) { sheetError(t('errValue')); return false; }
                 const qty = pendingQty || 1;
                 pendingQty = null; buffer = ''; pendingPrice = null;
-                addProduct(price, qty, (v.name || '').trim());
+                const added = addProduct(price, qty, (v.name || '').trim());
+                flowStack.push({ kind: 'product', gid: added.gid, pid: added.pid, price, qty, name: (v.name || '').trim(), skipped: skipDiscOnce });
                 closeSheet();
+                if (skipDiscOnce) {        // «صنف آخر بنفس الخصومات»: the group's discounts already apply
+                    skipDiscOnce = false;
+                    if (guideOn()) setTimeout(openWhatNext, 260);
+                    return;
+                }
                 setTimeout(stepDisc, 260);     // continue to step 3
             }
         });
@@ -703,10 +760,25 @@
         });
     }
 
-    function stepDisc() {
+    // «رجوع» from a window that comes after a product was added: take the product back out and edit it again
+    function backToPrice() {
+        const top = flowStack[flowStack.length - 1];
+        if (top && top.kind === 'product') {
+            flowStack.pop();
+            removeProduct(top.gid, top.pid);
+            pendingQty = top.qty;
+            skipDiscOnce = !!top.skipped;
+            return goBack(() => stepPrice({ price: top.price, name: top.name }));
+        }
+        goBack(stepQty);
+    }
+
+    function stepDisc(prefillList) {
         if (!groupHasProducts(currentGroup())) return flash(t('errNoProducts'));
         openSheet({
             title: t('shDiscTitle'), help: t('shDiscHelp'), step: 3,
+            back: backToPrice,
+            onOpen: () => { if (prefillList && prefillList.length) { sheetList = prefillList.slice(); renderSheetList(); } },
             preview: (v, list) => {
                 const typed = parseRates(v.rate).filter(x => x > 0 && x < 100).map(value => ({ type: 'percent', value }));
                 const all = list.concat(typed);
@@ -720,12 +792,13 @@
             chips: [2, 3, 4, 5, 6, 35],
             presets: approvedPresets(),
             list: true,
-            secondary: guideOn() ? { label: t('noDisc'), onClick: () => { closeSheet(); setTimeout(openWhatNext, 260); } } : null,
+            secondary: guideOn() ? { label: t('noDisc'), onClick: () => { flowStack.push({ kind: 'nodisc' }); closeSheet(); setTimeout(openWhatNext, 260); } } : null,
             onConfirm: (v, list) => {
                 if (!list.length) { sheetError(t('errValue')); return false; }
                 const g = currentGroup();
                 const wasEmpty = !(g.discounts || []).length;
                 const ok = addDiscounts(list.map(d => ({ type: d.type, value: d.value })));
+                if (ok) flowStack.push({ kind: 'disc', gid: ok.gid, ids: ok.ids, list: list.slice() });
                 if (sheetPresetId && wasEmpty) { g.activePresetId = sheetPresetId; saveState(); renderGroups(); calculate(); }
                 sheetPresetId = '';
                 if (ok && guideOn()) setTimeout(openWhatNext, 260);
@@ -733,10 +806,11 @@
         });
     }
 
-    function stepFixed() {
+    function stepFixed(prefill) {
         if (!groupHasProducts(currentGroup())) return flash(t('errNoProducts'));
         openSheet({
             title: t('shFixedTitle'), help: t('shFixedHelp'), step: 3,
+            back: guideOn() && flowStack.length ? () => goBack(openWhatNext) : null,
             preview: v => {
                 const a = num(v.amount);
                 if (!(a > 0)) return null;
@@ -745,11 +819,13 @@
                     g.discounts = (g.discounts || []).concat([{ id: 'pvf', type: 'fixed', value: a }]);
                 }), t('lvAfterDisc'));
             },
-            fields: [{ key: 'amount', label: `${getActiveCurrency()} ${t('perUnit')}`, type: 'num', placeholder: '0' }],
+            fields: [{ key: 'amount', label: `${getActiveCurrency()} ${t('perUnit')}`, type: 'num', value: prefill || '', placeholder: '0' }],
             onConfirm: v => {
                 const a = num(v.amount);
                 if (!(a > 0)) { sheetError(t('errValue')); return false; }
-                if (addDiscounts([{ type: 'fixed', value: a }]) && guideOn()) setTimeout(openWhatNext, 260);
+                const ok = addDiscounts([{ type: 'fixed', value: a }]);
+                if (ok) flowStack.push({ kind: 'fixed', gid: ok.gid, ids: ok.ids, value: a });
+                if (ok && guideOn()) setTimeout(openWhatNext, 260);
             }
         });
     }
@@ -918,12 +994,25 @@
 
     const nxKey = (key, icon, label, hint) => `<button type="button" class="cm-nx-key" data-nx="${key}"><i class="${icon}"></i><b>${label}</b><small>${hint}</small></button>`;
 
+    // «رجوع» from «ماذا بعد؟»: undo the last discount (or the skipped one) and reopen its window
+    function whatNextBack() {
+        const top = flowStack[flowStack.length - 1];
+        if (!top) return closeSheet();
+        if (top.kind === 'disc') { flowStack.pop(); removeDiscounts(top.gid, top.ids); return goBack(() => stepDisc(top.list)); }
+        if (top.kind === 'fixed') { flowStack.pop(); removeDiscounts(top.gid, top.ids); return goBack(() => stepFixed(top.value)); }
+        if (top.kind === 'nodisc') { flowStack.pop(); return goBack(() => stepDisc()); }
+        if (top.kind === 'product') return backToPrice();
+        closeSheet();
+    }
+
     function openWhatNext() {
         const r = compute();
         if (!(r.original > 0)) return;
         openSheet({
             title: t('nxTitle'), help: '', step: 4,
             fields: [], noPrimary: true,
+            back: flowStack.length ? whatNextBack : null,
+            secondary: { label: `✎ ${t('editOp')}`, onClick: () => goBack(openOperation) },
             body: `<div class="cm-nx-grid">
                 ${nxKey('same', 'fa-solid fa-plus', t('nxSame'), t('nxSameHint'))}
                 ${nxKey('group', 'fa-solid fa-layer-group', t('nxGroup'), t('nxGroupHint'))}
@@ -935,13 +1024,15 @@
                 if (!b) return;
                 const k = b.getAttribute('data-nx');
                 closeSheet();
+                if (k === 'same') skipDiscOnce = true;
                 if (k === 'group') {
+                    flowGroupId = null;
                     const g = currentGroup();
                     if (!groupHasProducts(g)) return;
                     state.groups.push({ id: generateId(), name: getGroupName(state.groups.length, L()), products: [], discounts: [], activePresetId: '', collapsed: false });
                     commit(t('groupAdded'));
                 }
-                if (k === 'done') { setTimeout(() => playSuccess(openSend), 180); return; }
+                if (k === 'done') { flowGroupId = null; setTimeout(() => playSuccess(openSend), 180); return; }
                 const next = { same: stepQty, group: stepQty, fixed: stepFixed }[k];
                 if (next) setTimeout(next, 260);
             }
@@ -976,6 +1067,8 @@
         </div>`;
         openSheet({
             title: t('sdTitle'), help: '', fields: [], noPrimary: true, step: 5, live: false,
+            back: guideOn() ? () => goBack(openWhatNext) : null,
+            secondary: { label: `✎ ${t('editOp')}`, onClick: () => goBack(openOperation) },
             body: `${summary}<div class="cm-sd-grid">${opts.map(o => optBtn('data-sd', o[0], o[1], o[2], o[3], o[0] === last ? 'cm-go-last' : '', o[0] === last ? t('sdLast') : '')).join('')}</div>
                 ${dockAllowed('copy') ? `<button type="button" class="cm-rv-copy" data-sd="copy"><i class="fa-regular fa-copy"></i> ${t('sdCopy')}</button>` : ''}`,
             onBodyClick: e => {
@@ -990,7 +1083,101 @@
         });
     }
 
-    function editProduct(gid, pid) {
+    // ---------- «العملية الحالية»: every line of the calculation, editable ----------
+    function openOperation() {
+        const r = compute();
+        const cur = getActiveCurrency();
+        const groupsHtml = r.groups.map(g => {
+            const lines = g.lines.map(l => l.kind === 'product'
+                ? `<button type="button" class="cm-op-line" data-op="p" data-g="${esc(l.gid)}" data-p="${esc(l.pid)}"><span class="cm-op-l"><b>${esc(l.name)}</b><small class="cm-ltr">${fmt(l.price)} × ${l.qty}</small></span><span class="cm-ltr">${fmt(l.total)}</span><i class="fa-solid fa-pen"></i></button>`
+                : `<button type="button" class="cm-op-line cm-op-disc" data-op="d" data-g="${esc(l.gid)}" data-d="${esc(l.did)}"><span class="cm-op-l"><b>${esc(l.label)}</b></span><span class="cm-ltr">−${fmt(l.amount)}</span><i class="fa-solid fa-pen"></i></button>`).join('');
+            return `<div class="cm-op-group">
+                <div class="cm-op-ghead"><button type="button" class="cm-op-gname" data-op="rename" data-g="${esc(g.id)}">${esc(g.name)} <i class="fa-solid fa-pen"></i></button><span class="cm-ltr">${fmt(g.net)} ${esc(cur)}</span></div>
+                ${lines || `<div class="cm-op-empty">${t('opEmpty')}</div>`}
+                <div class="cm-op-acts">
+                    <button type="button" data-op="additem" data-g="${esc(g.id)}"><i class="fa-solid fa-plus"></i> ${t('opAddItem')}</button>
+                    ${g.hasProducts ? `<button type="button" data-op="adddisc" data-g="${esc(g.id)}"><i class="fa-solid fa-percent"></i> ${t('opAddDisc')}</button>` : ''}
+                    ${r.groups.length > 1 ? `<button type="button" class="danger" data-op="delgroup" data-g="${esc(g.id)}"><i class="fa-solid fa-trash"></i></button>` : ''}
+                </div>
+            </div>`;
+        }).join('');
+        openSheet({
+            title: t('opTitle'), help: r.original > 0 ? t('opHelp') : t('opEmpty'), fields: [],
+            primary: t('opDone'),
+            body: `<div class="cm-op">${groupsHtml}</div>`,
+            onConfirm: () => { closeSheet(); if (guideOn() && compute().original > 0) setTimeout(openWhatNext, 260); },
+            onBodyClick: e => {
+                const b = e.target.closest('[data-op]');
+                if (!b) return;
+                const op = b.getAttribute('data-op'), gid = b.getAttribute('data-g');
+                const back = () => setTimeout(openOperation, 260);
+                if (op === 'p') return goBack(() => editProduct(gid, b.getAttribute('data-p'), back));
+                if (op === 'd') return goBack(() => editDiscount(gid, b.getAttribute('data-d'), back));
+                if (op === 'rename') return goBack(() => renameGroup(gid, back));
+                if (op === 'delgroup') {
+                    state.groups = state.groups.filter(x => String(x.id) !== String(gid));
+                    if (String(flowGroupId) === String(gid)) flowGroupId = null;
+                    commit();
+                    return openOperation();
+                }
+                if (op === 'additem') { flowStack = []; flowGroupId = gid; skipDiscOnce = false; return goBack(stepQty); }
+                if (op === 'adddisc') { flowStack = []; flowGroupId = gid; return goBack(() => stepDisc()); }
+            }
+        });
+    }
+
+    function editDiscount(gid, did, after) {
+        const g = (state.groups || []).find(x => String(x.id) === String(gid));
+        const d = g && (g.discounts || []).find(x => String(x.id) === String(did));
+        if (!d) return;
+        const isPct = d.type === 'percent';
+        openSheet({
+            title: t('shEditDiscTitle'), help: '',
+            fields: [{ key: 'val', label: isPct ? t('shEditDiscPct') : `${t('shEditDiscFixed')} (${getActiveCurrency()})`, type: 'num', value: d.value, placeholder: '0' }],
+            primary: t('save'),
+            preview: v => {
+                const val = num(v.val);
+                if (!(val > 0) || (isPct && val >= 100)) return null;
+                return liveTotal(previewWith(() => {
+                    const gg = state.groups.find(x => String(x.id) === String(gid));
+                    const dd = gg && gg.discounts.find(x => String(x.id) === String(did));
+                    if (dd) dd.value = val;
+                }), t('lvAfterEdit'));
+            },
+            secondary: { label: t('delDisc'), danger: true, onClick: () => {
+                g.discounts = g.discounts.filter(x => x.id !== d.id);
+                g.activePresetId = '';
+                closeSheet(); commit();
+                if (after) after();
+            } },
+            onConfirm: v => {
+                const val = num(v.val);
+                if (!(val > 0) || (isPct && val >= 100)) { sheetError(isPct ? t('errPctRange') : t('errValue')); return false; }
+                d.value = val; g.activePresetId = '';
+                lastAddedKey = 'd' + d.id;
+                closeSheet(); commit();
+                if (after) after();
+            }
+        });
+    }
+
+    function renameGroup(gid, after) {
+        const g = (state.groups || []).find(x => String(x.id) === String(gid));
+        if (!g) return;
+        openSheet({
+            title: t('opRename'), help: '', live: false,
+            fields: [{ key: 'name', label: t('opRenameLabel'), type: 'text', value: g.name || '', placeholder: t('opRenameLabel') }],
+            primary: t('save'),
+            onConfirm: v => {
+                const name = (v.name || '').trim();
+                if (name) g.name = name;
+                closeSheet(); commit();
+                if (after) after();
+            }
+        });
+    }
+
+    function editProduct(gid, pid, after) {
         const g = (state.groups || []).find(x => String(x.id) === String(gid));
         const p = g && (g.products || []).find(x => String(x.id) === String(pid));
         if (!p) return;
@@ -1018,6 +1205,7 @@
                     if (!groupHasProducts(g)) g.discounts = [];
                     closeSheet();
                     commit();
+                    if (after) after();
                 }
             },
             onConfirm: v => {
@@ -1025,6 +1213,7 @@
                 if (!(price > 0) || !(qty > 0)) { sheetError(t('errValue')); return false; }
                 p.name = (v.name || '').trim(); p.price = price; p.quantity = qty;
                 lastAddedKey = 'p' + p.id;
+                if (after) { closeSheet(); commit(); after(); return; }
                 commit();
             }
         });
@@ -1767,7 +1956,7 @@
                         <span class="cm-t-main"><span class="cm-t-name">${esc(l.name)}<i class="fa-solid fa-pen cm-edit-ic"></i></span><span class="cm-t-val">${fmt(l.total)}</span></span>
                         <span class="cm-t-meta">${fmt(l.price)} × ${l.qty}</span></button>`);
                 } else {
-                    rows.push(`<div class="cm-t-row cm-t-disc${isNew}"><div class="cm-t-main"><span class="cm-t-name">${esc(l.label)}</span><span class="cm-t-val">−${fmt(l.amount)}</span></div></div>`);
+                    rows.push(`<button type="button" class="cm-t-row cm-t-disc cm-t-dbtn${isNew}" data-g="${esc(l.gid)}" data-d="${esc(l.did)}"><span class="cm-t-main"><span class="cm-t-name">${esc(l.label)}<i class="fa-solid fa-pen cm-edit-ic"></i></span><span class="cm-t-val">−${fmt(l.amount)}</span></span></button>`);
                 }
             });
             if (g.lines.length) {
@@ -1948,11 +2137,16 @@
 
         $('cmTapeBody').addEventListener('click', e => {
             const item = e.target.closest('.cm-t-item');
-            if (item) editProduct(item.getAttribute('data-g'), item.getAttribute('data-p'));
+            if (item) return editProduct(item.getAttribute('data-g'), item.getAttribute('data-p'));
+            const dl = e.target.closest('.cm-t-dbtn');
+            if (dl) editDiscount(dl.getAttribute('data-g'), dl.getAttribute('data-d'));
         });
 
         $('cmSheetPrimary').addEventListener('click', sheetConfirm);
-        $('cmSheetCancel').addEventListener('click', () => { pendingQty = null; closeSheet(); });
+        $('cmSheetCancel').addEventListener('click', () => { pendingQty = null; skipDiscOnce = false; closeSheet(); });
+        $('cmSheetBack').addEventListener('click', () => { if (sheetCfg && sheetCfg.back) sheetCfg.back(); });
+        const editOpBtn = $('cmEditOp');
+        if (editOpBtn) editOpBtn.addEventListener('click', openOperation);
         $('cmSheetSecondary').addEventListener('click', () => { if (sheetCfg && sheetCfg.secondary) sheetCfg.secondary.onClick(); });
         $('cmSheet').addEventListener('click', e => { if (e.target.id === 'cmSheet') closeSheet(); });
         $('cmSheetChips').addEventListener('click', e => {

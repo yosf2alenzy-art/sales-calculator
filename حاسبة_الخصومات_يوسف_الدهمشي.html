@@ -1018,6 +1018,7 @@
                 <div style="background: color-mix(in srgb, var(--primary) 8%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent); border-radius: 14px; padding: 1rem 1.1rem;">
                     <h3 style="color: var(--primary); font-weight: 900; font-size: 1.35rem; margin: 0 0 0.75rem 0;"><i class="fa-solid fa-wand-magic-sparkles"></i> الجديد في هذا الإصدار</h3>
                     <ul style="padding-right: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; font-size: 1.1rem; color: var(--text-primary); margin: 0; list-style-type: square;">
+                        <li><strong>رجوع وتعديل في أي وقت:</strong> زر «رجوع» في كل خطوة يعيدك للخطوة السابقة بقيمها (من الخصم إلى السعر، ومن السعر إلى الكمية، ومن «ماذا بعد؟» إلى الخصم)، و«تعديل العملية» يفتح كل سطر في العملية لتعديله أو حذفه: الأصناف والخصومات واسم المجموعة، مع إضافة صنف أو خصم لأي مجموعة. و«صنف آخر بنفس الخصومات» يطلب الكمية والسعر فقط ويطبّق خصومات المجموعة تلقائياً.</li>
                         <li><strong>نوافذ بتصميم جديد:</strong> رأس داكن كشاشة الحاسبة وفي أعلاه الشعار، وإجمالي حي يتغيّر وأنت تكتب، وشريط خطوات (كمية ← سعر ← خصم ← إرسال)، وخانات أرقام كشاشة الحاسبة، وظهور بحركة ناعمة، وسحب لأسفل للإغلاق على الجوال، وعلامة نجاح عند «انتهيت»، وألوان تتبع المظهر. والنوافذ الكبيرة (حول، الإدارة، عرض السعر…) بنفس الرأس والشعار.</li>
                         <li><strong>الحاسبة تقودك خطوة بخطوة:</strong> بعد الخصم تظهر «ماذا بعد؟»: صنف آخر بنفس الخصومات، أو مجموعة جديدة، أو خصم مبلغ، أو «انتهيت ✓» التي تفتح «إرسال النتيجة» (عرض سعر، صورة الإيصال، واتساب، PDF، نسخ) مع ملخص العملية.</li>
                         <li><strong>الخصم العكسي بطريقتين:</strong> «حساب مستقل» بخانتي السعر والسعر بعد الخصم لمعرفة نسبة الخصم الدقيقة، و«على العملية الحالية» يُظهر النسبة الإضافية فوق خصوماتك والنسبة الكلية من السعر الأصلي.</li>
@@ -1368,6 +1369,7 @@
                     <div class="cm-paper">
                         <div class="cm-paper-head">
                             <span class="cm-paper-brand"><i class="fa-solid fa-receipt"></i> <span id="cmPaperName">حاسبة الدهمشي الذكية</span></span>
+                            <button type="button" class="cm-paper-edit" id="cmEditOp"><i class="fa-solid fa-pen-to-square"></i> <span data-cm="editOp">تعديل العملية</span></button>
                             <span class="cm-paper-date" id="cmPaperDate"></span>
                         </div>
                         <div class="cm-tape-scroll" id="cmTapeScroll">
@@ -1411,6 +1413,7 @@
             <img src="logo.svg" alt="" class="cm-sheet-stamp" width="52" height="52">
             <div class="cm-sheet-head" id="cmSheetHead">
                 <div class="cm-sheet-grip"></div>
+                <button type="button" class="cm-sheet-back" id="cmSheetBack" hidden></button>
                 <h3 id="cmSheetTitle"></h3>
                 <p id="cmSheetHelp"></p>
                 <div class="cm-sheet-live" id="cmSheetLive" hidden>
