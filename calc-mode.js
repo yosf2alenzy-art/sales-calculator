@@ -1395,6 +1395,28 @@
         });
     }
 
+    // the program logo as a stamp sitting on the orange line under an image's header
+    let logoImgP = null;
+    function loadLogoImg() {
+        if (!logoImgP) logoImgP = new Promise(res => {
+            const im = new Image();
+            im.onload = () => res(im);
+            im.onerror = () => res(null);
+            im.src = 'logo.svg';
+        });
+        return logoImgP;
+    }
+    function drawStamp(ctx, img, cx, cy, size, ring) {
+        if (!img) return;
+        const r = size * 0.28, x = cx - size / 2, y = cy - size / 2, pad = 5;
+        const rr = (X, Y, w, h, rad) => { ctx.beginPath(); ctx.moveTo(X + rad, Y); ctx.arcTo(X + w, Y, X + w, Y + h, rad); ctx.arcTo(X + w, Y + h, X, Y + h, rad); ctx.arcTo(X, Y + h, X, Y, rad); ctx.arcTo(X, Y, X + w, Y, rad); ctx.closePath(); };
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.28)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 4;
+        ctx.fillStyle = ring; rr(x - pad, y - pad, size + pad * 2, size + pad * 2, r + pad); ctx.fill();
+        ctx.restore();
+        ctx.save(); rr(x, y, size, size, r); ctx.clip(); ctx.drawImage(img, x, y, size, size); ctx.restore();
+    }
+
     // ---------- receipt image (drawn on a canvas, branded) ----------
     async function drawReceipt() {
         const r = compute();
@@ -1417,9 +1439,10 @@
             if (g.showEffective) rows.push({ type: 'eff', text: `${t('effective')} ${g.effective.toFixed(2)}%`, h: 34 });
             rows.push({ type: 'sub', name: multi ? g.name : t('subtotal'), val: fmt(g.net), h: 50 });
         });
-        const HEADER = 140;
+        const HEADER = 140, LOGO_GAP = 22;
+        const logo = await loadLogoImg();
         const smallCount = (state.applyVat ? 2 : 0) + (r.saved > 0 ? 1 : 0);
-        const H = HEADER + 24 + rows.reduce((s, x) => s + x.h, 0) + 24 + smallCount * 32 + 14 + 76 + 90;
+        const H = HEADER + LOGO_GAP + 24 + rows.reduce((s, x) => s + x.h, 0) + 24 + smallCount * 32 + 14 + 76 + 90;
 
         const c = document.createElement('canvas');
         c.width = W * S; c.height = H * S;
@@ -1454,8 +1477,9 @@
         const p2 = n => String(n).padStart(2, '0');
         const dateStr = `${now.getFullYear()}/${p2(now.getMonth() + 1)}/${p2(now.getDate())}  ${p2(now.getHours())}:${p2(now.getMinutes())}`;
         numText(dateStr, startX, 96, alignStart);
+        drawStamp(ctx, logo, W / 2, HEADER - 3, 58, '#fffdf7');
 
-        let y = HEADER + 24;
+        let y = HEADER + LOGO_GAP + 24;
         rows.forEach(row => {
             const mid = y + row.h / 2;
             if (row.type === 'group') {
@@ -1711,7 +1735,8 @@
         const primary = (getComputedStyle(document.body).getPropertyValue('--primary') || '').trim() || '#d4af37';
         const n = res.list.length, rows = Math.ceil(n / 2);
         const W = 760, S = 2, PAD = 36, HEAD = 142, CH = 262, GAP = 34;
-        const cardsTop = HEAD + 40;
+        const logo = await loadLogoImg();
+        const cardsTop = HEAD + 58;
         const sumY = cardsTop + rows * CH + (rows - 1) * GAP + 34;
         const H = sumY + 64 + 70;
         const font = (w, s) => `${w} ${s}px 'IBM Plex Sans Arabic', 'Tajawal', sans-serif`;
@@ -1726,6 +1751,7 @@
         // header: big title + the calculator's name in small type; the VAT note sits on the other side
         const g = ctx.createLinearGradient(0, 0, W, HEAD); g.addColorStop(0, '#111318'); g.addColorStop(1, '#24272e');
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, HEAD); ctx.fillStyle = primary; ctx.fillRect(0, HEAD - 6, W, 6);
+        drawStamp(ctx, logo, W / 2, HEAD - 3, 58, '#fffdf7');
         const sx = rtl ? W - PAD : PAD;
         ctx.textAlign = rtl ? 'right' : 'left';
         ctx.fillStyle = '#f97316'; ctx.font = font(800, 40); ctx.fillText(t('qcImgTitle'), sx, 72);   // always orange, as Yousef asked

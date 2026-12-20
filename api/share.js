@@ -37,6 +37,35 @@ function page(res, status, titleAr, textAr, titleEn) {
 </div></body></html>`);
 }
 
+const PREVIEW_BOTS = /WhatsApp|facebookexternalhit|Facebot|Twitterbot|TelegramBot|Slackbot|LinkedInBot|Discordbot|SkypeUriPreview|Applebot|redditbot|Pinterest|vkShare|Viber|Snapchat|Googlebot|bingbot|Embedly|Iframely/i;
+const isPreviewBot = req => PREVIEW_BOTS.test(String((req.headers && req.headers['user-agent']) || ''));
+const escHtml = v => String(v || '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+function previewPage(req, res, row) {
+    const host = String((req.headers && (req.headers['x-forwarded-host'] || req.headers.host)) || 'dahmashy-calculator.vercel.app');
+    const base = 'https://' + host;
+    const id = String((req.query && req.query.id) || '');
+    const num = (String(row.name || '').match(/^(QD-\d+)/) || [])[1] || '';
+    const isQuote = row.kind === 'quote';
+    const title = isQuote ? `عرض سعر${num ? ' ' + num : ''} · حاسبة الدهمشي الذكية` : 'ملف PDF · حاسبة الدهمشي الذكية';
+    const desc = isQuote
+        ? `الشركة الأساسية - فرع حفر الباطن · صالح حتى ${fmtDate(row.expires_at)}`
+        : 'الشركة الأساسية - فرع حفر الباطن · صادر من حاسبة الدهمشي الذكية';
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=600');
+    res.end(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${escHtml(title)}</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="حاسبة الدهمشي الذكية">
+<meta property="og:title" content="${escHtml(title)}"><meta property="og:description" content="${escHtml(desc)}">
+<meta property="og:url" content="${escHtml(base + '/f/' + id)}">
+<meta property="og:image" content="${base}/og-image.png"><meta property="og:image:secure_url" content="${base}/og-image.png">
+<meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="شعار حاسبة الدهمشي الذكية">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${base}/og-image.png">
+<link rel="icon" href="${base}/favicon.svg"></head>
+<body><h1>${escHtml(title)}</h1><p>${escHtml(desc)}</p></body></html>`);
+}
+
 const fmtDate = d => {
     try { return new Date(d).toLocaleDateString('ar-SA-u-ca-gregory-nu-latn', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'Asia/Riyadh' }); }
     catch (e) { return new Date(d).toISOString().slice(0, 10); }
@@ -61,6 +90,9 @@ module.exports = async (req, res) => {
                 }
                 return page(res, 410, 'انتهت صلاحية الملف', 'انتهت صلاحية هذا الملف ولم يعد متاحاً.', 'This file has expired.');
             }
+            // link-preview robots (WhatsApp, Telegram…) get a small page with the program logo and a title;
+            // people who open the link still get the PDF itself
+            if (isPreviewBot(req)) return previewPage(req, res, row);
             const buf = Buffer.from(row.data, 'base64');
             res.statusCode = 200;
             res.setHeader('Content-Type', 'application/pdf');

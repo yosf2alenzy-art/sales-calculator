@@ -4117,3 +4117,7 @@ body.theme-elegant-light .cm-nx-key.cm-nx-done { background: var(--primary); col
 /* the Saudi Riyal sign reads a little small next to big numbers */
 .cm-sheet-live-row em, .cm-currency { font-size: 1.15em; }
 .cm-sheet-send .cm-sheet-live-row em { font-size: 1.5rem; }
+/* the program logo beside «صادر من حاسبة الدهمشي الذكية» in the quotation and report */
+.doc-logo { width: 28px; height: 28px; border-radius: 8px; vertical-align: middle; display: inline-block; box-shadow: 0 2px 6px rgba(0,0,0,0.18); }
+.qx-made { display: inline-flex; align-items: center; gap: 8px; }
+.doc-issued-by { display: flex; align-items: center; justify-content: center; gap: 8px; }
