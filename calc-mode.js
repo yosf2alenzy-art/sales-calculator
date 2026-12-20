@@ -81,6 +81,8 @@
             rvTotalPct: 'النسبة الكلية من السعر الأصلي', rvExtraPct: 'النسبة الإضافية فوق خصوماتك الحالية',
             rvAddExtra: 'إضافة النسبة الإضافية كخصم ⚡', rvReplace: 'استبدال كل الخصومات بالنسبة الكلية',
             rvExtraHigh: 'المبلغ أعلى من الإجمالي الحالي',
+            stQty: 'كمية', stPrice: 'سعر', stDisc: 'خصم', stSend: 'إرسال',
+            lvAfterAdd: 'الإجمالي بعد الإضافة', lvAfterDisc: 'الإجمالي بعد الخصم', lvAfterEdit: 'الإجمالي بعد التعديل', lvCurrent: 'الإجمالي الحالي',
             nxTitle: 'ماذا بعد؟', nxSame: 'صنف آخر بنفس الخصومات', nxSameHint: 'يُضاف إلى نفس المجموعة وتُطبّق عليه خصوماتها',
             nxGroup: 'مجموعة جديدة', nxGroupHint: 'صنف بخصومات مختلفة',
             nxFixed: 'إضافة خصم مبلغ', nxFixedHint: 'مبلغ ثابت يُخصم من كل وحدة',
@@ -177,6 +179,8 @@
             rvTotalPct: 'Total rate from the original price', rvExtraPct: 'Extra rate on top of your current discounts',
             rvAddExtra: 'Add the extra rate as a discount ⚡', rvReplace: 'Replace all discounts with the total rate',
             rvExtraHigh: 'Amount is higher than the current total',
+            stQty: 'Qty', stPrice: 'Price', stDisc: 'Discount', stSend: 'Send',
+            lvAfterAdd: 'Total after adding', lvAfterDisc: 'Total after discount', lvAfterEdit: 'Total after editing', lvCurrent: 'Current total',
             nxTitle: 'What next?', nxSame: 'Another item, same discounts', nxSameHint: 'Added to the same group with its discounts',
             nxGroup: 'New group', nxGroupHint: 'An item with different discounts',
             nxFixed: 'Add a fixed discount', nxFixedHint: 'A fixed amount off each unit',
@@ -466,6 +470,9 @@
         sheetList = [];
         $('cmSheetTitle').textContent = cfg.title;
         $('cmSheetHelp').textContent = cfg.help || '';
+        renderProg(cfg.step || 0);
+        const card = document.querySelector('#cmSheet .cm-sheet-card');
+        if (card) { card.style.transform = ''; card.style.transition = ''; }
         const fields = $('cmSheetFields');
         fields.innerHTML = cfg.fields.map(f => `
             <label class="cm-field${cfg.list ? ' cm-field-rate' : ''}">
@@ -509,6 +516,55 @@
         const first = fields.querySelector(cfg.focus ? '#cmF_' + cfg.focus : 'input');
         if (first) setTimeout(() => { first.focus(); first.select(); }, 200);
         if (cfg.onOpen) cfg.onOpen();
+        updateLive(true);
+    }
+
+    // ---------- sheet header: progress bar and the live total ----------
+    const STEP_KEYS = ['stQty', 'stPrice', 'stDisc', 'stSend'];
+    function renderProg(step) {
+        const el = $('cmSheetProg');
+        if (!el) return;
+        if (!step) { el.hidden = true; el.innerHTML = ''; return; }
+        el.hidden = false;
+        el.innerHTML = STEP_KEYS.map((k, i) => `<div class="cm-prog-step${i + 1 < step ? ' done' : ''}${i + 1 === step ? ' cur' : ''}"><span class="cm-prog-bar"></span><span class="cm-prog-lbl">${t(k)}</span></div>`).join('');
+    }
+    // runs a change on a copy of the groups and returns the totals, leaving the real calculation untouched
+    function previewWith(mut) {
+        const orig = state.groups;
+        state.groups = JSON.parse(JSON.stringify(orig || []));
+        try { mut(); return compute(); } finally { state.groups = orig; }
+    }
+    function updateLive(first) {
+        const box = $('cmSheetLive');
+        if (!box || !sheetCfg) return;
+        if (sheetCfg.live === false) { box.hidden = true; return; }
+        let res = null;
+        if (sheetCfg.preview) { try { res = sheetCfg.preview(sheetValues(), sheetList.slice()); } catch (e) { res = null; } }
+        if (!res) {
+            const r = compute();
+            if (!(r.original > 0)) { box.hidden = true; return; }
+            res = { label: t('lvCurrent'), value: fmt(r.final), cur: getActiveCurrency() };
+        }
+        box.hidden = false;
+        $('cmSheetLiveLabel').textContent = res.label;
+        $('cmSheetLiveCur').textContent = res.cur === undefined ? getActiveCurrency() : res.cur;
+        const v = $('cmSheetLiveValue');
+        if (v.textContent !== res.value) {
+            v.textContent = res.value;
+            if (!first) { v.classList.remove('bump'); void v.offsetWidth; v.classList.add('bump'); }
+        }
+    }
+    const liveTotal = (r, label) => ({ label, value: fmt(r.final), cur: getActiveCurrency() });
+
+    // a short tick animation, then the next window
+    function playSuccess(next) {
+        const el = $('cmSuccess');
+        const reduce = document.documentElement.hasAttribute('data-reduce-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+        if (!el || reduce) { if (next) next(); return; }
+        if (navigator.vibrate) { try { navigator.vibrate([10, 40, 18]); } catch (e) { /* ignore */ } }
+        el.hidden = false;
+        el.classList.remove('play'); void el.offsetWidth; el.classList.add('play');
+        setTimeout(() => { el.classList.remove('play'); el.hidden = true; if (next) next(); }, 950);
     }
 
     // product suggestions from the admin list (name, optional price) inside the price window
@@ -576,8 +632,9 @@
     }
     function renderSheetList() {
         const wrap = $('cmSheetList');
-        if (!sheetList.length) { wrap.innerHTML = `<span class="cm-sheet-empty">${t('shDiscNone')}</span>`; return; }
+        if (!sheetList.length) { wrap.innerHTML = `<span class="cm-sheet-empty">${t('shDiscNone')}</span>`; setTimeout(() => updateLive(), 0); return; }
         const arrow = L() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right';
+        setTimeout(() => updateLive(), 0);
         wrap.innerHTML = sheetList.map((d, i) => `${i > 0 ? `<i class="fa-solid ${arrow} cm-rate-arrow"></i>` : ''}<span class="cm-rate${d.type === 'percent' ? '' : ' cm-rate-fixed'}"><b>${d.type === 'percent' ? formatNumberForVatLabel(d.value) + '%' : fmt(d.value) + ' ' + esc(getActiveCurrency())}</b><button type="button" data-rm="${i}" aria-label="remove">×</button></span>`).join('');
     }
 
@@ -592,7 +649,7 @@
     // ---------- the steps ----------
     function stepQty() {
         openSheet({
-            title: t('shQtyTitle'), help: t('shQtyHelp'),
+            title: t('shQtyTitle'), help: t('shQtyHelp'), step: 1,
             fields: [{ key: 'qty', label: t('shQty'), type: 'num', value: pendingQty || '', placeholder: '0' }],
             chips: [1, 2, 3, 4, 5, 10],
             primary: t('next'),
@@ -609,7 +666,16 @@
     function stepPrice() {
         const hasList = adminProducts().length > 0;
         openSheet({
-            title: t('shPriceTitle'),
+            title: t('shPriceTitle'), step: 2,
+            preview: v => {
+                const price = num(v.price);
+                if (!(price > 0)) return null;
+                return liveTotal(previewWith(() => {
+                    const g = currentGroup();
+                    g.products = (g.products || []).filter(p => !isBlankProduct(p));
+                    g.products.push({ id: 'preview', name: '', price, quantity: pendingQty || 1 });
+                }), t('lvAfterAdd'));
+            },
             help: t('shPriceHelp') + (pendingQty ? ` · ${t('shQty')}: ${pendingQty}` : ''),
             fields: [
                 { key: 'price', label: t('shPrice'), type: 'num', value: buffer || '', placeholder: '0' },
@@ -640,7 +706,16 @@
     function stepDisc() {
         if (!groupHasProducts(currentGroup())) return flash(t('errNoProducts'));
         openSheet({
-            title: t('shDiscTitle'), help: t('shDiscHelp'),
+            title: t('shDiscTitle'), help: t('shDiscHelp'), step: 3,
+            preview: (v, list) => {
+                const typed = parseRates(v.rate).filter(x => x > 0 && x < 100).map(value => ({ type: 'percent', value }));
+                const all = list.concat(typed);
+                if (!all.length) return null;
+                return liveTotal(previewWith(() => {
+                    const g = currentGroup();
+                    g.discounts = (g.discounts || []).concat(all.map((d, i) => ({ id: 'pv' + i, type: d.type, value: d.value })));
+                }), t('lvAfterDisc'));
+            },
             fields: [{ key: 'rate', label: '%', type: 'num', placeholder: '0' }],
             chips: [2, 3, 4, 5, 6, 35],
             presets: approvedPresets(),
@@ -661,7 +736,15 @@
     function stepFixed() {
         if (!groupHasProducts(currentGroup())) return flash(t('errNoProducts'));
         openSheet({
-            title: t('shFixedTitle'), help: t('shFixedHelp'),
+            title: t('shFixedTitle'), help: t('shFixedHelp'), step: 3,
+            preview: v => {
+                const a = num(v.amount);
+                if (!(a > 0)) return null;
+                return liveTotal(previewWith(() => {
+                    const g = currentGroup();
+                    g.discounts = (g.discounts || []).concat([{ id: 'pvf', type: 'fixed', value: a }]);
+                }), t('lvAfterDisc'));
+            },
             fields: [{ key: 'amount', label: `${getActiveCurrency()} ${t('perUnit')}`, type: 'num', placeholder: '0' }],
             onConfirm: v => {
                 const a = num(v.amount);
@@ -723,6 +806,13 @@
                 <button type="button" class="cm-rv-copy" id="cmRvCopy" disabled><i class="fa-regular fa-copy"></i> ${t('rvCopy')}</button>`;
             cfgExtra = {
                 noPrimary: true,
+                preview: () => {
+                    const p = num($('cmRvP').value);
+                    let a = num($('cmRvA').value);
+                    if ($('cmRvMix').checked && state.vatRate > 0) a = a / (1 + state.vatRate / 100);
+                    if (!(p > 0) || !$('cmRvA').value.trim() || a > p + 0.000001) return { label: t('rvPct'), value: '—', cur: '' };
+                    return { label: t('rvPct'), value: pct4(((p - a) / p) * 100), cur: '' };
+                },
                 onOpen: () => {
                     const P = $('cmRvP'), A = $('cmRvA'), M = $('cmRvMix'), out = $('cmRvOut'), amt = $('cmRvAmt'), copyBtn = $('cmRvCopy');
                     let last = '';
@@ -754,7 +844,7 @@
             };
         } else if (!hasOp) {
             body = `${tabs}<p class="cm-rv-help">${t('rvNoOp')}</p>`;
-            cfgExtra = { noPrimary: true };
+            cfgExtra = { noPrimary: true, live: false };
         } else {
             body = `${tabs}<p class="cm-rv-help">${t('shReverseHelp')}</p>
                 <div class="cm-rv-fields">${numIn('cmRvT', `${state.applyVat ? t('totalVat') : t('totalNoVat')} (${cur})`)}</div>
@@ -765,6 +855,13 @@
                     <div class="cm-rv-big${hasDisc ? ' cm-rv-sub' : ''}"><span>${hasDisc ? t('rvTotalPct') : t('rvNeeded')}</span><b class="cm-ltr" id="cmRvPct">—</b></div>
                 </div>`;
             cfgExtra = {
+                preview: () => {
+                    const target = num($('cmRvT').value);
+                    if (!(target > 0)) return null;
+                    const k = reverseCalc(target, r);
+                    if (!(hasDisc ? k.extraValid : k.valid)) return null;
+                    return { label: t('rvNew'), value: fmt(target), cur: getActiveCurrency() };
+                },
                 primary: hasDisc ? t('rvAddExtra') : t('rvApply'),
                 secondary: hasDisc ? { label: t('rvReplace'), onClick: () => {
                     const target = num($('cmRvT').value);
@@ -819,18 +916,19 @@
     const optBtn = (attr, key, icon, label, hint, extraCls, badge) => `<button type="button" class="cm-wa-opt cm-go-opt${extraCls ? ' ' + extraCls : ''}" ${attr}="${key}">
         <i class="${icon}"></i><span><b>${label}</b>${hint ? `<small>${hint}</small>` : ''}</span>${badge ? `<em class="wa-rec">${badge}</em>` : ''}</button>`;
 
+    const nxKey = (key, icon, label, hint) => `<button type="button" class="cm-nx-key" data-nx="${key}"><i class="${icon}"></i><b>${label}</b><small>${hint}</small></button>`;
+
     function openWhatNext() {
         const r = compute();
         if (!(r.original > 0)) return;
         openSheet({
-            title: t('nxTitle'),
-            help: `${state.applyVat ? t('totalVat') : t('totalNoVat')}: ${fmt(r.final)} ${getActiveCurrency()}`,
+            title: t('nxTitle'), help: '', step: 4,
             fields: [], noPrimary: true,
-            body: `<div class="cm-wa-opts cm-go">
-                ${optBtn('data-nx', 'same', 'fa-solid fa-plus', t('nxSame'), t('nxSameHint'))}
-                ${optBtn('data-nx', 'group', 'fa-solid fa-layer-group', t('nxGroup'), t('nxGroupHint'))}
-                ${optBtn('data-nx', 'fixed', 'fa-solid fa-coins', t('nxFixed'), t('nxFixedHint'))}
-                ${optBtn('data-nx', 'done', 'fa-solid fa-circle-check', t('nxDone'), t('nxDoneHint'), 'cm-go-done')}
+            body: `<div class="cm-nx-grid">
+                ${nxKey('same', 'fa-solid fa-plus', t('nxSame'), t('nxSameHint'))}
+                ${nxKey('group', 'fa-solid fa-layer-group', t('nxGroup'), t('nxGroupHint'))}
+                ${nxKey('fixed', 'fa-solid fa-coins', t('nxFixed'), t('nxFixedHint'))}
+                <button type="button" class="cm-nx-key cm-nx-done" data-nx="done"><span class="cm-nx-eq">=</span><b>${t('nxDone')}</b><small>${t('nxDoneHint')}</small></button>
             </div>`,
             onBodyClick: e => {
                 const b = e.target.closest('[data-nx]');
@@ -843,7 +941,8 @@
                     state.groups.push({ id: generateId(), name: getGroupName(state.groups.length, L()), products: [], discounts: [], activePresetId: '', collapsed: false });
                     commit(t('groupAdded'));
                 }
-                const next = { same: stepQty, group: stepQty, fixed: stepFixed, done: openSend }[k];
+                if (k === 'done') { setTimeout(() => playSuccess(openSend), 180); return; }
+                const next = { same: stepQty, group: stepQty, fixed: stepFixed }[k];
                 if (next) setTimeout(next, 260);
             }
         });
@@ -876,7 +975,7 @@
             ${r.saved > 0 ? `<span>${t('sdSaved')} <b class="cm-ltr">${fmt(r.saved)}</b></span>` : ''}
         </div>`;
         openSheet({
-            title: t('sdTitle'), help: '', fields: [], noPrimary: true,
+            title: t('sdTitle'), help: '', fields: [], noPrimary: true, step: 5, live: false,
             body: `${summary}<div class="cm-sd-grid">${opts.map(o => optBtn('data-sd', o[0], o[1], o[2], o[3], o[0] === last ? 'cm-go-last' : '', o[0] === last ? t('sdLast') : '')).join('')}</div>
                 ${dockAllowed('copy') ? `<button type="button" class="cm-rv-copy" data-sd="copy"><i class="fa-regular fa-copy"></i> ${t('sdCopy')}</button>` : ''}`,
             onBodyClick: e => {
@@ -897,6 +996,15 @@
         if (!p) return;
         openSheet({
             title: t('shEditTitle'), help: '',
+            preview: v => {
+                const price = num(v.price), qty = num(v.qty);
+                if (!(price > 0) || !(qty > 0)) return null;
+                return liveTotal(previewWith(() => {
+                    const gg = state.groups.find(x => String(x.id) === String(gid));
+                    const pp = gg && gg.products.find(x => String(x.id) === String(pid));
+                    if (pp) { pp.price = price; pp.quantity = qty; }
+                }), t('lvAfterEdit'));
+            },
             fields: [
                 { key: 'name', label: t('shName'), type: 'text', value: p.name || '', placeholder: t('shNamePh') },
                 { key: 'qty', label: t('shQty'), type: 'num', value: p.quantity, placeholder: '0' },
@@ -1195,7 +1303,7 @@
                 <button type="button" class="cm-hist-del" data-del="${i}" aria-label="delete"><i class="fa-solid fa-trash-can"></i></button>
             </div>`).join('')}</div>` : `<div class="cm-sheet-empty cm-pad">${t('hEmpty')}</div>`;
         openSheet({
-            title: t('hTitle'), help: t('hHelp'), fields: [], body, noPrimary: true,
+            title: t('hTitle'), help: t('hHelp'), fields: [], body, noPrimary: true, live: false,
             secondary: list.length ? { label: t('hClear'), danger: true, onClick: () => { writeList(HISTORY_KEY, []); closeSheet(); } } : null,
             onBodyClick: e => {
                 const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
@@ -1452,7 +1560,7 @@
         };
         const vatLabel = () => `${t('qcVat')} <span class="cm-ltr">${formatNumberForVatLabel(state.vatRate)}%</span>`;
         openSheet({
-            title: t('qcTitle'), help: t('qcHelp'), fields: [],
+            title: t('qcTitle'), help: t('qcHelp'), fields: [], live: false,
             body: `<label class="cm-qc-vat"><input type="checkbox" id="cmQ_vat"${vat ? ' checked' : ''}><span class="cm-qc-switch"></span><span>${vatLabel()}</span></label>
                 <div class="cm-qc" id="cmQcBoxes"></div>
                 <button type="button" class="cm-qc-add" id="cmQcAdd" data-qc="add"><i class="fa-solid fa-plus"></i> ${t('qcAdd')}</button>
@@ -1537,7 +1645,7 @@
             </button>`).join('') : `<div class="cm-sheet-empty cm-pad">${t('vEmpty')}</div>`}
         </div>`;
         openSheet({
-            title: t('vTitle'), help: t('vHelp'), fields: [], body, noPrimary: true,
+            title: t('vTitle'), help: t('vHelp'), fields: [], body, noPrimary: true, live: false,
             onBodyClick: e => {
                 const b = e.target.closest('[data-vid]');
                 if (!b) return;
@@ -1818,6 +1926,16 @@
             if (!(compute().original > 0)) { showToast(t('errNoProducts')); return; }
             shareImage();
         });
+        // the large windows get the same calculator-screen header with the logo on top
+        document.querySelectorAll('.modal-overlay .modal-card > .modal-header').forEach(h => {
+            if (h.querySelector('.modal-logo')) return;
+            const img = document.createElement('img');
+            img.src = 'logo.svg'; img.alt = ''; img.className = 'modal-logo'; img.width = 46; img.height = 46;
+            h.insertBefore(img, h.firstChild);
+            h.classList.add('modal-head-brand');
+        });
+        const avatar = document.querySelector('#loginModal .login-avatar');
+        if (avatar && !avatar.querySelector('img')) { avatar.innerHTML = '<img src="logo.svg" alt="">'; avatar.classList.add('login-avatar-logo'); }
         $('cmAbout').addEventListener('click', () => { const b = $('btnAboutApp'); if (b) b.click(); });
         root.querySelectorAll('[data-key]').forEach(btn => btn.addEventListener('click', () => press(btn.getAttribute('data-key'))));
         root.querySelectorAll('[data-dock]').forEach(btn => btn.addEventListener('click', () => {
@@ -1852,7 +1970,7 @@
             if (!chip) return;
             const v = chip.getAttribute('data-chip');
             if (sheetCfg.list) { sheetList.push({ type: 'percent', value: parseFloat(v) }); sheetPresetId = ''; renderSheetList(); }
-            else { const f = $('cmSheetFields').querySelector('input'); if (f) { f.value = v; f.focus(); } }
+            else { const f = $('cmSheetFields').querySelector('input'); if (f) { f.value = v; f.focus(); updateLive(); } }
         });
         $('cmSheetList').addEventListener('click', e => {
             const rm = e.target.closest('[data-rm]');
@@ -1863,11 +1981,37 @@
             if (!s) return;
             $('cmF_name').value = s.getAttribute('data-name');
             const price = s.getAttribute('data-price');
-            if (price) $('cmF_price').value = price;
+            if (price) { $('cmF_price').value = price; updateLive(); }
             $('cmSheetSuggest').hidden = true;
             ($('cmF_price').value ? $('cmSheetPrimary') : $('cmF_price')).focus();
         });
         $('cmSheetBody').addEventListener('click', e => { if (sheetCfg && sheetCfg.onBodyClick) sheetCfg.onBodyClick(e); });
+        ['input', 'change'].forEach(ev => {
+            $('cmSheetFields').addEventListener(ev, () => updateLive());
+            $('cmSheetBody').addEventListener(ev, () => updateLive());
+        });
+        // swipe the sheet down to close it (phones)
+        (function () {
+            const card = document.querySelector('#cmSheet .cm-sheet-card');
+            const head = $('cmSheetHead');
+            if (!card || !head) return;
+            let y0 = null, dy = 0;
+            head.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; dy = 0; card.style.transition = 'none'; }, { passive: true });
+            head.addEventListener('touchmove', e => {
+                if (y0 === null) return;
+                dy = Math.max(0, e.touches[0].clientY - y0);
+                card.style.transform = `translateY(${dy}px)`;
+            }, { passive: true });
+            const end = () => {
+                if (y0 === null) return;
+                y0 = null;
+                card.style.transition = '';
+                card.style.transform = '';
+                if (dy > 90) { pendingQty = null; closeSheet(); }
+            };
+            head.addEventListener('touchend', end);
+            head.addEventListener('touchcancel', end);
+        })();
         $('cmSheetFields').addEventListener('keydown', e => {
             if (e.key !== 'Enter') return;
             e.preventDefault();
