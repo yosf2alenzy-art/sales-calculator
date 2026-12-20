@@ -71,6 +71,27 @@
             errValue: 'اكتب رقماً أكبر من صفر',
             errReverseHigh: 'المبلغ أكبر من السعر الأصلي',
             reverseDone: 'تم ضبط الخصم ليصبح الإجمالي',
+            rvTabLinked: 'على العملية الحالية', rvTabFree: 'حساب مستقل',
+            rvFreeHelp: 'اكتب السعر والسعر بعد الخصم، فتظهر نسبة الخصم الدقيقة',
+            rvPrice: 'السعر', rvAfter: 'السعر بعد الخصم', rvPct: 'نسبة الخصم', rvAmount: 'مبلغ الخصم',
+            rvMixVat: 'السعر بعد الخصم شامل الضريبة (والسعر الأول بدونها)',
+            rvCopy: 'نسخ النسبة', rvCopied: 'تم نسخ النسبة',
+            rvAfterHigh: 'السعر بعد الخصم أكبر من السعر',
+            rvNoOp: 'لا توجد عملية بعد. أضف صنفاً، أو استخدم «حساب مستقل».',
+            rvTotalPct: 'النسبة الكلية من السعر الأصلي', rvExtraPct: 'النسبة الإضافية فوق خصوماتك الحالية',
+            rvAddExtra: 'إضافة النسبة الإضافية كخصم ⚡', rvReplace: 'استبدال كل الخصومات بالنسبة الكلية',
+            rvExtraHigh: 'المبلغ أعلى من الإجمالي الحالي',
+            nxTitle: 'ماذا بعد؟', nxSame: 'صنف آخر بنفس الخصومات', nxSameHint: 'يُضاف إلى نفس المجموعة وتُطبّق عليه خصوماتها',
+            nxGroup: 'مجموعة جديدة', nxGroupHint: 'صنف بخصومات مختلفة',
+            nxFixed: 'إضافة خصم مبلغ', nxFixedHint: 'مبلغ ثابت يُخصم من كل وحدة',
+            nxDone: 'انتهيت ✓', nxDoneHint: 'أرسل النتيجة للعميل',
+            noDisc: 'بدون خصم',
+            sdTitle: 'إرسال النتيجة', sdItems: 'أصناف', sdTotal: 'الإجمالي', sdSaved: 'التوفير',
+            sdQuote: 'عرض سعر', sdQuoteHint: 'عرض سعر رسمي برقم متسلسل',
+            sdImage: 'صورة الإيصال', sdImageHint: 'صورة واضحة للعميل',
+            sdShare: 'واتساب', sdShareHint: 'ملف أو رابط أو نص',
+            sdPdf: 'PDF', sdPdfHint: 'تقرير النتائج',
+            sdCopy: 'نسخ النص', sdLast: 'آخر استخدام',
             copied: 'تم نسخ الإيصال ✅',
             groupAdded: 'بدأت مجموعة جديدة',
             undone: 'تم التراجع عن آخر سطر',
@@ -146,6 +167,27 @@
             errValue: 'Enter a number greater than zero',
             errReverseHigh: 'Amount is higher than the original price',
             reverseDone: 'Discount set so the total is',
+            rvTabLinked: 'On this calculation', rvTabFree: 'Standalone',
+            rvFreeHelp: 'Type the price and the price after discount to get the exact discount rate',
+            rvPrice: 'Price', rvAfter: 'Price after discount', rvPct: 'Discount rate', rvAmount: 'Discount amount',
+            rvMixVat: 'Price after discount includes VAT (the first price does not)',
+            rvCopy: 'Copy rate', rvCopied: 'Rate copied',
+            rvAfterHigh: 'Price after discount is higher than the price',
+            rvNoOp: 'No calculation yet. Add an item, or use “Standalone”.',
+            rvTotalPct: 'Total rate from the original price', rvExtraPct: 'Extra rate on top of your current discounts',
+            rvAddExtra: 'Add the extra rate as a discount ⚡', rvReplace: 'Replace all discounts with the total rate',
+            rvExtraHigh: 'Amount is higher than the current total',
+            nxTitle: 'What next?', nxSame: 'Another item, same discounts', nxSameHint: 'Added to the same group with its discounts',
+            nxGroup: 'New group', nxGroupHint: 'An item with different discounts',
+            nxFixed: 'Add a fixed discount', nxFixedHint: 'A fixed amount off each unit',
+            nxDone: 'Done ✓', nxDoneHint: 'Send the result to the client',
+            noDisc: 'No discount',
+            sdTitle: 'Send the result', sdItems: 'items', sdTotal: 'Total', sdSaved: 'Saved',
+            sdQuote: 'Quotation', sdQuoteHint: 'Official quote with a serial number',
+            sdImage: 'Receipt image', sdImageHint: 'A clear picture for the client',
+            sdShare: 'WhatsApp', sdShareHint: 'File, link or text',
+            sdPdf: 'PDF', sdPdfHint: 'Results report',
+            sdCopy: 'Copy text', sdLast: 'Last used',
             copied: 'Receipt copied ✅',
             groupAdded: 'New group started',
             undone: 'Last line undone',
@@ -603,13 +645,15 @@
             chips: [2, 3, 4, 5, 6, 35],
             presets: approvedPresets(),
             list: true,
+            secondary: guideOn() ? { label: t('noDisc'), onClick: () => { closeSheet(); setTimeout(openWhatNext, 260); } } : null,
             onConfirm: (v, list) => {
                 if (!list.length) { sheetError(t('errValue')); return false; }
                 const g = currentGroup();
                 const wasEmpty = !(g.discounts || []).length;
-                addDiscounts(list.map(d => ({ type: d.type, value: d.value })));
+                const ok = addDiscounts(list.map(d => ({ type: d.type, value: d.value })));
                 if (sheetPresetId && wasEmpty) { g.activePresetId = sheetPresetId; saveState(); renderGroups(); calculate(); }
                 sheetPresetId = '';
+                if (ok && guideOn()) setTimeout(openWhatNext, 260);
             }
         });
     }
@@ -622,48 +666,227 @@
             onConfirm: v => {
                 const a = num(v.amount);
                 if (!(a > 0)) { sheetError(t('errValue')); return false; }
-                addDiscounts([{ type: 'fixed', value: a }]);
+                if (addDiscounts([{ type: 'fixed', value: a }]) && guideOn()) setTimeout(openWhatNext, 260);
             }
         });
     }
 
+    // linked to the calculation: total rate from the original price, and the extra rate on top of the current discounts
     function reverseCalc(target, r) {
         const netTarget = state.applyVat && state.vatRate > 0 ? target / (1 + state.vatRate / 100) : target;
         const pct = r.original > 0 ? ((r.original - netTarget) / r.original) * 100 : 0;
-        return { pct, valid: target > 0 && pct >= 0 && netTarget <= r.original + 0.001 };
+        const extra = r.net > 0 ? ((r.net - netTarget) / r.net) * 100 : 0;
+        return { pct, extra, valid: target > 0 && pct >= 0 && netTarget <= r.original + 0.001, extraValid: target > 0 && extra > 0.000001 };
     }
 
-    function openReverse() {
+    // adds the same extra rate to every group, so the overall net lands on the target
+    function applyExtra(target) {
+        const r = compute();
+        const c = reverseCalc(target, r);
+        if (!c.extraValid) return flash(t('rvExtraHigh'));
+        const rate = parseFloat(c.extra.toFixed(6));
+        state.groups.forEach(g => {
+            if (!groupHasProducts(g)) return;
+            g.discounts = g.discounts || [];
+            const id = generateId();
+            g.discounts.push({ id, type: 'percent', value: rate });
+            lastAddedKey = 'd' + id;
+            g.activePresetId = '';
+        });
+        buffer = '';
+        commit();
+        showToast(`${t('reverseDone')} ${fmt(compute().final)} ${getActiveCurrency()}`);
+    }
+
+    const pct4 = v => (Math.round(v * 10000) / 10000).toFixed(4).replace(/\.?0+$/, '') + '%';
+
+    function openReverse(tab) {
+        const r = compute();
+        const cur = getActiveCurrency();
+        const hasOp = r.original > 0;
+        tab = tab || (hasOp ? 'linked' : 'free');
+        const hasDisc = hasOp && r.net < r.original - 0.001;
+        const vatF = state.applyVat ? 1 + state.vatRate / 100 : 1;
+        const tabs = `<div class="cm-rv-tabs" role="tablist">
+            <button type="button" data-rvtab="linked" class="${tab === 'linked' ? 'on' : ''}">${t('rvTabLinked')}</button>
+            <button type="button" data-rvtab="free" class="${tab === 'free' ? 'on' : ''}">${t('rvTabFree')}</button></div>`;
+        const numIn = (id, label) => `<label class="cm-field"><span>${esc(label)}</span><span class="cm-field-row"><input id="${id}" type="text" inputmode="decimal" dir="ltr" class="cm-num" autocomplete="off" placeholder="0"></span></label>`;
+        let body, cfgExtra;
+        if (tab === 'free') {
+            body = `${tabs}<p class="cm-rv-help">${t('rvFreeHelp')}</p>
+                <div class="cm-rv-fields">${numIn('cmRvP', `${t('rvPrice')} (${cur})`)}${numIn('cmRvA', `${t('rvAfter')} (${cur})`)}</div>
+                <label class="cm-rv-switch"><input type="checkbox" id="cmRvMix"> <span>${t('rvMixVat')} <span class="cm-ltr">${formatNumberForVatLabel(state.vatRate)}%</span></span></label>
+                <div class="cm-rv">
+                    <div class="cm-rv-row"><span>${t('rvAmount')}</span><b class="cm-ltr" id="cmRvAmt">—</b></div>
+                    <div class="cm-rv-big"><span>${t('rvPct')}</span><b class="cm-ltr" id="cmRvOut">—</b></div>
+                </div>
+                <button type="button" class="cm-rv-copy" id="cmRvCopy" disabled><i class="fa-regular fa-copy"></i> ${t('rvCopy')}</button>`;
+            cfgExtra = {
+                noPrimary: true,
+                onOpen: () => {
+                    const P = $('cmRvP'), A = $('cmRvA'), M = $('cmRvMix'), out = $('cmRvOut'), amt = $('cmRvAmt'), copyBtn = $('cmRvCopy');
+                    let last = '';
+                    const upd = () => {
+                        const p = num(P.value);
+                        let a = num(A.value);
+                        if (M.checked && state.vatRate > 0) a = a / (1 + state.vatRate / 100);
+                        last = '';
+                        copyBtn.disabled = true;
+                        if (!(p > 0) || !(A.value.trim())) { out.textContent = '—'; out.className = 'cm-ltr'; amt.textContent = '—'; return; }
+                        if (a > p + 0.000001) { out.textContent = t('rvAfterHigh'); out.className = 'cm-ltr bad'; amt.textContent = '—'; return; }
+                        const pc = ((p - a) / p) * 100;
+                        last = pct4(pc);
+                        out.textContent = last; out.className = 'cm-ltr ok';
+                        amt.textContent = `${fmt(p - a)} ${cur}`;
+                        copyBtn.disabled = false;
+                    };
+                    [P, A].forEach(i => i.addEventListener('input', upd));
+                    M.addEventListener('change', upd);
+                    copyBtn.addEventListener('click', () => {
+                        if (!last) return;
+                        const v = last.replace('%', '');
+                        const done = () => showToast(`${t('rvCopied')}: ${last}`);
+                        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(v).then(done, () => fallbackCopy(v, done));
+                        else fallbackCopy(v, done);
+                    });
+                    setTimeout(() => P.focus(), 200);
+                }
+            };
+        } else if (!hasOp) {
+            body = `${tabs}<p class="cm-rv-help">${t('rvNoOp')}</p>`;
+            cfgExtra = { noPrimary: true };
+        } else {
+            body = `${tabs}<p class="cm-rv-help">${t('shReverseHelp')}</p>
+                <div class="cm-rv-fields">${numIn('cmRvT', `${state.applyVat ? t('totalVat') : t('totalNoVat')} (${cur})`)}</div>
+                <div class="cm-rv">
+                    <div class="cm-rv-row"><span>${t('rvOrig')}</span><b class="cm-ltr">${fmt(r.original * vatF)} ${esc(cur)}</b></div>
+                    <div class="cm-rv-row"><span>${t('rvCurrent')}</span><b class="cm-ltr">${fmt(r.final)} ${esc(cur)}</b></div>
+                    ${hasDisc ? `<div class="cm-rv-big"><span>${t('rvExtraPct')}</span><b class="cm-ltr" id="cmRvExtra">—</b></div>` : ''}
+                    <div class="cm-rv-big${hasDisc ? ' cm-rv-sub' : ''}"><span>${hasDisc ? t('rvTotalPct') : t('rvNeeded')}</span><b class="cm-ltr" id="cmRvPct">—</b></div>
+                </div>`;
+            cfgExtra = {
+                primary: hasDisc ? t('rvAddExtra') : t('rvApply'),
+                secondary: hasDisc ? { label: t('rvReplace'), onClick: () => {
+                    const target = num($('cmRvT').value);
+                    if (!(target > 0)) { sheetError(t('errValue')); return; }
+                    if (!reverseCalc(target, compute()).valid) { sheetError(t('errReverseHigh')); return; }
+                    closeSheet(); applyReverse(target);
+                } } : null,
+                onOpen: () => {
+                    const input = $('cmRvT');
+                    if (buffer) input.value = buffer;
+                    const upd = () => {
+                        const target = num(input.value);
+                        const out = $('cmRvPct'), ex = $('cmRvExtra');
+                        if (!(target > 0)) { out.textContent = '—'; out.className = 'cm-ltr'; if (ex) { ex.textContent = '—'; ex.className = 'cm-ltr'; } return; }
+                        const c = reverseCalc(target, r);
+                        out.textContent = c.valid ? pct4(c.pct) : t('errReverseHigh');
+                        out.className = 'cm-ltr' + (c.valid ? ' ok' : ' bad');
+                        if (ex) { ex.textContent = c.extraValid ? pct4(c.extra) : t('rvExtraHigh'); ex.className = 'cm-ltr' + (c.extraValid ? ' ok' : ' bad'); }
+                    };
+                    input.addEventListener('input', upd);
+                    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sheetConfirm(); } });
+                    upd();
+                    setTimeout(() => { input.focus(); input.select(); }, 200);
+                },
+                onConfirm: () => {
+                    const target = num($('cmRvT').value);
+                    if (!(target > 0)) { sheetError(t('errValue')); return false; }
+                    const c = reverseCalc(target, compute());
+                    if (hasDisc) {
+                        if (!c.extraValid) { sheetError(t('rvExtraHigh')); return false; }
+                        closeSheet(); applyExtra(target); return;
+                    }
+                    if (!c.valid) { sheetError(t('errReverseHigh')); return false; }
+                    closeSheet(); applyReverse(target);
+                }
+            };
+        }
+        openSheet(Object.assign({
+            title: t('shReverseTitle'), help: '', fields: [], body,
+            onBodyClick: e => {
+                const b = e.target.closest('[data-rvtab]');
+                if (!b) return;
+                const want = b.getAttribute('data-rvtab');
+                if (want !== tab) openReverse(want);
+            }
+        }, cfgExtra));
+    }
+
+    // ---------- guided flow: «ماذا بعد؟» after a discount, then «إرسال النتيجة» after «انتهيت» ----------
+    const guideOn = () => state.calcGuide !== false;
+    const SEND_LAST_KEY = 'sales_calc_send_last_v1';
+    const optBtn = (attr, key, icon, label, hint, extraCls, badge) => `<button type="button" class="cm-wa-opt cm-go-opt${extraCls ? ' ' + extraCls : ''}" ${attr}="${key}">
+        <i class="${icon}"></i><span><b>${label}</b>${hint ? `<small>${hint}</small>` : ''}</span>${badge ? `<em class="wa-rec">${badge}</em>` : ''}</button>`;
+
+    function openWhatNext() {
+        const r = compute();
+        if (!(r.original > 0)) return;
+        openSheet({
+            title: t('nxTitle'),
+            help: `${state.applyVat ? t('totalVat') : t('totalNoVat')}: ${fmt(r.final)} ${getActiveCurrency()}`,
+            fields: [], noPrimary: true,
+            body: `<div class="cm-wa-opts cm-go">
+                ${optBtn('data-nx', 'same', 'fa-solid fa-plus', t('nxSame'), t('nxSameHint'))}
+                ${optBtn('data-nx', 'group', 'fa-solid fa-layer-group', t('nxGroup'), t('nxGroupHint'))}
+                ${optBtn('data-nx', 'fixed', 'fa-solid fa-coins', t('nxFixed'), t('nxFixedHint'))}
+                ${optBtn('data-nx', 'done', 'fa-solid fa-circle-check', t('nxDone'), t('nxDoneHint'), 'cm-go-done')}
+            </div>`,
+            onBodyClick: e => {
+                const b = e.target.closest('[data-nx]');
+                if (!b) return;
+                const k = b.getAttribute('data-nx');
+                closeSheet();
+                if (k === 'group') {
+                    const g = currentGroup();
+                    if (!groupHasProducts(g)) return;
+                    state.groups.push({ id: generateId(), name: getGroupName(state.groups.length, L()), products: [], discounts: [], activePresetId: '', collapsed: false });
+                    commit(t('groupAdded'));
+                }
+                const next = { same: stepQty, group: stepQty, fixed: stepFixed, done: openSend }[k];
+                if (next) setTimeout(next, 260);
+            }
+        });
+    }
+
+    // which send options the admin shows in the detailed view (same rule as the dock)
+    function dockAllowed(key) {
+        const src = DOCK_SOURCE[key];
+        if (!src) return true;
+        const el = $(src);
+        return !!el && getComputedStyle(el).display !== 'none';
+    }
+
+    function openSend() {
         const r = compute();
         if (!(r.original > 0)) return flash(t('errNoProducts'));
+        saveToHistory();
+        const items = r.groups.reduce((s, g) => s + g.lines.filter(l => l.kind === 'product').length, 0);
         const cur = getActiveCurrency();
+        const last = safeGetLocalStorage(SEND_LAST_KEY) || '';
+        const opts = [
+            ['quote', 'fa-solid fa-file-invoice-dollar', t('sdQuote'), t('sdQuoteHint')],
+            ['image', 'fa-solid fa-image', t('sdImage'), t('sdImageHint')],
+            ['share', 'fa-brands fa-whatsapp', t('sdShare'), t('sdShareHint')],
+            ['pdf', 'fa-solid fa-file-pdf', t('sdPdf'), t('sdPdfHint')]
+        ].filter(o => dockAllowed(o[0]));
+        const summary = `<div class="cm-sd-sum">
+            <span><b class="cm-ltr">${items}</b> ${t('sdItems')}</span>
+            <span>${t('sdTotal')} <b class="cm-ltr">${fmt(r.final)} ${esc(cur)}</b></span>
+            ${r.saved > 0 ? `<span>${t('sdSaved')} <b class="cm-ltr">${fmt(r.saved)}</b></span>` : ''}
+        </div>`;
         openSheet({
-            title: t('shReverseTitle'), help: t('shReverseHelp'),
-            fields: [{ key: 'target', label: `${state.applyVat ? t('totalVat') : t('totalNoVat')} (${cur})`, type: 'num', value: buffer || '', placeholder: '0' }],
-            body: `<div class="cm-rv">
-                <div class="cm-rv-row"><span>${t('rvOrig')}</span><b class="cm-ltr">${fmt(r.original * (state.applyVat ? 1 + state.vatRate / 100 : 1))} ${esc(cur)}</b></div>
-                <div class="cm-rv-row"><span>${t('rvCurrent')}</span><b class="cm-ltr">${fmt(r.final)} ${esc(cur)}</b></div>
-                <div class="cm-rv-big"><span>${t('rvNeeded')}</span><b class="cm-ltr" id="cmRvPct">—</b></div>
-            </div>`,
-            primary: t('rvApply'),
-            onOpen: () => {
-                const input = $('cmF_target');
-                const upd = () => {
-                    const target = num(input.value);
-                    const out = $('cmRvPct');
-                    if (!(target > 0)) { out.textContent = '—'; out.className = 'cm-ltr'; return; }
-                    const c = reverseCalc(target, r);
-                    out.textContent = c.valid ? c.pct.toFixed(2) + '%' : t('errReverseHigh');
-                    out.className = 'cm-ltr' + (c.valid ? ' ok' : ' bad');
-                };
-                input.addEventListener('input', upd);
-                upd();
-            },
-            onConfirm: v => {
-                const target = num(v.target);
-                if (!(target > 0)) { sheetError(t('errValue')); return false; }
-                if (!reverseCalc(target, r).valid) { sheetError(t('errReverseHigh')); return false; }
-                applyReverse(target);
+            title: t('sdTitle'), help: '', fields: [], noPrimary: true,
+            body: `${summary}<div class="cm-sd-grid">${opts.map(o => optBtn('data-sd', o[0], o[1], o[2], o[3], o[0] === last ? 'cm-go-last' : '', o[0] === last ? t('sdLast') : '')).join('')}</div>
+                ${dockAllowed('copy') ? `<button type="button" class="cm-rv-copy" data-sd="copy"><i class="fa-regular fa-copy"></i> ${t('sdCopy')}</button>` : ''}`,
+            onBodyClick: e => {
+                const b = e.target.closest('[data-sd]');
+                if (!b) return;
+                const k = b.getAttribute('data-sd');
+                safeSetLocalStorage(SEND_LAST_KEY, k);
+                closeSheet();
+                const fn = DOCK[k];
+                if (fn) setTimeout(fn, 240);
             }
         });
     }
@@ -1330,7 +1553,7 @@
         history: openHistory,
         compare: openCompare,
         videos: openVideos,
-        reverse: openReverse,
+        reverse: () => openReverse(),
         quote: () => clickExisting('btnCreateQuotation'),
         image: shareImage,
         share: shareText,

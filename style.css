@@ -3787,3 +3787,31 @@ html.theme-locked .theme-selector{display:none !important}
 footer .calc-mode-toggle-big{margin-top:0.35rem}
 @media (max-width:768px){.top-start{width:100%;justify-content:center}html.theme-locked .top-start{width:auto}}
 @media (max-width:768px){.top-start .about-top-btn{flex:0 0 auto}}
+
+/* ===== Guided flow & reverse discount tabs (2026-12-20) ===== */
+.cm-go-opt i { color: var(--primary); }
+.cm-go-opt.cm-go-done { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.cm-go-opt.cm-go-done b { color: var(--primary); }
+.cm-go-opt.cm-go-last { box-shadow: 0 0 0 2px #f59e0b; }
+.cm-sd-sum { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; padding: 10px 12px; margin-bottom: 10px; border-radius: 14px; border: 1px dashed var(--card-border); font-size: 0.88rem; color: var(--text-secondary); }
+.cm-sd-sum b { color: var(--text-primary); font-weight: 800; }
+.cm-sd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+.cm-sd-grid .cm-wa-opt { flex-direction: column; text-align: center; gap: 6px; padding: 14px 8px; }
+.cm-sd-grid .cm-wa-opt span { align-items: center; }
+.cm-sd-grid .cm-wa-opt i { width: auto; font-size: 1.6rem; }
+.cm-sd-grid [data-sd="share"] i { color: #25d366; }
+.cm-sd-grid [data-sd="pdf"] i { color: #ef4444; }
+.cm-sd-grid [data-sd="image"] i { color: #8b5cf6; }
+.cm-sd-grid [data-sd="quote"] i { color: #16a34a; }
+.cm-rv-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--cm-key-bg); border: 1px solid var(--card-border); margin-bottom: 10px; }
+.cm-rv-tabs button { font-family: inherit; font-weight: 800; font-size: 0.92rem; padding: 9px 6px; border: none; border-radius: 10px; background: transparent; color: var(--text-secondary); cursor: pointer; }
+.cm-rv-tabs button.on { background: var(--primary); color: #fff; }
+.cm-rv-help { margin: 0 0 10px; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+.cm-rv-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.cm-rv-fields .cm-field:only-child { grid-column: 1 / -1; }
+.cm-rv-switch { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 10px; cursor: pointer; }
+.cm-rv-switch input { width: 1.1rem; height: 1.1rem; accent-color: var(--primary); flex: none; }
+.cm-rv-big.cm-rv-sub b { font-size: 1.1rem; }
+.cm-rv-copy { width: 100%; margin-top: 10px; padding: 10px; border-radius: 12px; border: 1px solid var(--card-border); background: var(--cm-key-bg); color: var(--text-primary); font-family: inherit; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.cm-rv-copy:disabled { opacity: .45; cursor: default; }
+@media (max-width: 380px) { .cm-rv-fields { grid-template-columns: 1fr; } }
