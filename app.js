@@ -449,16 +449,18 @@ const translations = {
 };
 
 // Currency Display Symbols Lookup
+// the Saudi Riyal shows as its official sign (U+20C1, font in vendor/saudi-riyal)
+const SAUDI_RIYAL_SIGN = '\u20C1';
 const currencyDisplaySymbols = {
     ar: {
-        SAR: 'ر.س',
+        SAR: SAUDI_RIYAL_SIGN,
         EGP: 'ج.م',
         AED: 'د.إ',
         KWD: 'د.ك',
         USD: '$'
     },
     en: {
-        SAR: 'SAR',
+        SAR: SAUDI_RIYAL_SIGN,
         EGP: 'EGP',
         AED: 'AED',
         KWD: 'KWD',
@@ -4059,6 +4061,19 @@ function toggleCustomCurrencyVisibility() {
 }
 
 // Get the currently active currency label in the correct language
+// plain-text outputs (WhatsApp, copy, CSV) keep the letters: many phones cannot show the new sign yet
+function getTextCurrency() {
+    if (state.currency === 'SAR') return state.language === 'en' ? 'SAR' : 'ر.س';
+    return getActiveCurrency();
+}
+
+// loads the Saudi Riyal sign before drawing it on a canvas (receipt and comparison images)
+function loadRiyalSign() {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    const fams = ["'IBM Plex Sans Arabic'", 'Tajawal'];
+    return Promise.all(fams.flatMap(f => [400, 800].map(w => document.fonts.load(`${w} 20px ${f}`, SAUDI_RIYAL_SIGN).catch(() => null)))).catch(() => null);
+}
+
 function getActiveCurrency() {
     if (state.currency === 'custom') {
         return state.customCurrency;
@@ -4858,7 +4873,7 @@ function saveState() {
 function exportCSV() {
     triggerUsageStats();
     const lang = state.language;
-    const currency = getActiveCurrency();
+    const currency = getTextCurrency();
     
     if (!state.groups || state.groups.length === 0) {
         alert(translations[lang].noGroupData || "No data to export");
@@ -5099,7 +5114,7 @@ function formatNumberForVatLabel(num) {
 // Generate text report dynamically in the current language
 function generateTextReport() {
     const lang = state.language;
-    const currency = getActiveCurrency();
+    const currency = getTextCurrency();
     
     let report = `📊 *${translations[lang].shareReportTitle}*\n`;
     
