@@ -15,8 +15,8 @@
         document.head.appendChild(base);
     </script>
     <title>حاسبة الدهمشي الذكية الاحترافية للمبيعات</title>
-    <link rel="stylesheet" href="vendor/saudi-riyal/saudi-riyal.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="vendor/saudi-riyal/saudi-riyal.css?v=73">
+    <link rel="stylesheet" href="style.css?v=73">
     <!-- FontAwesome for beautiful icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <meta name="theme-color" content="#d4af37">
@@ -1008,7 +1008,7 @@
             <div class="modal-body" style="direction: rtl; text-align: right; line-height: 1.8; display: flex; flex-direction: column; gap: 1.5rem; max-height: 75vh; overflow-y: auto; padding: 1.75rem; font-size: 1.1rem; color: var(--text-secondary);">
                 <div style="text-align: center; border-bottom: 1px dashed rgba(255, 255, 255, 0.1); padding-bottom: 1.25rem;">
                     <h2 id="aboutBodyTitle" style="color: var(--primary); font-weight: 900; font-size: 1.7rem; margin-bottom: 0.5rem;">حاسبة الدهمشي الذكية الاحترافية للمبيعات</h2>
-                    <p style="color: var(--text-primary); font-size: 1.15rem; font-weight: 700;">الإصدار V13.5 · وضع الحاسبة والمشاركة الذكية</p>
+                    <p style="color: var(--text-primary); font-size: 1.15rem; font-weight: 700;">الإصدار V13.5 · وضع الحاسبة والمشاركة الذكية <span id="appBuildLabel" style="font-size:0.85rem;color:var(--text-muted);font-weight:600;">(تحديث 73)</span></p>
                 </div>
 
                 <div>
@@ -1450,10 +1450,10 @@
     </div>
 
 
-    <script src="vendor/qrcode.js"></script>
-    <script src="app.js"></script>
-    <script src="share-tools.js"></script>
-    <script src="calc-mode.js"></script>
+    <script src="vendor/qrcode.js?v=73"></script>
+    <script src="app.js?v=73"></script>
+    <script src="share-tools.js?v=73"></script>
+    <script src="calc-mode.js?v=73"></script>
     <script>
         if ('serviceWorker' in navigator) {
             const registerSW = () => {
