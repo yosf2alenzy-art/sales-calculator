@@ -57,7 +57,8 @@
             shPriceTitle: 'الخطوة الثانية: السعر', shPriceHelp: 'سعر القطعة الواحدة قبل الخصم',
             shNameOpt: 'اسم الصنف (اختياري)', shNamePh: 'مثال: مكيف سبليت 18',
             shDiscTitle: 'الخطوة الثالثة: نسب الخصم', shDiscHelp: 'أضف نسبة أو أكثر، وتُطبّق بالتتابع (نسبة فوق نسبة)',
-            shDiscAdd: 'إضافة', shDiscList: 'النسب المضافة', shDiscNone: 'لم تُضف نسب بعد',
+            shDiscAdd: 'إضافة', shDiscList: 'النسب المضافة', shDiscNone: 'لم تُضف نسب بعد', shDiscMore: '+ نسبة',
+            vatIncl: 'شامل الضريبة', currency: 'العملة',
             shFixedTitle: 'خصم ثابت', shFixedHelp: 'مبلغ يُخصم من كل قطعة',
             shReverseTitle: 'حاسبة الخصم العكسي ⚡', shReverseHelp: 'اكتب المبلغ النهائي الذي يريده العميل، فتظهر نسبة الخصم المطلوبة',
             rvApply: 'تطبيق الخصم على الحسابات ⚡', rvNeeded: 'نسبة الخصم المطلوبة', rvCurrent: 'الإجمالي الحالي', rvOrig: 'السعر الأصلي قبل الخصم', rvNew: 'الإجمالي بعد التطبيق',
@@ -119,7 +120,7 @@
                 ['disc', 'الخطوة الثالثة: اضغط «الخصم» وأضف نسبة أو أكثر، مثل 10% ثم 5%.'],
                 ['fixed', 'عند الحاجة: خصم بمبلغ ثابت يُطرح من كل قطعة.'],
                 ['tape', 'هذا الإيصال: اضغط على أي صنف لتسميته أو تعديل كميته وسعره.'],
-                ['dock', 'ومن هنا: الخصم العكسي، والسجل، ومقارنة صنفين، وعرض السعر، وصورة الإيصال، وواتساب، وPDF، وإكسل، وحفظ المشروع واستيراده.'],
+                ['dock', 'ومن هنا: شرح البرنامج، ثم السجل والمقارنة وحفظ المشروع واستيراده، ثم صورة الإيصال وعرض السعر وواتساب وPDF، ثم إكسل والنسخ والقارئ الذكي والخصم العكسي.'],
                 ['keys', 'وللسرعة: لوحة الأرقام تعمل مثل أي حاسبة: السعر × الكمية ثم =.'],
                 ['help', 'تستطيع إعادة هذا الشرح في أي وقت من زر المساعدة، ومن زر ⓘ بجانبه تفتح صفحة «حول البرنامج».']
             ]
@@ -165,7 +166,8 @@
             shPriceTitle: 'Step 2: Price', shPriceHelp: 'Price of one piece before discount',
             shNameOpt: 'Item name (optional)', shNamePh: 'e.g. Split AC 18',
             shDiscTitle: 'Step 3: Discount rates', shDiscHelp: 'Add one or more rates; they apply in sequence',
-            shDiscAdd: 'Add', shDiscList: 'Added rates', shDiscNone: 'No rates added yet',
+            shDiscAdd: 'Add', shDiscList: 'Added rates', shDiscNone: 'No rates added yet', shDiscMore: '+ rate',
+            vatIncl: 'VAT inclusive', currency: 'Currency',
             shFixedTitle: 'Fixed discount', shFixedHelp: 'Amount taken off each piece',
             shReverseTitle: 'Reverse Discount ⚡', shReverseHelp: 'Type the final amount the client wants to see the discount needed',
             rvApply: 'Apply discount to calculation ⚡', rvNeeded: 'Discount needed', rvCurrent: 'Current total', rvOrig: 'Original price before discount', rvNew: 'Total after applying',
@@ -227,7 +229,7 @@
                 ['disc', 'Step 3: tap "Discount" and add one or more rates, like 10% then 5%.'],
                 ['fixed', 'If needed: a fixed amount taken off each piece.'],
                 ['tape', 'This is the receipt: tap any item to name it or edit its quantity and price.'],
-                ['dock', 'From here: reverse discount, history, comparing two items, quote, receipt image, WhatsApp, PDF, Excel, and saving or importing a project.'],
+                ['dock', 'From here: the program guide, then history, compare, save and import a project, then receipt image, quote, WhatsApp and PDF, then Excel, copy, smart reader and reverse discount.'],
                 ['keys', 'For speed: the keypad works like any calculator: price × quantity, then =.'],
                 ['help', 'You can replay this guide any time from the help button; the ⓘ button next to it opens About.']
             ]
@@ -534,15 +536,20 @@
         const card = document.querySelector('#cmSheet .cm-sheet-card');
         if (card) { card.style.transform = ''; card.style.transition = ''; }
         const fields = $('cmSheetFields');
-        fields.innerHTML = cfg.fields.map(f => `
+        fields.innerHTML = cfg.fields.map(f => {
+            const input = `<input id="cmF_${f.key}" type="text" ${f.type === 'num' ? 'inputmode="decimal" dir="ltr" class="cm-num"' : ''}
+                        autocomplete="off" placeholder="${esc(f.placeholder || '')}" value="${esc(f.value === undefined || f.value === null ? '' : f.value)}">`;
+            // discount window: ONE box holding the chosen discounts as green chips, then the typing place (2026-12-23)
+            const box = cfg.list ? `<span class="cm-tokbox" id="cmTokBox"><span class="cm-tokens" id="cmTokens"></span>${input}</span>` : input;
+            return `
             <label class="cm-field${cfg.list ? ' cm-field-rate' : ''}">
                 <span>${esc(f.label)}</span>
                 <span class="cm-field-row">
-                    <input id="cmF_${f.key}" type="text" ${f.type === 'num' ? 'inputmode="decimal" dir="ltr" class="cm-num"' : ''}
-                        autocomplete="off" placeholder="${esc(f.placeholder || '')}" value="${esc(f.value === undefined || f.value === null ? '' : f.value)}">
+                    ${box}
                     ${cfg.list ? `<button type="button" class="cm-rate-add" id="cmSheetAddRate"><i class="fa-solid fa-plus"></i> ${t('shDiscAdd')}</button>` : ''}
                 </span>
-            </label>`).join('');
+            </label>`;
+        }).join('') + (cfg.afterFields || '');
         if (cfg.list) $('cmSheetAddRate').addEventListener('click', addRatesFromInput);
         $('cmSheetBody').innerHTML = cfg.body || '';
         $('cmSheetBody').hidden = !cfg.body;
@@ -558,7 +565,7 @@
         $('cmSheetSuggest').innerHTML = '';
         $('cmSheetSuggest').hidden = true;
         if (cfg.suggest) setupSuggest();
-        $('cmSheetListWrap').hidden = !cfg.list;
+        $('cmSheetListWrap').hidden = true;   // the chosen discounts now live inside the discount box itself
         $('cmSheetListTitle').textContent = t('shDiscList');
         $('cmSheetPrimary').textContent = cfg.primary || t('confirm');
         $('cmSheetPrimary').hidden = !!cfg.noPrimary;
@@ -694,10 +701,18 @@
         return true;
     }
     function renderSheetList() {
-        const wrap = $('cmSheetList');
-        if (!sheetList.length) { wrap.innerHTML = `<span class="cm-sheet-empty">${t('shDiscNone')}</span>`; setTimeout(() => updateLive(), 0); return; }
-        const arrow = L() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right';
+        const wrap = $('cmTokens') || $('cmSheetList');
         setTimeout(() => updateLive(), 0);
+        // mark the approved discount that is currently chosen
+        document.querySelectorAll('#cmSheetChips [data-preset]').forEach(b => {
+            const pr = sheetCfg && sheetCfg.presets ? sheetCfg.presets[Number(b.getAttribute('data-preset'))] : null;
+            b.classList.toggle('on', !!(pr && sheetPresetId && pr.id === sheetPresetId));
+        });
+        const input = $('cmF_rate');
+        if (input && sheetCfg && sheetCfg.list) input.placeholder = sheetList.length ? t('shDiscMore') : '0';
+        if (!wrap) return;
+        if (!sheetList.length) { wrap.innerHTML = wrap.id === 'cmTokens' ? '' : `<span class="cm-sheet-empty">${t('shDiscNone')}</span>`; return; }
+        const arrow = L() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right';
         wrap.innerHTML = sheetList.map((d, i) => `${i > 0 ? `<i class="fa-solid ${arrow} cm-rate-arrow"></i>` : ''}<span class="cm-rate${d.type === 'percent' ? '' : ' cm-rate-fixed'}"><b>${d.type === 'percent' ? formatNumberForVatLabel(d.value) + '%' : fmt(d.value) + ' ' + esc(getActiveCurrency())}</b><button type="button" data-rm="${i}" aria-label="remove">×</button></span>`).join('');
     }
 
@@ -716,6 +731,7 @@
         openSheet({
             title: t('shQtyTitle'), help: skipDiscOnce ? t('sameHint') : t('shQtyHelp'), step: 1,
             fields: [{ key: 'qty', label: t('shQty'), type: 'num', value: pendingQty || '', placeholder: '0' }],
+            afterFields: vatTickHtml(),
             chips: [1, 2, 3, 4, 5, 10],
             primary: t('next'),
             onConfirm: v => {
@@ -749,6 +765,7 @@
                 { key: 'name', label: t('shNameOpt'), type: 'text', value: prefill.name || '', placeholder: t('shNamePh') }
             ],
             suggest: hasList,
+            afterFields: currencyChipsHtml(),
             onConfirm: v => {
                 const price = num(v.price);
                 if (!(price > 0)) { sheetError(t('errValue')); return false; }
@@ -765,6 +782,36 @@
                 setTimeout(stepDisc, 260);     // continue to step 3
             }
         });
+    }
+
+    // quantity window: «شامل الضريبة» tick (the same switch as the detailed view's VAT checkbox)
+    function vatTickHtml() {
+        return `<label class="cm-vat-tick"><input type="checkbox" id="cmVatTick"${state.applyVat ? ' checked' : ''}>
+            <span class="cm-vat-box"><i class="fa-solid fa-check"></i></span>
+            <span>${t('vatIncl')} <b class="cm-ltr">${formatNumberForVatLabel(state.vatRate)}%</b></span></label>`;
+    }
+    function setVat(on) {
+        if (!!state.applyVat === !!on) return;
+        state.applyVat = !!on;
+        if (typeof applyVatCheckbox !== 'undefined' && applyVatCheckbox) applyVatCheckbox.checked = state.applyVat;
+        saveState(); calculate(); updateLive();
+    }
+    // price window: small currency chips (no UAE dirham)
+    const CM_CURRENCIES = ['SAR', 'EGP', 'KWD', 'USD'];
+    function currencyChipsHtml() {
+        const names = L() === 'ar' ? { SAR: 'ريال', EGP: 'جنيه', KWD: 'دينار', USD: 'دولار' } : { SAR: 'SAR', EGP: 'EGP', KWD: 'KWD', USD: 'USD' };
+        const sym = c => (currencyDisplaySymbols[L()] || {})[c] || c;
+        return `<div class="cm-curs" role="radiogroup" aria-label="${esc(t('currency'))}"><span class="cm-curs-lbl"><i class="fa-solid fa-coins"></i> ${t('currency')}</span>`
+            + CM_CURRENCIES.map(c => `<button type="button" class="cm-cur${state.currency === c ? ' on' : ''}" data-cur="${c}" role="radio" aria-checked="${state.currency === c}"><b>${esc(sym(c))}</b><span>${names[c]}</span></button>`).join('')
+            + `</div>`;
+    }
+    function setCurrency(c) {
+        if (!CM_CURRENCIES.includes(c)) return;
+        state.currency = c;
+        if (typeof currencySelect !== 'undefined' && currencySelect) currencySelect.value = c;
+        if (typeof toggleCustomCurrencyVisibility === 'function') toggleCustomCurrencyVisibility();
+        saveState(); renderGroups(); calculate(); updateLive();
+        document.querySelectorAll('#cmSheetFields [data-cur]').forEach(b => { const on = b.getAttribute('data-cur') === c; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
     }
 
     // the admin's approved discounts (same list as the detailed view's preset menu)
@@ -2007,6 +2054,10 @@
         root.setAttribute('dir', L() === 'ar' ? 'rtl' : 'ltr');
         $('cmLang').textContent = L() === 'ar' ? 'EN' : 'ع';
         $('cmBrandName').textContent = appName();
+        const tr = translations[L()] || {};
+        const sv = $('cmStatVisitorsWrap'), su = $('cmStatUsageWrap');
+        if (sv) { sv.title = tr.visitorCountLabel || ''; sv.setAttribute('aria-label', sv.title); }
+        if (su) { su.title = tr.usageCountLabel || ''; su.setAttribute('aria-label', su.title); }
         $('cmPaperName').textContent = appName();
 
         const vatEl = $('cmAnnVat');
@@ -2203,14 +2254,38 @@
         if (!safeGetLocalStorage(TOUR_KEY)) setTimeout(startTour, 450);
     }
 
-    function close() {
+    // ---------- view lock from the admin («وضع العرض للزوار»: free / calc / detailed) ----------
+    const isAdminUser = () => !!(state.currentUser && state.currentUser.isAdmin);
+    function lockMode() {
+        if (isAdminUser()) return 'free';          // the admin always sees both views
+        return ['calc', 'detailed'].includes(state.viewMode) ? state.viewMode : 'free';
+    }
+    let lockReady = false;     // set once setup() has run
+    function applyLock() {
+        if (!lockReady) return;
+        const mode = lockMode();
+        const html = document.documentElement;
+        html.classList.toggle('view-lock-calc', mode === 'calc');
+        html.classList.toggle('view-lock-detailed', mode === 'detailed');
+        const root = $('calcModeOverlay');
+        if (!root) { html.classList.remove('boot-calc'); return; }
+        const back = $('cmBack');
+        if (back) back.hidden = mode === 'calc';
+        document.querySelectorAll('[data-calc-toggle]').forEach(b => { b.hidden = mode === 'detailed'; });
+        if (mode === 'calc' && root.hidden) open(false);              // keeps the visitor's own last choice saved
+        else if (mode === 'detailed' && !root.hidden) close(false);
+        html.classList.remove('boot-calc');
+    }
+
+    function close(save = true) {
         const root = $('calcModeOverlay');
         if (!root) return;
+        if (save && lockMode() === 'calc') return;     // calculator only: there is no detailed view to go back to
         if (!$('cmSheet').hidden) closeSheet();
         $('cmTour').hidden = true;
         root.hidden = true;
         document.body.classList.remove('calc-mode-open');
-        safeSetLocalStorage(MODE_KEY, 'detailed');
+        if (save) safeSetLocalStorage(MODE_KEY, 'detailed');
         buffer = ''; pendingPrice = null; pendingQty = null;
         const toggle = $('btnCalcModeToggle');
         if (toggle) toggle.focus({ preventScroll: true });
@@ -2234,8 +2309,8 @@
         updateToggleLabel();
         document.querySelectorAll('#btnLangAr, #btnLangEn').forEach(b => b.addEventListener('click', () => setTimeout(() => { updateToggleLabel(); render(); }, 0)));
 
-        toggles.forEach(b => b.addEventListener('click', () => open()));
-        $('cmBack').addEventListener('click', close);
+        toggles.forEach(b => b.addEventListener('click', () => { if (lockMode() !== 'detailed') open(); }));
+        $('cmBack').addEventListener('click', () => close());
         $('cmLang').addEventListener('click', () => { const b = $(L() === 'ar' ? 'btnLangEn' : 'btnLangAr'); if (b) b.click(); });
         $('cmHelp').addEventListener('click', startTour);
         const cmpBtn = $('btnCompareItems');
@@ -2296,6 +2371,21 @@
             const v = chip.getAttribute('data-chip');
             if (sheetCfg.list) { sheetList.push({ type: 'percent', value: parseFloat(v) }); sheetPresetId = ''; renderSheetList(); }
             else { const f = $('cmSheetFields').querySelector('input'); if (f) { f.value = v; f.focus(); updateLive(); } }
+        });
+        // inside the sheet fields: remove a chosen discount, tap the box to type, VAT tick, currency chips
+        $('cmSheetFields').addEventListener('click', e => {
+            const rm = e.target.closest('[data-rm]');
+            if (rm) { e.preventDefault(); sheetList.splice(Number(rm.getAttribute('data-rm')), 1); sheetPresetId = ''; renderSheetList(); const i = $('cmF_rate'); if (i) i.focus(); return; }
+            const cur = e.target.closest('[data-cur]');
+            if (cur) { e.preventDefault(); setCurrency(cur.getAttribute('data-cur')); return; }
+            if (e.target.closest('#cmTokBox') && e.target.tagName !== 'INPUT') { const i = $('cmF_rate'); if (i) i.focus(); }
+        });
+        $('cmSheetFields').addEventListener('change', e => { if (e.target.id === 'cmVatTick') setVat(e.target.checked); });
+        $('cmSheetFields').addEventListener('keydown', e => {
+            // Backspace in an empty discount box takes the last chosen discount out
+            if (e.key === 'Backspace' && e.target.id === 'cmF_rate' && !e.target.value && sheetList.length) {
+                e.preventDefault(); sheetList.pop(); sheetPresetId = ''; renderSheetList();
+            }
         });
         $('cmSheetList').addEventListener('click', e => {
             const rm = e.target.closest('[data-rm]');
@@ -2370,9 +2460,12 @@
             }
         });
 
-        if (safeGetLocalStorage(MODE_KEY) === 'calc') open(false);
+        lockReady = true;
+        const lm = lockMode();
+        if (lm === 'calc' || (lm === 'free' && safeGetLocalStorage(MODE_KEY) === 'calc')) open(false);
+        applyLock();
     }
 
     window.addEventListener('DOMContentLoaded', setup);
-    window.CalcMode = { open, close, render, startTour, drawReceipt, qcImage, qcCompute, canvasToPdf, openCompare };
+    window.CalcMode = { open, close, applyLock, render, startTour, drawReceipt, qcImage, qcCompute, canvasToPdf, openCompare };
 })();

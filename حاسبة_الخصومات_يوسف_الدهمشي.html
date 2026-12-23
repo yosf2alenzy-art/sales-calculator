@@ -15,8 +15,8 @@
         document.head.appendChild(base);
     </script>
     <title>حاسبة الدهمشي الذكية الاحترافية للمبيعات</title>
-    <link rel="stylesheet" href="vendor/saudi-riyal/saudi-riyal.css?v=73">
-    <link rel="stylesheet" href="style.css?v=73">
+    <link rel="stylesheet" href="vendor/saudi-riyal/saudi-riyal.css?v=74">
+    <link rel="stylesheet" href="style.css?v=74">
     <!-- FontAwesome for beautiful icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <meta name="theme-color" content="#d4af37">
@@ -44,6 +44,7 @@
     <meta name="twitter:image" content="https://yosf2alenzy-art.github.io/sales-calculator/og-image.png">
 </head>
 <body>
+    <script>try{var __s=JSON.parse(localStorage.getItem('sales_calculator_state_v14')||'{}');if(__s.viewMode==='calc'){document.documentElement.classList.add('boot-calc');setTimeout(function(){document.documentElement.classList.remove('boot-calc')},2500);}}catch(e){}</script>
 
     <div class="container">
         
@@ -484,6 +485,16 @@
                         <input type="checkbox" id="settingsToggleCalcClearConfirm" style="width: 1.15rem; height: 1.15rem; cursor: pointer; accent-color: var(--primary);">
                         <span data-i18n="settingsCalcClearConfirm">وضع الحاسبة: طلب تأكيد قبل مسح العملية</span>
                     </label>
+
+                    <div class="settings-viewmode" style="display: flex; flex-direction: column; gap: 0.35rem; padding: 0.7rem 0.8rem; border-radius: 12px; border: 1px solid var(--primary); background: color-mix(in srgb, var(--primary) 8%, transparent);">
+                        <label for="settingsViewMode" style="font-weight: 800; display: flex; align-items: center; gap: 0.45rem;"><i class="fa-solid fa-lock" style="color: var(--primary);"></i> <span data-i18n="settingsViewMode">وضع العرض للزوار</span></label>
+                        <select id="settingsViewMode" style="padding: 0.5rem 0.8rem; border-radius: 10px; font-weight: 700;">
+                            <option value="free" data-i18n="viewModeFree">حرية الاختيار بين الوضعين</option>
+                            <option value="calc" data-i18n="viewModeCalc">وضع الحاسبة فقط</option>
+                            <option value="detailed" data-i18n="viewModeDetailed">الوضع المفصّل فقط</option>
+                        </select>
+                        <small style="color: var(--text-muted); font-size: 0.78rem;" data-i18n="settingsViewModeHint">عند القفل يختفي زر التبديل بين الوضعين، والمدير بعد الدخول يرى الوضعين دائماً</small>
+                    </div>
 
                     <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; user-select: none;">
                         <input type="checkbox" id="settingsToggleCalcGuide" style="width: 1.15rem; height: 1.15rem; cursor: pointer; accent-color: var(--primary);">
@@ -1019,6 +1030,10 @@
                 <div style="background: color-mix(in srgb, var(--primary) 8%, transparent); border: 1px solid color-mix(in srgb, var(--primary) 30%, transparent); border-radius: 14px; padding: 1rem 1.1rem;">
                     <h3 style="color: var(--primary); font-weight: 900; font-size: 1.35rem; margin: 0 0 0.75rem 0;"><i class="fa-solid fa-wand-magic-sparkles"></i> الجديد في هذا الإصدار</h3>
                     <ul style="padding-right: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; font-size: 1.1rem; color: var(--text-primary); margin: 0; list-style-type: square;">
+                        <li><strong>خانة خصم واحدة:</strong> الخصم المعتمد الذي تختاره والنسب التي تكتبها تظهر مربعات خضراء صغيرة داخل الخانة نفسها، بجوار بعضها، فصارت نافذة الخصم أصغر وأوضح.</li>
+                        <li><strong>الضريبة والعملة من داخل الخطوات:</strong> مربع «شامل الضريبة» في خطوة الكمية (مفعّل افتراضياً، أزل العلامة إن لم تردها)، واختيار العملة في خطوة السعر.</li>
+                        <li><strong>عدد الزوار والمستخدمين:</strong> بجوار شعار البرنامج في وضع الحاسبة.</li>
+                        <li><strong>ترتيب جديد لأزرار وضع الحاسبة:</strong> «شرح البرنامج» في الأعلى، ثم صفوف مرتبة: السجل والمقارنة وحفظ واستيراد المشروع، ثم صورة الإيصال وعرض السعر وواتساب وPDF، ثم إكسل والنسخ والقارئ الذكي والخصم العكسي.</li>
                         <li><strong>رمز الريال السعودي الرسمي:</strong> يظهر بدل «ر.س» و«SAR» في الحاسبة وعرض السعر والتقرير وصورة الإيصال وصورة المقارنة. وفي الرسائل النصية (واتساب والنسخ والإكسل) يبقى «ر.س» لأن كثيراً من الجوالات لا تعرض الرمز الجديد بعد.</li>
                         <li><strong>نافذة «إرسال النتيجة» الجديدة:</strong> الإجمالي النهائي يعدّ أمامك مع «وفّر العميل» ونسبة التوفير، وزر «إرسال سريع» كبير لطريقتك المفضلة (يتذكر آخر ما استخدمته)، وبقية الطرق تحته، وخانة اختيارية لاسم العميل وجواله تُعبّأ تلقائياً في عرض السعر والتقرير ويفتح واتساب محادثته مباشرة ويحيّيه باسمه، مع «نسخ النص» و«تعديل العملية» و«عملية جديدة».</li>
                         <li><strong>رجوع وتعديل في أي وقت:</strong> زر «رجوع» في كل خطوة يعيدك للخطوة السابقة بقيمها (من الخصم إلى السعر، ومن السعر إلى الكمية، ومن «ماذا بعد؟» إلى الخصم)، و«تعديل العملية» يفتح كل سطر في العملية لتعديله أو حذفه: الأصناف والخصومات واسم المجموعة، مع إضافة صنف أو خصم لأي مجموعة. و«صنف آخر بنفس الخصومات» يطلب الكمية والسعر فقط ويطبّق خصومات المجموعة تلقائياً.</li>
@@ -1282,7 +1297,10 @@
         <div class="cm-shell">
             <div class="cm-topbar">
                 <button type="button" class="cm-back" id="cmBack"><i class="fa-solid fa-table-list"></i> <span data-cm="back">الوضع المفصّل</span></button>
-                <div class="cm-brand"><img src="logo.svg" alt="" class="cm-logo-img" width="34" height="34"> <span id="cmBrandName">حاسبة الدهمشي الذكية</span></div>
+                <div class="cm-brand"><div class="cm-stats" id="cmStats" aria-live="off">
+                    <span class="cm-stat" id="cmStatVisitorsWrap" title="عدد زوار الحاسبة"><i class="fa-solid fa-users"></i><b id="cmStatVisitors">—</b></span>
+                    <span class="cm-stat cm-stat-use" id="cmStatUsageWrap" title="عدد مستخدمي البرنامج"><i class="fa-solid fa-calculator"></i><b id="cmStatUsage">—</b></span>
+                </div><img src="logo.svg" alt="" class="cm-logo-img" width="34" height="34"> <span id="cmBrandName">حاسبة الدهمشي الذكية</span></div>
                 <button type="button" class="cm-back cm-icon-btn" id="cmHelp" aria-label="Help" title="الشرح"><i class="fa-solid fa-circle-question"></i></button>
                 <button type="button" class="cm-back cm-icon-btn" id="cmAbout" aria-label="About" title="حول البرنامج"><i class="fa-solid fa-circle-info"></i></button>
                 <button type="button" class="cm-back cm-lang" id="cmLang">EN</button>
@@ -1351,19 +1369,19 @@
                     </div>
 
                     <div class="cm-dock">
-                        <button type="button" class="cm-dock-btn cm-d-reverse" data-dock="reverse"><i class="fa-solid fa-bolt"></i><span data-cm="dReverse">الخصم العكسي</span></button>
+                        <button type="button" class="cm-dock-btn cm-d-videos" data-dock="videos"><i class="fa-solid fa-circle-play"></i><span data-cm="dVideos">شرح البرنامج</span></button>
                         <button type="button" class="cm-dock-btn cm-d-history" data-dock="history"><i class="fa-solid fa-clock-rotate-left"></i><span data-cm="dHistory">السجل</span></button>
                         <button type="button" class="cm-dock-btn cm-d-compare" data-dock="compare"><i class="fa-solid fa-scale-balanced"></i><span data-cm="dCompare">مقارنة</span></button>
+                        <button type="button" class="cm-dock-btn cm-d-save" data-dock="save"><i class="fa-solid fa-file-export"></i><span data-cm="dSave">حفظ المشروع</span></button>
                         <button type="button" class="cm-dock-btn cm-d-load" data-dock="load"><i class="fa-solid fa-file-import"></i><span data-cm="dLoad">استيراد مشروع</span></button>
-                        <button type="button" class="cm-dock-btn cm-d-quote" data-dock="quote"><i class="fa-solid fa-file-invoice-dollar"></i><span data-cm="dQuote">عرض سعر</span></button>
                         <button type="button" class="cm-dock-btn cm-d-image" data-dock="image"><i class="fa-solid fa-image"></i><span data-cm="dImage">صورة الإيصال</span></button>
+                        <button type="button" class="cm-dock-btn cm-d-quote" data-dock="quote"><i class="fa-solid fa-file-invoice-dollar"></i><span data-cm="dQuote">عرض سعر</span></button>
                         <button type="button" class="cm-dock-btn cm-d-wa" data-dock="share"><i class="fa-brands fa-whatsapp"></i><span data-cm="dShare">واتساب</span></button>
-                        <button type="button" class="cm-dock-btn" data-dock="copy"><i class="fa-solid fa-copy"></i><span data-cm="dCopy">نسخ</span></button>
                         <button type="button" class="cm-dock-btn" data-dock="pdf"><i class="fa-solid fa-file-pdf"></i><span data-cm="dPdf">PDF</span></button>
                         <button type="button" class="cm-dock-btn" data-dock="excel"><i class="fa-solid fa-file-excel"></i><span data-cm="dExcel">إكسل</span></button>
+                        <button type="button" class="cm-dock-btn" data-dock="copy"><i class="fa-solid fa-copy"></i><span data-cm="dCopy">نسخ</span></button>
                         <button type="button" class="cm-dock-btn" data-dock="smart"><i class="fa-solid fa-wand-magic-sparkles"></i><span data-cm="dSmart">القارئ الذكي</span></button>
-                        <button type="button" class="cm-dock-btn cm-d-save" data-dock="save"><i class="fa-solid fa-file-export"></i><span data-cm="dSave">حفظ المشروع</span></button>
-                        <button type="button" class="cm-dock-btn cm-d-videos" data-dock="videos"><i class="fa-solid fa-circle-play"></i><span data-cm="dVideos">شرح البرنامج</span></button>
+                        <button type="button" class="cm-dock-btn cm-d-reverse" data-dock="reverse"><i class="fa-solid fa-bolt"></i><span data-cm="dReverse">الخصم العكسي</span></button>
                     </div>
                     <div class="cm-shortcuts" data-cm="shortcuts"></div>
                 </section>
@@ -1450,10 +1468,10 @@
     </div>
 
 
-    <script src="vendor/qrcode.js?v=73"></script>
-    <script src="app.js?v=73"></script>
-    <script src="share-tools.js?v=73"></script>
-    <script src="calc-mode.js?v=73"></script>
+    <script src="vendor/qrcode.js?v=74"></script>
+    <script src="app.js?v=74"></script>
+    <script src="share-tools.js?v=74"></script>
+    <script src="calc-mode.js?v=74"></script>
     <script>
         if ('serviceWorker' in navigator) {
             const registerSW = () => {
