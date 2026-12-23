@@ -1,5 +1,5 @@
 // Release number: raise it together with version.json, the ?v= numbers in index.html and CACHE_NAME in sw.js.
-const APP_BUILD = 74;
+const APP_BUILD = 75;
 
 // If a phone keeps an older copy (installed app, browser cache), fetch the current release number
 // and, when it is newer, clear the stored copy and reload once.
@@ -29,6 +29,9 @@ const translations = {
         title: "حاسبة الدهمشي الذكية",
         subtitle: "أداة حسابات المبيعات الذكية ومشاركتها مع العملاء",
         contactPrefix: "للتواصل : للاقتراحات أو الملاحظات على البريد الإلكتروني :",
+        contactShort: "للتواصل للاقتراحات أو الملاحظات",
+        contactCopied: "تم نسخ البريد الإلكتروني",
+        contactCopyTitle: "نسخ البريد الإلكتروني",
         productsTitle: "المنتجات والأسعار",
         addProduct: "إضافة منتج",
         productPlaceholder: "اسم المنتج (اختياري)",
@@ -85,6 +88,7 @@ const translations = {
         shareFinalPriceNoVat: "السعر النهائي الصافي:",
         calcAppLabel: "صادر من حاسبة الدهمشي الذكية",
         optSAR: "ريال سعودي (SAR)",
+        optQAR: "ريال قطري (QAR)",
         optEGP: "جنيه مصري (EGP)",
         optAED: "درهم إماراتي (AED)",
         optKWD: "دينار كويتي (KWD)",
@@ -257,6 +261,9 @@ const translations = {
         title: "Al Dahmashy Smart Calculator",
         subtitle: "The smart calculator that makes sales representatives' work easier",
         contactPrefix: "Contact: for suggestions or feedback email:",
+        contactShort: "Contact us for suggestions or feedback",
+        contactCopied: "Email copied",
+        contactCopyTitle: "Copy email address",
         productsTitle: "Products & Prices",
         addProduct: "Add Product",
         productPlaceholder: "Product Name (Optional)",
@@ -315,6 +322,7 @@ const translations = {
         shareFinalPriceNoVat: "Final Net Price:",
         calcAppLabel: "Issued by Al Dahmashy Smart Calculator",
         optSAR: "Saudi Riyal (SAR)",
+        optQAR: "Qatari Riyal (QAR)",
         optEGP: "Egyptian Pound (EGP)",
         optAED: "UAE Dirham (AED)",
         optKWD: "Kuwaiti Dinar (KWD)",
@@ -489,6 +497,7 @@ const SAUDI_RIYAL_SIGN = '\u20C1';
 const currencyDisplaySymbols = {
     ar: {
         SAR: SAUDI_RIYAL_SIGN,
+        QAR: 'ر.ق',
         EGP: 'ج.م',
         AED: 'د.إ',
         KWD: 'د.ك',
@@ -496,6 +505,7 @@ const currencyDisplaySymbols = {
     },
     en: {
         SAR: SAUDI_RIYAL_SIGN,
+        QAR: 'QAR',
         EGP: 'EGP',
         AED: 'AED',
         KWD: 'KWD',
@@ -6062,3 +6072,27 @@ function updateImportBadges() {
 // Initialize on page load
 window.addEventListener('DOMContentLoaded', init);
 
+
+
+// «للتواصل للاقتراحات أو الملاحظات»: the envelope copies the email (both views, 2026-12-23)
+document.addEventListener('click', e => {
+    const btn = e.target.closest && e.target.closest('[data-copy-email]');
+    if (!btn) return;
+    const email = btn.getAttribute('data-copy-email');
+    const tr = translations[state.language] || translations.ar;
+    const done = () => {
+        showToast(`${tr.contactCopied} ✓`);
+        btn.classList.add('copied');
+        setTimeout(() => btn.classList.remove('copied'), 1400);
+    };
+    const fallback = () => {
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = email; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+            done();
+        } catch (err) { window.location.href = 'mailto:' + email; }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(email).then(done, fallback);
+    else fallback();
+});
