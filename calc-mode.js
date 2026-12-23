@@ -240,6 +240,8 @@
     let buffer = '';          // digits typed on the keypad
     let pendingPrice = null;  // keypad: price waiting for a quantity after ×
     let pendingQty = null;    // steps: quantity chosen in step 1, waiting for a price
+    let pendingName = null;   // item name typed (or picked) in step 1
+    let pendingSug = null;    // a saved product picked in step 1: {name, price} → fills the price in step 2
     let lastAddedKey = null;  // animates the newest tape line
 
     const L = () => (state.language === 'en' ? 'en' : 'ar');
@@ -393,7 +395,7 @@
     function undo() {
         if (buffer) { buffer = buffer.slice(0, -1); return render(); }
         if (pendingPrice !== null) { buffer = String(pendingPrice); pendingPrice = null; return render(); }
-        if (pendingQty !== null) { pendingQty = null; return render(); }
+        if (pendingQty !== null) { pendingQty = null; pendingName = null; pendingSug = null; return render(); }
         const g = currentGroup();
         const products = (g.products || []).filter(p => !isBlankProduct(p));
         if ((g.discounts || []).length > 0) g.discounts.pop();
@@ -409,7 +411,7 @@
         const hasData = compute().original > 0 || state.groups.length > 1;
         if (hasData && state.calcClearConfirm && !confirm(t('clearConfirm'))) return;
         saveToHistory();
-        buffer = ''; pendingPrice = null; pendingQty = null; resetFlow();
+        buffer = ''; pendingPrice = null; pendingQty = null; pendingName = null; pendingSug = null; resetFlow();
         state.groups = [{ id: generateId(), name: getGroupName(0, L()), products: [{ id: generateId(), name: '', price: '', quantity: '' }], discounts: [], activePresetId: '', collapsed: false }];
         const target = $('targetFinalPriceInput'); if (target) target.value = '';
         const badge = $('reverseDiscountBadge'); if (badge) badge.style.display = 'none';
@@ -418,7 +420,7 @@
 
     // opening calculator mode starts from 0; the previous calculation is kept in the history
     function startFresh() {
-        buffer = ''; pendingPrice = null; pendingQty = null; resetFlow();
+        buffer = ''; pendingPrice = null; pendingQty = null; pendingName = null; pendingSug = null; resetFlow();
         const hadData = compute().original > 0 || (state.groups || []).length > 1;
         if (!hadData) return;
         saveToHistory();
@@ -479,7 +481,7 @@
                 }
                 if (buffer) {
                     const price = num(buffer), qty = pendingQty || 1;
-                    buffer = ''; pendingQty = null;
+                    buffer = ''; pendingQty = null; pendingName = null; pendingSug = null;
                     if (price > 0) addProduct(price, qty); else render();
                     return;
                 }
@@ -730,23 +732,29 @@
     function stepQty() {
         openSheet({
             title: t('shQtyTitle'), help: skipDiscOnce ? t('sameHint') : t('shQtyHelp'), step: 1,
-            fields: [{ key: 'qty', label: t('shQty'), type: 'num', value: pendingQty || '', placeholder: '0' }],
-            afterFields: vatTickHtml(),
+            fields: [
+                { key: 'qty', label: t('shQty'), type: 'num', value: pendingQty || '', placeholder: '0' },
+                { key: 'name', label: t('shNameOpt'), type: 'text', value: pendingName || '', placeholder: t('shNamePh') }
+            ],
+            suggest: adminProducts().length > 0,
+            focus: 'qty',
             chips: [1, 2, 3, 4, 5, 10],
             primary: t('next'),
             onConfirm: v => {
                 const q = v.qty.trim() === '' ? 1 : num(v.qty);
                 if (!(q > 0)) { sheetError(t('errValue')); return false; }
                 pendingQty = q;
+                pendingName = (v.name || '').trim();
+                const sugPrice = pendingSug && pendingSug.name === pendingName ? pendingSug.price : '';
                 closeSheet();
-                setTimeout(stepPrice, 240);
+                setTimeout(() => stepPrice(sugPrice ? { price: sugPrice } : null), 240);
             }
         });
     }
 
     function stepPrice(prefill) {
         prefill = prefill || {};
-        const hasList = adminProducts().length > 0;
+        if (prefill.name !== undefined) pendingName = prefill.name;
         openSheet({
             title: t('shPriceTitle'), step: 2,
             back: () => goBack(stepQty),
@@ -759,20 +767,19 @@
                     g.products.push({ id: 'preview', name: '', price, quantity: pendingQty || 1 });
                 }), t('lvAfterAdd'));
             },
-            help: t('shPriceHelp') + (pendingQty ? ` · ${t('shQty')}: ${pendingQty}` : ''),
+            help: (pendingName ? pendingName + ' · ' : '') + t('shPriceHelp') + (pendingQty ? ` · ${t('shQty')}: ${pendingQty}` : ''),
             fields: [
-                { key: 'price', label: t('shPrice'), type: 'num', value: prefill.price || buffer || '', placeholder: '0' },
-                { key: 'name', label: t('shNameOpt'), type: 'text', value: prefill.name || '', placeholder: t('shNamePh') }
+                { key: 'price', label: t('shPrice'), type: 'num', value: prefill.price || buffer || '', placeholder: '0' }
             ],
-            suggest: hasList,
-            afterFields: currencyChipsHtml(),
+            afterFields: currencyChipsHtml() + vatTickHtml(),
             onConfirm: v => {
                 const price = num(v.price);
                 if (!(price > 0)) { sheetError(t('errValue')); return false; }
                 const qty = pendingQty || 1;
-                pendingQty = null; buffer = ''; pendingPrice = null;
-                const added = addProduct(price, qty, (v.name || '').trim());
-                flowStack.push({ kind: 'product', gid: added.gid, pid: added.pid, price, qty, name: (v.name || '').trim(), skipped: skipDiscOnce });
+                const name = (pendingName || '').trim();
+                pendingQty = null; pendingName = null; pendingSug = null; buffer = ''; pendingPrice = null;
+                const added = addProduct(price, qty, name);
+                flowStack.push({ kind: 'product', gid: added.gid, pid: added.pid, price, qty, name, skipped: skipDiscOnce });
                 closeSheet();
                 if (skipDiscOnce) {        // «صنف آخر بنفس الخصومات»: the group's discounts already apply
                     skipDiscOnce = false;
@@ -784,10 +791,9 @@
         });
     }
 
-    // quantity window: «شامل الضريبة» tick (the same switch as the detailed view's VAT checkbox)
+    // price window: «شامل الضريبة» tick (the same switch as the detailed view's VAT checkbox)
     function vatTickHtml() {
-        return `<label class="cm-vat-tick"><input type="checkbox" id="cmVatTick"${state.applyVat ? ' checked' : ''}>
-            <span class="cm-vat-box"><i class="fa-solid fa-check"></i></span>
+        return `<label class="cm-vat-tick${state.applyVat ? ' on' : ''}"><input type="checkbox" class="cm-vat-cb" id="cmVatTick"${state.applyVat ? ' checked' : ''}>
             <span>${t('vatIncl')} <b class="cm-ltr">${formatNumberForVatLabel(state.vatRate)}%</b></span></label>`;
     }
     function setVat(on) {
@@ -795,11 +801,13 @@
         state.applyVat = !!on;
         if (typeof applyVatCheckbox !== 'undefined' && applyVatCheckbox) applyVatCheckbox.checked = state.applyVat;
         saveState(); calculate(); updateLive();
+        const lbl = document.querySelector('#cmSheetFields .cm-vat-tick');
+        if (lbl) lbl.classList.toggle('on', state.applyVat);
     }
     // price window: small currency chips (no UAE dirham)
-    const CM_CURRENCIES = ['SAR', 'EGP', 'KWD', 'USD'];
+    const CM_CURRENCIES = ['SAR', 'QAR', 'KWD', 'EGP', 'USD'];
     function currencyChipsHtml() {
-        const names = L() === 'ar' ? { SAR: 'ريال', EGP: 'جنيه', KWD: 'دينار', USD: 'دولار' } : { SAR: 'SAR', EGP: 'EGP', KWD: 'KWD', USD: 'USD' };
+        const names = L() === 'ar' ? { SAR: 'ريال سعودي', QAR: 'ريال قطري', KWD: 'دينار كويتي', EGP: 'جنيه مصري', USD: 'دولار' } : { SAR: 'Saudi', QAR: 'Qatari', KWD: 'Kuwaiti', EGP: 'Egyptian', USD: 'US' };
         const sym = c => (currencyDisplaySymbols[L()] || {})[c] || c;
         return `<div class="cm-curs" role="radiogroup" aria-label="${esc(t('currency'))}"><span class="cm-curs-lbl"><i class="fa-solid fa-coins"></i> ${t('currency')}</span>`
             + CM_CURRENCIES.map(c => `<button type="button" class="cm-cur${state.currency === c ? ' on' : ''}" data-cur="${c}" role="radio" aria-checked="${state.currency === c}"><b>${esc(sym(c))}</b><span>${names[c]}</span></button>`).join('')
@@ -1648,7 +1656,7 @@
         state.applyVat = !!s.applyVat;
         if (s.vatRate !== undefined) state.vatRate = s.vatRate;
         if (typeof applyVatCheckbox !== 'undefined' && applyVatCheckbox) applyVatCheckbox.checked = state.applyVat;
-        buffer = ''; pendingPrice = null; pendingQty = null;
+        buffer = ''; pendingPrice = null; pendingQty = null; pendingName = null; pendingSug = null;
         commit();
     }
 
@@ -2286,7 +2294,7 @@
         root.hidden = true;
         document.body.classList.remove('calc-mode-open');
         if (save) safeSetLocalStorage(MODE_KEY, 'detailed');
-        buffer = ''; pendingPrice = null; pendingQty = null;
+        buffer = ''; pendingPrice = null; pendingQty = null; pendingName = null; pendingSug = null;
         const toggle = $('btnCalcModeToggle');
         if (toggle) toggle.focus({ preventScroll: true });
     }
@@ -2349,7 +2357,7 @@
         });
 
         $('cmSheetPrimary').addEventListener('click', sheetConfirm);
-        $('cmSheetCancel').addEventListener('click', () => { pendingQty = null; skipDiscOnce = false; closeSheet(); });
+        $('cmSheetCancel').addEventListener('click', () => { pendingQty = null; pendingName = null; pendingSug = null; skipDiscOnce = false; closeSheet(); });
         $('cmSheetBack').addEventListener('click', () => { if (sheetCfg && sheetCfg.back) sheetCfg.back(); });
         const editOpBtn = $('cmEditOp');
         if (editOpBtn) editOpBtn.addEventListener('click', openOperation);
@@ -2396,9 +2404,11 @@
             if (!s) return;
             $('cmF_name').value = s.getAttribute('data-name');
             const price = s.getAttribute('data-price');
-            if (price) { $('cmF_price').value = price; updateLive(); }
+            const pf = $('cmF_price');
+            if (price && pf) { pf.value = price; updateLive(); }
+            pendingSug = price ? { name: s.getAttribute('data-name'), price } : null;
             $('cmSheetSuggest').hidden = true;
-            ($('cmF_price').value ? $('cmSheetPrimary') : $('cmF_price')).focus();
+            ((pf && !pf.value) ? pf : $('cmSheetPrimary')).focus();
         });
         $('cmSheetBody').addEventListener('click', e => { if (sheetCfg && sheetCfg.onBodyClick) sheetCfg.onBodyClick(e); });
         ['input', 'change'].forEach(ev => {
@@ -2422,7 +2432,7 @@
                 y0 = null;
                 card.style.transition = '';
                 card.style.transform = '';
-                if (dy > 90) { pendingQty = null; closeSheet(); }
+                if (dy > 90) { pendingQty = null; pendingName = null; pendingSug = null; closeSheet(); }
             };
             head.addEventListener('touchend', end);
             head.addEventListener('touchcancel', end);

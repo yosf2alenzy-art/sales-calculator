@@ -4164,36 +4164,51 @@ body.theme-elegant-light .cm-nx-key.cm-nx-done { background: var(--primary); col
 .cm-sheet .cm-field .cm-tokbox input.cm-num:focus { box-shadow: none; border: none; }
 .cm-chip-preset.on { background: var(--success); color: #fff; border-color: var(--success); box-shadow: 0 4px 12px color-mix(in srgb, var(--success) 35%, transparent); }
 
-/* «شامل الضريبة» tick under the quantity */
+/* «شامل الضريبة» tick in the price window: the checkbox itself is the drawn box (2026-12-23) */
 .cm-vat-tick {
-    display: inline-flex; align-items: center; gap: 9px; margin: -2px 0 10px;
-    padding: 7px 14px 7px 12px; border-radius: 999px; cursor: pointer; user-select: none;
+    display: inline-flex; align-items: center; gap: 10px; margin: 2px 0 10px;
+    padding: 7px 16px 7px 12px; border-radius: 999px; cursor: pointer; user-select: none;
     border: 1px solid var(--card-border); background: var(--cm-key-bg);
-    font-size: 0.88rem; font-weight: 800; color: var(--text-secondary);
+    font-size: 0.88rem; font-weight: 800; color: var(--text-muted);
+    transition: border-color .15s, color .15s, background .15s;
 }
-.cm-vat-tick input { position: absolute; opacity: 0; pointer-events: none; }
-.cm-vat-box {
-    width: 22px; height: 22px; border-radius: 7px; display: inline-flex; align-items: center; justify-content: center;
-    border: 2px solid var(--text-muted); color: transparent; font-size: 0.75rem; transition: all .15s;
+.cm-vat-tick.on {
+    border-color: color-mix(in srgb, var(--success) 50%, transparent);
+    background: color-mix(in srgb, var(--success) 9%, var(--cm-key-bg));
+    color: var(--text-primary);
 }
-.cm-vat-tick input:checked + .cm-vat-box { background: var(--success); border-color: var(--success); color: #fff; }
-.cm-vat-tick input:focus-visible + .cm-vat-box { outline: 2px solid var(--primary); outline-offset: 2px; }
-.cm-vat-tick:has(input:checked) { border-color: color-mix(in srgb, var(--success) 45%, transparent); color: var(--text-primary); }
+.cm-vat-tick input.cm-vat-cb,
+.cm-vat-tick input.cm-vat-cb:focus {
+    -webkit-appearance: none; appearance: none;
+    position: relative; flex: none; margin: 0; padding: 0;
+    width: 22px; height: 22px; min-width: 22px; min-height: 22px; max-width: 22px; max-height: 22px; border-radius: 7px;
+    border: 2px solid var(--text-muted); background: transparent; font-size: 0; line-height: 0;
+    opacity: 1; box-shadow: none; outline: none; cursor: pointer;
+    transition: background .15s, border-color .15s;
+}
+.cm-vat-tick input.cm-vat-cb:checked { background: var(--success); border-color: var(--success); }
+.cm-vat-tick input.cm-vat-cb:checked::after {
+    content: ""; position: absolute; left: 6px; top: 2px;
+    width: 6px; height: 11px; border: solid #fff; border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+}
+.cm-vat-tick input.cm-vat-cb:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 30%, transparent); }
 
-/* currency chips in the price window */
-.cm-curs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -2px 0 10px; }
-.cm-curs-lbl { font-size: 0.78rem; font-weight: 800; color: var(--text-muted); display: inline-flex; align-items: center; gap: 5px; margin-inline-end: 2px; }
+/* currency tiles in the price window: five equal tiles, symbol above the name (2026-12-23) */
+.cm-curs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin: 0 0 10px; }
+.cm-curs-lbl { grid-column: 1 / -1; font-size: 0.78rem; font-weight: 800; color: var(--text-muted); display: inline-flex; align-items: center; gap: 5px; }
 .cm-curs-lbl i { color: var(--primary); }
 .cm-cur {
-    font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
-    padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 800;
+    font-family: inherit; cursor: pointer; min-width: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    padding: 7px 4px; border-radius: 12px; font-size: 0.72rem; font-weight: 800; line-height: 1.2; text-align: center;
     border: 1px solid var(--card-border); background: var(--cm-key-bg); color: var(--text-secondary);
-    transition: all .15s;
+    transition: background .15s, border-color .15s, color .15s;
 }
-.cm-cur b { font-size: 0.95rem; color: var(--primary); }
-.cm-cur.on { background: var(--primary); border-color: var(--primary); color: var(--cm-eq-text, #1c1917); }
+.cm-cur b { font-size: 1.05rem; color: var(--primary); line-height: 1.1; }
+.cm-cur.on { background: var(--primary); border-color: var(--primary); color: var(--cm-eq-text, #fff); box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 30%, transparent); }
 .cm-cur.on b { color: inherit; }
-.cm-cur:active { transform: scale(0.95); }
+.cm-cur:active { transform: scale(0.96); }
 
 /* visitors / users counters beside the logo in calculator mode (2026-12-23) */
 .cm-stats {
@@ -4229,8 +4244,6 @@ html.view-lock-calc #cmBack { display: none !important; }
     .cm-dock .cm-d-videos span { font-size: 0.76rem; }
 }
 @media (max-width: 400px) {
-    .cm-curs { gap: 5px; }
-    .cm-curs-lbl span, .cm-curs-lbl { font-size: 0; gap: 0; }
-    .cm-curs-lbl i { font-size: 0.85rem; }
-    .cm-cur { padding: 5px 9px; font-size: 0.74rem; gap: 4px; }
+    .cm-curs { gap: 4px; }
+    .cm-cur { font-size: 0.64rem; padding: 6px 2px; }
 }

@@ -1,5 +1,5 @@
 // Release number: raise it together with version.json, the ?v= numbers in index.html and CACHE_NAME in sw.js.
-const APP_BUILD = 74;
+const APP_BUILD = 75;
 
 // If a phone keeps an older copy (installed app, browser cache), fetch the current release number
 // and, when it is newer, clear the stored copy and reload once.
@@ -85,6 +85,7 @@ const translations = {
         shareFinalPriceNoVat: "السعر النهائي الصافي:",
         calcAppLabel: "صادر من حاسبة الدهمشي الذكية",
         optSAR: "ريال سعودي (SAR)",
+        optQAR: "ريال قطري (QAR)",
         optEGP: "جنيه مصري (EGP)",
         optAED: "درهم إماراتي (AED)",
         optKWD: "دينار كويتي (KWD)",
@@ -315,6 +316,7 @@ const translations = {
         shareFinalPriceNoVat: "Final Net Price:",
         calcAppLabel: "Issued by Al Dahmashy Smart Calculator",
         optSAR: "Saudi Riyal (SAR)",
+        optQAR: "Qatari Riyal (QAR)",
         optEGP: "Egyptian Pound (EGP)",
         optAED: "UAE Dirham (AED)",
         optKWD: "Kuwaiti Dinar (KWD)",
@@ -489,6 +491,7 @@ const SAUDI_RIYAL_SIGN = '\u20C1';
 const currencyDisplaySymbols = {
     ar: {
         SAR: SAUDI_RIYAL_SIGN,
+        QAR: 'ر.ق',
         EGP: 'ج.م',
         AED: 'د.إ',
         KWD: 'د.ك',
@@ -496,6 +499,7 @@ const currencyDisplaySymbols = {
     },
     en: {
         SAR: SAUDI_RIYAL_SIGN,
+        QAR: 'QAR',
         EGP: 'EGP',
         AED: 'AED',
         KWD: 'KWD',

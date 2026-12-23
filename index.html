@@ -15,8 +15,8 @@
         document.head.appendChild(base);
     </script>
     <title>حاسبة الدهمشي الذكية الاحترافية للمبيعات</title>
-    <link rel="stylesheet" href="vendor/saudi-riyal/saudi-riyal.css?v=74">
-    <link rel="stylesheet" href="style.css?v=74">
+    <link rel="stylesheet" href="vendor/saudi-riyal/saudi-riyal.css?v=75">
+    <link rel="stylesheet" href="style.css?v=75">
     <!-- FontAwesome for beautiful icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <meta name="theme-color" content="#d4af37">
@@ -140,6 +140,7 @@
                 <label for="currencySelect"><span data-i18n="currency">العملة:</span></label>
                 <select id="currencySelect">
                     <option value="SAR" data-i18n="optSAR">ريال سعودي (SAR)</option>
+                    <option value="QAR" data-i18n="optQAR">ريال قطري (QAR)</option>
                     <option value="EGP" data-i18n="optEGP">جنيه مصري (EGP)</option>
                     <option value="AED" data-i18n="optAED">درهم إماراتي (AED)</option>
                     <option value="KWD" data-i18n="optKWD">دينار كويتي (KWD)</option>
@@ -1031,7 +1032,7 @@
                     <h3 style="color: var(--primary); font-weight: 900; font-size: 1.35rem; margin: 0 0 0.75rem 0;"><i class="fa-solid fa-wand-magic-sparkles"></i> الجديد في هذا الإصدار</h3>
                     <ul style="padding-right: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; font-size: 1.1rem; color: var(--text-primary); margin: 0; list-style-type: square;">
                         <li><strong>خانة خصم واحدة:</strong> الخصم المعتمد الذي تختاره والنسب التي تكتبها تظهر مربعات خضراء صغيرة داخل الخانة نفسها، بجوار بعضها، فصارت نافذة الخصم أصغر وأوضح.</li>
-                        <li><strong>الضريبة والعملة من داخل الخطوات:</strong> مربع «شامل الضريبة» في خطوة الكمية (مفعّل افتراضياً، أزل العلامة إن لم تردها)، واختيار العملة في خطوة السعر.</li>
+                        <li><strong>الخطوات أوضح:</strong> اسم الصنف في خطوة الكمية (واختيار صنف محفوظ يملأ سعره في الخطوة التالية)، وفي خطوة السعر اختيار العملة (ريال سعودي، ريال قطري، دينار كويتي، جنيه مصري، دولار) ومربع «شامل الضريبة» مفعّلاً افتراضياً.</li>
                         <li><strong>عدد الزوار والمستخدمين:</strong> بجوار شعار البرنامج في وضع الحاسبة.</li>
                         <li><strong>ترتيب جديد لأزرار وضع الحاسبة:</strong> «شرح البرنامج» في الأعلى، ثم صفوف مرتبة: السجل والمقارنة وحفظ واستيراد المشروع، ثم صورة الإيصال وعرض السعر وواتساب وPDF، ثم إكسل والنسخ والقارئ الذكي والخصم العكسي.</li>
                         <li><strong>رمز الريال السعودي الرسمي:</strong> يظهر بدل «ر.س» و«SAR» في الحاسبة وعرض السعر والتقرير وصورة الإيصال وصورة المقارنة. وفي الرسائل النصية (واتساب والنسخ والإكسل) يبقى «ر.س» لأن كثيراً من الجوالات لا تعرض الرمز الجديد بعد.</li>
@@ -1468,10 +1469,10 @@
     </div>
 
 
-    <script src="vendor/qrcode.js?v=74"></script>
-    <script src="app.js?v=74"></script>
-    <script src="share-tools.js?v=74"></script>
-    <script src="calc-mode.js?v=74"></script>
+    <script src="vendor/qrcode.js?v=75"></script>
+    <script src="app.js?v=75"></script>
+    <script src="share-tools.js?v=75"></script>
+    <script src="calc-mode.js?v=75"></script>
     <script>
         if ('serviceWorker' in navigator) {
             const registerSW = () => {
