@@ -45,6 +45,7 @@ function sanitize(input) {
     if (typeof s.calcProducts === 'boolean') out.calcProducts = s.calcProducts;
     if (typeof s.calcClearConfirm === 'boolean') out.calcClearConfirm = s.calcClearConfirm;
     if (typeof s.calcGuide === 'boolean') out.calcGuide = s.calcGuide;
+    if (['free', 'calc', 'detailed'].includes(s.viewMode)) out.viewMode = s.viewMode;
     set('currency', str(s.currency, 20));
     set('customCurrency', str(s.customCurrency, 40));
     if (typeof s.applyVat === 'boolean') out.applyVat = s.applyVat;

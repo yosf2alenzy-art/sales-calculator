@@ -1,5 +1,5 @@
 // Release number: raise it together with version.json, the ?v= numbers in index.html and CACHE_NAME in sw.js.
-const APP_BUILD = 73;
+const APP_BUILD = 74;
 
 // If a phone keeps an older copy (installed app, browser cache), fetch the current release number
 // and, when it is newer, clear the stored copy and reload once.
@@ -242,6 +242,11 @@ const translations = {
         settingsCalcProducts: "وضع الحاسبة: تفعيل قائمة الأصناف وأسعارها في نافذة السعر",
         settingsCalcProductsHint: "لإظهار سعر الصنف اكتبه بعد الاسم بخط عمودي، مثال: مكيف سبليت 18 | 2350. تظهر فقط إذا كان خيار «إظهار قائمة الأصناف» مفعّلاً.",
         settingsCalcClearConfirm: "وضع الحاسبة: طلب تأكيد قبل مسح العملية",
+        settingsViewMode: "وضع العرض للزوار",
+        settingsViewModeHint: "عند القفل يختفي زر التبديل بين الوضعين، والمدير بعد الدخول يرى الوضعين دائماً",
+        viewModeFree: "حرية الاختيار بين الوضعين",
+        viewModeCalc: "وضع الحاسبة فقط",
+        viewModeDetailed: "الوضع المفصّل فقط",
         settingsCalcGuide: "وضع الحاسبة: اقتراح الخطوة التالية بعد الخصم (ماذا بعد؟ والإرسال)",
         offlineBlockedTitle: "عذراً، العمل بدون إنترنت معطل",
         offlineBlockedDesc: "تم إيقاف صلاحية استخدام هذا التطبيق بدون اتصال بالإنترنت من قبل الإدارة. يرجى الاتصال بالإنترنت للمتابعة.",
@@ -465,6 +470,11 @@ const translations = {
         settingsCalcProducts: "Calculator Mode: show product list with prices in the price window",
         settingsCalcProductsHint: "To show a price, write it after the name with a bar, e.g. Split AC 18 | 2350. Shown only when the product list option is on.",
         settingsCalcClearConfirm: "Calculator Mode: ask for confirmation before clearing",
+        settingsViewMode: "View mode for visitors",
+        settingsViewModeHint: "When locked, the switch between the two views is hidden; the admin always sees both after logging in",
+        viewModeFree: "Free choice of both views",
+        viewModeCalc: "Calculator mode only",
+        viewModeDetailed: "Detailed view only",
         settingsCalcGuide: "Calculator Mode: suggest the next step after a discount (What next? and sending)",
         offlineBlockedTitle: "Offline mode is disabled",
         offlineBlockedDesc: "Using this application offline has been disabled by the administrator. Please connect to the internet to proceed.",
@@ -602,6 +612,7 @@ let state = {
     calcProducts: true,
     calcClearConfirm: false,
     calcGuide: true,
+    viewMode: 'free',          // which view visitors get: 'free' | 'calc' (calculator only) | 'detailed' (detailed only)
     lockTheme: false,
     lockedTheme: 'luxury-gold',
     visibleButtons: {
@@ -1000,7 +1011,7 @@ let authToken = null; // kept in memory only: closing the tab ends the session
 
 // Settings controlled by the admin for everyone
 const CENTRAL_ADMIN_KEYS = ['programTitle', 'programSubtitle', 'programTitleEn', 'programSubtitleEn', 'customProducts', 'tutorialLinks', 'customTutorials', 'visibleButtons',
-    'lockTheme', 'lockedTheme', 'showProductList', 'disableOffline', 'calcHistory', 'calcProducts', 'calcClearConfirm', 'calcGuide', 'terms'];
+    'lockTheme', 'lockedTheme', 'showProductList', 'disableOffline', 'calcHistory', 'calcProducts', 'calcClearConfirm', 'calcGuide', 'viewMode', 'terms'];
 // Settings published as defaults: applied on a visitor's first visit only, the visitor can still change them
 const CENTRAL_DEFAULT_KEYS = ['currency', 'customCurrency', 'applyVat', 'vatRate'];
 
@@ -1065,6 +1076,7 @@ function refreshAdminDrivenUI() {
         applyProgramTitle();
         applyVisibleButtons();
         checkOfflineStatus();
+        if (window.CalcMode && window.CalcMode.applyLock) window.CalcMode.applyLock();
         if (state.lockTheme) {
             themeSelect.value = state.lockedTheme;
             themeSelect.disabled = true;
@@ -1119,6 +1131,7 @@ function openSettingsModal() {
     document.getElementById('settingsToggleCalcProducts').checked = state.calcProducts !== false;
     document.getElementById('settingsToggleCalcClearConfirm').checked = !!state.calcClearConfirm;
     { const g = document.getElementById('settingsToggleCalcGuide'); if (g) g.checked = state.calcGuide !== false; }
+    { const vm = document.getElementById('settingsViewMode'); if (vm) vm.value = state.viewMode || 'free'; }
     document.getElementById('settingsToggleThemeLock').checked = state.lockTheme;
     document.getElementById('settingsLockedThemeSelect').value = state.lockedTheme;
     document.getElementById('settingsProgramTitleInput').value = state.programTitle || '';
@@ -1301,6 +1314,7 @@ function init() {
             if (state.calcProducts === undefined) state.calcProducts = true;
             if (state.calcClearConfirm === undefined) state.calcClearConfirm = false;
             if (state.calcGuide === undefined) state.calcGuide = true;
+            if (!['free', 'calc', 'detailed'].includes(state.viewMode)) state.viewMode = 'free';
             if (state.lockTheme === undefined) state.lockTheme = false;
             if (state.lockedTheme === undefined) state.lockedTheme = 'luxury-gold';
             if (state.programTitle === undefined) state.programTitle = '';
@@ -1475,6 +1489,7 @@ function updateUIForSession() {
         btnUserLogin.classList.remove('active');
         btnAdminSettings.style.display = 'none';
     }
+    if (window.CalcMode && window.CalcMode.applyLock) window.CalcMode.applyLock();
 }
 
 // Login / Logout operations
@@ -2353,6 +2368,7 @@ function setupEventListeners() {
         document.getElementById('settingsToggleCalcProducts').checked = state.calcProducts !== false;
         document.getElementById('settingsToggleCalcClearConfirm').checked = !!state.calcClearConfirm;
     { const g = document.getElementById('settingsToggleCalcGuide'); if (g) g.checked = state.calcGuide !== false; }
+    { const vm = document.getElementById('settingsViewMode'); if (vm) vm.value = state.viewMode || 'free'; }
         document.getElementById('settingsToggleThemeLock').checked = state.lockTheme;
         document.getElementById('settingsLockedThemeSelect').value = state.lockedTheme;
         document.getElementById('settingsProgramTitleInput').value = state.programTitle || '';
@@ -2380,6 +2396,13 @@ function setupEventListeners() {
         state.disableOffline = document.getElementById('settingsToggleDisableOffline').checked;
         saveState();
         checkOfflineStatus();
+    });
+
+    const viewModeSel = document.getElementById('settingsViewMode');
+    if (viewModeSel) viewModeSel.addEventListener('change', () => {
+        state.viewMode = ['free', 'calc', 'detailed'].includes(viewModeSel.value) ? viewModeSel.value : 'free';
+        saveState();
+        if (window.CalcMode && window.CalcMode.applyLock) window.CalcMode.applyLock();
     });
 
     const CALC_TOGGLES = { CalcHistory: 'calcHistory', CalcProducts: 'calcProducts', CalcClearConfirm: 'calcClearConfirm', CalcGuide: 'calcGuide' };
@@ -2797,6 +2820,8 @@ function setupEventListeners() {
             if (calcClearCb) state.calcClearConfirm = calcClearCb.checked;
             const calcGuideCb = document.getElementById('settingsToggleCalcGuide');
             if (calcGuideCb) state.calcGuide = calcGuideCb.checked;
+            const viewModeEl = document.getElementById('settingsViewMode');
+            if (viewModeEl && ['free', 'calc', 'detailed'].includes(viewModeEl.value)) state.viewMode = viewModeEl.value;
             
             const lockThemeCb = document.getElementById('settingsToggleThemeLock');
             if (lockThemeCb) state.lockTheme = lockThemeCb.checked;
@@ -2888,6 +2913,7 @@ function setupEventListeners() {
                 calcProducts: state.calcProducts !== false,
                 calcClearConfirm: !!state.calcClearConfirm,
                 calcGuide: state.calcGuide !== false,
+                viewMode: state.viewMode || 'free',
                 currency: state.currency || 'SAR',
                 customCurrency: state.customCurrency || '',
                 applyVat: state.applyVat !== false,
@@ -2948,6 +2974,7 @@ function setupEventListeners() {
                     if (data.calcProducts !== undefined) state.calcProducts = data.calcProducts;
                     if (data.calcClearConfirm !== undefined) state.calcClearConfirm = data.calcClearConfirm;
                     if (data.calcGuide !== undefined) state.calcGuide = data.calcGuide;
+                    if (['free', 'calc', 'detailed'].includes(data.viewMode)) state.viewMode = data.viewMode;
                     if (data.currency !== undefined) state.currency = data.currency;
                     if (data.customCurrency !== undefined) state.customCurrency = data.customCurrency;
                     if (data.applyVat !== undefined) state.applyVat = data.applyVat;
@@ -5332,21 +5359,25 @@ function writeStatsCache(t) {
     }
 }
 function showStats(t, animate) {
-    const visitorValEl = document.getElementById('visitorCountVal');
-    const usageValEl = document.getElementById('usageCountVal');
+    // the detailed view's cards and the small counters beside the logo in calculator mode
+    const pairs = [
+        [document.getElementById('visitorCountVal'), document.getElementById('usageCountVal')],
+        [document.getElementById('cmStatVisitors'), document.getElementById('cmStatUsage')]
+    ];
     if (!t) {
-        if (visitorValEl) visitorValEl.textContent = '—';
-        if (usageValEl) usageValEl.textContent = '—';
+        pairs.forEach(([v, u]) => { if (v) v.textContent = '—'; if (u) u.textContent = '—'; });
         return;
     }
     const prev = readStatsCache();
-    if (animate) {
-        animateCounter(visitorValEl, prev ? Math.min(prev.visitors, t.visitors) : 0, t.visitors, 900);
-        animateCounter(usageValEl, prev ? Math.min(prev.usage, t.usage) : 0, t.usage, 900);
-    } else {
-        if (visitorValEl) visitorValEl.textContent = formatStatNumber(t.visitors);
-        if (usageValEl) usageValEl.textContent = formatStatNumber(t.usage);
-    }
+    pairs.forEach(([visitorValEl, usageValEl]) => {
+        if (animate) {
+            animateCounter(visitorValEl, prev ? Math.min(prev.visitors, t.visitors) : 0, t.visitors, 900);
+            animateCounter(usageValEl, prev ? Math.min(prev.usage, t.usage) : 0, t.usage, 900);
+        } else {
+            if (visitorValEl) visitorValEl.textContent = formatStatNumber(t.visitors);
+            if (usageValEl) usageValEl.textContent = formatStatNumber(t.usage);
+        }
+    });
 }
 
 async function handleStats() {
