@@ -43,6 +43,11 @@
             presets: 'الخصومات المعتمدة', suggest: 'أصناف محفوظة',
             hTitle: 'سجل آخر العمليات', hHelp: 'اضغط على أي عملية لاسترجاعها. تُحفظ العملية تلقائياً عند المسح أو المشاركة أو عرض السعر.',
             hEmpty: 'لا توجد عمليات محفوظة بعد.', hClear: 'مسح السجل',
+            rpTitle: 'التقرير والتحليل التفصيلي', rpOpen: 'عرض التقرير والتحليل التفصيلي', rpShort: 'هيكل الصفقة وكل خصم خطوة بخطوة',
+            rpHelp: 'تفاصيل العملية كاملة: هيكل الصفقة، ثم كل مجموعة بأصنافها وخصوماتها خطوة بخطوة.',
+            rpStruct: 'تحليل وهيكل الصفقة', rpNet: 'الصافي الفعلي', rpSaved: 'مبلغ التوفير', rpOriginal: 'إجمالي السعر الأصلي',
+            rpEffective: 'نسبة الخصم الفعلية', rpSteps: 'تسلسل الخصومات', rpNoDisc: 'لا توجد خصومات على هذه المجموعة.',
+            rpGroupFinal: 'الإجمالي', rpGroupFinalVat: 'الإجمالي شامل الضريبة', rpCopy: 'نسخ التقرير', rpPdf: 'تصدير PDF',
             hSwitch: 'حفظ السجل', hOnTitle: 'السجل مفعّل', hOnSub: 'آخر 10 عمليات تُحفظ في جهازك فقط، ولا يراها أحد غيرك.',
             hOffTitle: 'السجل متوقف', hOffSub: 'لن تُحفظ أي عملية. فعّله متى شئت.', hOffHelp: 'السجل متوقف على هذا الجهاز، فلا تُحفظ عملياتك.',
             hOffEmpty: 'لا يُحفظ شيء والسجل متوقف.', hOnToast: 'تم تفعيل السجل ✓', hOffKept0: 'تم إيقاف السجل',
@@ -160,6 +165,11 @@
             presets: 'Approved discounts', suggest: 'Saved products',
             hTitle: 'Recent calculations', hHelp: 'Tap a calculation to bring it back. It is saved automatically when you clear, share or make a quote.',
             hEmpty: 'No saved calculations yet.', hClear: 'Clear history',
+            rpTitle: 'Detailed report & analysis', rpOpen: 'Show detailed report & analysis', rpShort: 'Deal structure and every discount step by step',
+            rpHelp: 'The whole calculation: the deal structure, then each group with its items and discounts step by step.',
+            rpStruct: 'Deal structure', rpNet: 'Net value', rpSaved: 'Amount saved', rpOriginal: 'Original total',
+            rpEffective: 'Effective discount', rpSteps: 'Discount sequence', rpNoDisc: 'No discounts on this group.',
+            rpGroupFinal: 'Total', rpGroupFinalVat: 'Total incl. VAT', rpCopy: 'Copy report', rpPdf: 'Export PDF',
             hSwitch: 'Keep history', hOnTitle: 'History is on', hOnSub: 'The last 10 calculations are kept on this device only; nobody else sees them.',
             hOffTitle: 'History is off', hOffSub: 'Nothing is kept. Turn it on any time.', hOffHelp: 'History is off on this device, so your calculations are not kept.',
             hOffEmpty: 'Nothing is kept while history is off.', hOnToast: 'History turned on ✓', hOffKept0: 'History turned off',
@@ -1177,6 +1187,109 @@
         copy: () => DOCK.copy()
     };
 
+    // ---------- «التقرير والتحليل التفصيلي» in calculator mode (2026-12-23) ----------
+    function reportGroups() {
+        // the same arithmetic as the detailed view's report: each discount step from the running price
+        return (state.groups || []).map((g, gi) => {
+            const items = (g.products || []).filter(p => num(p.price) > 0);
+            const totalQty = items.reduce((a, p) => a + (num(p.quantity) || 0), 0);
+            const original = items.reduce((a, p) => a + num(p.price) * (num(p.quantity) || 0), 0);
+            let cur = original;
+            const steps = original > 0 ? (g.discounts || []).map(d => {
+                const start = cur;
+                const pct = d.type === 'percent';
+                const amount = pct ? preciseRound(start * ((Number(d.value) || 0) / 100)) : preciseRound((Number(d.value) || 0) * totalQty);
+                cur = Math.max(0, preciseRound(start - amount));
+                return { pct, value: Number(d.value) || 0, qty: totalQty, start, amount, end: cur };
+            }) : [];
+            const net = cur;
+            const vat = state.applyVat ? preciseRound(net * ((Number(state.vatRate) || 0) / 100)) : 0;
+            return {
+                name: (g.name || '').trim() || `${t('group')} ${gi + 1}`,
+                items: items.map((p, pi) => ({ name: (p.name || '').trim() || `${t('item')} ${pi + 1}`, qty: num(p.quantity) || 0, price: num(p.price), total: num(p.price) * (num(p.quantity) || 0) })),
+                original, steps, net, vat, final: preciseRound(net + vat)
+            };
+        }).filter(g => g.items.length);
+    }
+    function openReport(fromSend) {
+        const r = compute();
+        if (!(r.original > 0)) return flash(t('errNoProducts'));
+        const cur = esc(getActiveCurrency());
+        const money = v => `<span class="cm-ltr">${fmt(v)}</span> <small>${cur}</small>`;
+        const whole = r.original + r.vat;
+        const pc = v => whole > 0 ? (v / whole) * 100 : 0;
+        const segs = [
+            ['net', r.net, t('rpNet')],
+            ...(state.applyVat ? [['vat', r.vat, `${t('vatLine')} ${formatNumberForVatLabel(state.vatRate)}%`]] : []),
+            ['saved', r.saved, t('rpSaved')]
+        ];
+        const bar = segs.filter(x => x[1] > 0).map(([k, v]) => `<span class="cm-rp-seg cm-rp-${k}" style="width:${pc(v).toFixed(3)}%">${pc(v) > 7 ? `<b class="cm-ltr">${pc(v).toFixed(0)}%</b>` : ''}</span>`).join('');
+        const legend = segs.map(([k, v, lbl]) => `<div class="cm-rp-leg cm-rp-${k}"><span class="cm-rp-leg-l"><i></i>${lbl}</span><b>${money(v)}</b><small class="cm-ltr">${pc(v).toFixed(1)}%</small></div>`).join('');
+        const kpiList = [
+            ['fa-tags', t('rpOriginal'), money(r.original), ''],
+            ['fa-hand-holding-dollar', t('rpSaved'), money(r.saved), 'saved'],
+            ['fa-percent', t('rpEffective'), `<span class="cm-ltr">${r.savedPct.toFixed(2)}%</span>`, 'saved'],
+            ...(state.applyVat ? [['fa-scale-balanced', t('beforeVat'), money(r.net), ''], ['fa-receipt', `${t('vatLine')} ${formatNumberForVatLabel(state.vatRate)}%`, money(r.vat), 'vat']] : []),
+            ['fa-circle-check', t('grand'), money(r.final), 'final']
+        ];
+        // two per row; when the count before the final total is odd, the last of them takes the whole row
+        const lastOdd = (kpiList.length - 1) % 2 === 1 ? kpiList.length - 2 : -1;
+        const kpis = kpiList.map(([ic, lbl, val, k], i) => `<div class="cm-rp-kpi${k ? ' cm-rp-k-' + k : ''}${i === lastOdd ? ' cm-rp-wide' : ''}"><i class="fa-solid ${ic}"></i><span>${lbl}</span><b>${val}</b></div>`).join('');
+        const arrow = L() === 'ar' ? 'fa-arrow-left' : 'fa-arrow-right';
+        const groupsHtml = reportGroups().map((g, gi) => {
+            const items = g.items.map(it => `<div class="cm-rp-item"><span class="cm-rp-item-n">${esc(it.name)}<small class="cm-ltr">${it.qty} × ${fmt(it.price)}</small></span><b>${money(it.total)}</b></div>`).join('');
+            const flow = g.steps.length ? `<div class="cm-rp-flow">${g.steps.map((st, i) => {
+                const left = g.original > 0 ? (st.end / g.original) * 100 : 0;
+                const tag = st.pct ? `${formatNumberForVatLabel(st.value)}%` : `${fmt(st.value)} ${cur}${st.qty > 1 ? ` × ${st.qty}` : ''}`;
+                return `<div class="cm-rp-step" style="--d:${i}">
+                    <span class="cm-rp-step-n">${i + 1}</span>
+                    <div class="cm-rp-step-b">
+                        <div class="cm-rp-step-top"><span class="cm-rp-step-tag cm-ltr">${tag}</span><span class="cm-rp-step-amt">−<span class="cm-ltr">${fmt(st.amount)}</span></span></div>
+                        <div class="cm-rp-step-line"><span class="cm-ltr">${fmt(st.start)}</span><i class="fa-solid ${arrow}"></i><b class="cm-ltr">${fmt(st.end)}</b></div>
+                        <div class="cm-rp-step-bar"><span style="width:${left.toFixed(2)}%"></span></div>
+                    </div>
+                </div>`;
+            }).join('')}</div>` : `<div class="cm-rp-none">${t('rpNoDisc')}</div>`;
+            const eff = g.original > 0 ? ((g.original - g.net) / g.original) * 100 : 0;
+            return `<section class="cm-rp-card cm-rp-group" style="--d:${gi}">
+                <h4><span><i class="fa-solid fa-boxes-stacked"></i> ${esc(g.name)}</span><em>${g.items.length} ${t('hItems')}</em></h4>
+                <div class="cm-rp-items">${items}</div>
+                <div class="cm-rp-row"><span>${t('rpOriginal')}</span><b>${money(g.original)}</b></div>
+                <div class="cm-rp-sub"><i class="fa-solid fa-stairs"></i> ${t('rpSteps')}${g.steps.length > 1 ? ` <em>${t('effective')} <b class="cm-ltr">${eff.toFixed(2)}%</b></em>` : ''}</div>
+                ${flow}
+                ${state.applyVat ? `<div class="cm-rp-row"><span>${t('beforeVat')}</span><b>${money(g.net)}</b></div><div class="cm-rp-row cm-rp-vatrow"><span>${t('vatLine')} ${formatNumberForVatLabel(state.vatRate)}%</span><b>${money(g.vat)}</b></div>` : ''}
+                <div class="cm-rp-row cm-rp-final"><span>${state.applyVat ? t('rpGroupFinalVat') : t('rpGroupFinal')}</span><b>${money(g.final)}</b></div>
+            </section>`;
+        }).join('');
+        const acts = [
+            dockAllowed('copy') ? `<button type="button" data-rp="copy"><i class="fa-regular fa-copy"></i>${t('rpCopy')}</button>` : '',
+            dockAllowed('pdf') ? `<button type="button" data-rp="pdf"><i class="fa-solid fa-file-pdf"></i>${t('rpPdf')}</button>` : ''
+        ].filter(Boolean).join('');
+        openSheet({
+            title: t('rpTitle'), help: t('rpHelp'), fields: [], noPrimary: true, live: true,
+            className: 'cm-sheet-report', cancelLabel: t('sdClose'),
+            back: fromSend ? () => goBack(openSend) : null,
+            preview: () => ({ label: t('grand'), value: fmt(r.final), cur: getActiveCurrency() }),
+            body: `<div class="cm-rp">
+                <section class="cm-rp-card cm-rp-struct">
+                    <h4><span><i class="fa-solid fa-chart-pie"></i> ${t('rpStruct')}</span></h4>
+                    <div class="cm-rp-bar">${bar}</div>
+                    <div class="cm-rp-legend">${legend}</div>
+                </section>
+                <div class="cm-rp-kpis">${kpis}</div>
+                ${groupsHtml}
+                ${acts ? `<div class="cm-rp-acts">${acts}</div>` : ''}
+            </div>`,
+            onBodyClick: e => {
+                const b = e.target.closest('[data-rp]');
+                if (!b) return;
+                const k = b.getAttribute('data-rp');
+                if (k === 'copy') return SEND_RUN.copy();
+                closeSheet(); setTimeout(SEND_RUN.pdf, 240);
+            }
+        });
+    }
+
     // counts the hero total up from zero
     function countUp(el, to, ms) {
         const reduce = document.documentElement.hasAttribute('data-reduce-motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1227,7 +1340,8 @@
                     <small>${t('sdClientNote')}</small>
                 </div></div>
             </div>`;
-        const utilHtml = `<div class="cm-sd-util" style="--i:${rest.length + 2}">
+        const reportHtml = `<button type="button" class="cm-sd-report" data-sd="report" style="--i:${rest.length + 2}"><i class="fa-solid fa-chart-pie"></i><span><b>${t('rpTitle')}</b><small>${t('rpShort')}</small></span><i class="fa-solid ${L() === 'ar' ? 'fa-chevron-left' : 'fa-chevron-right'} cm-sd-report-go"></i></button>`;
+        const utilHtml = `<div class="cm-sd-util" style="--i:${rest.length + 3}">
                 ${dockAllowed('copy') ? `<button type="button" data-sd="copy"><i class="fa-regular fa-copy"></i>${t('sdCopy')}</button>` : ''}
                 <button type="button" data-sd="edit"><i class="fa-solid fa-pen-to-square"></i>${t('editOp')}</button>
                 <button type="button" data-sd="new"><i class="fa-solid fa-plus"></i>${t('sdNew')}</button>
@@ -1241,7 +1355,7 @@
             back: guideOn() ? () => goBack(openWhatNext) : null,
             preview: () => ({ label: `<i class="fa-solid fa-circle-check"></i> ${t('sdReady')}`, html: true, value: fmt(r.final), cur }),
             liveExtra: `${r.saved > 0 ? `<div class="cm-sd-save"><i class="fa-solid fa-tags"></i> ${t('sdSavedPill')} <b class="cm-ltr">${fmt(r.saved)}</b> <span class="cm-ltr">(${r.savedPct.toFixed(1)}%)</span></div>` : ''}<div class="cm-sd-meta">${metaLine}</div>`,
-            body: `${clientHtml}${heroHtml}${rest.length ? `<div class="cm-sd-or"><span>${t('sdOr')}</span></div><div class="cm-sd-tiles cm-sd-n${rest.length}">${restHtml}</div>` : ''}${utilHtml}`,
+            body: `${clientHtml}${heroHtml}${rest.length ? `<div class="cm-sd-or"><span>${t('sdOr')}</span></div><div class="cm-sd-tiles cm-sd-n${rest.length}">${restHtml}</div>` : ''}${reportHtml}${utilHtml}`,
             onOpen: () => {
                 countUp($('cmSheetLiveValue'), r.final, 750);
                 const nm = $('cmSdName'), ph = $('cmSdPhone');
@@ -1263,6 +1377,7 @@
                     return;
                 }
                 if (k === 'edit') return goBack(openOperation);
+                if (k === 'report') return goBack(() => openReport(true));
                 if (k === 'new') {
                     closeSheet();
                     clearAll();
@@ -2264,6 +2379,7 @@
             }
             foot.push(`<div class="cm-t-total"><span>${t('grand')}</span><span>${fmt(r.final)} <small>${esc(cur)}</small></span></div>`);
             rows.push(`<div class="cm-t-foot">${foot.join('')}</div>`);
+            rows.push(`<button type="button" class="cm-t-report" data-report><i class="fa-solid fa-chart-pie"></i> ${t('rpOpen')}</button>`);
         }
         $('cmTapeBody').innerHTML = rows.join('');
         const scroller = $('cmTapeScroll');
@@ -2444,6 +2560,7 @@
         root.querySelectorAll('[data-step]').forEach(btn => btn.addEventListener('click', () => STEPS[btn.getAttribute('data-step')]()));
 
         $('cmTapeBody').addEventListener('click', e => {
+            if (e.target.closest('[data-report]')) return openReport(false);
             const item = e.target.closest('.cm-t-item');
             if (item) return editProduct(item.getAttribute('data-g'), item.getAttribute('data-p'));
             const dl = e.target.closest('.cm-t-dbtn');
