@@ -4247,3 +4247,26 @@ html.view-lock-calc #cmBack { display: none !important; }
     .cm-curs { gap: 4px; }
     .cm-cur { font-size: 0.64rem; padding: 6px 2px; }
 }
+
+/* contact line at the bottom of both views; the envelope copies the email (2026-12-23) */
+.contact-line {
+    display: inline-flex; align-items: center; gap: 0.55rem;
+    padding: 0.35rem 0.45rem 0.35rem 1.1rem; border-radius: 50px;
+    border: 1px dashed color-mix(in srgb, var(--primary) 45%, transparent);
+    font-size: 0.98rem; font-weight: 800; color: var(--text-secondary);
+}
+html[dir="ltr"] .contact-line, body[dir="ltr"] .contact-line { padding: 0.35rem 1.1rem 0.35rem 0.45rem; }
+.contact-copy {
+    width: 34px; height: 34px; border-radius: 50%; flex: none; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: none; background: var(--primary); color: #fff; font-size: 0.95rem;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 35%, transparent);
+    transition: transform .15s, background .2s;
+}
+.contact-copy:hover { transform: scale(1.08); }
+.contact-copy:active { transform: scale(0.94); }
+.contact-copy.copied { background: var(--success); }
+.contact-copy.copied i::before { content: "\f00c"; }
+.cm-credit .contact-line { font-size: 0.85rem; }
+.cm-credit .contact-copy { width: 30px; height: 30px; font-size: 0.85rem; }
+@media print { .contact-line { display: none !important; } }

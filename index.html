@@ -87,11 +87,6 @@
                 <h1 data-i18n="title" id="mainProgramTitle" style="margin-bottom: 0;">حاسبة الدهمشي الذكية</h1>
             </div>
             <p data-i18n="subtitle" id="mainProgramSubtitle">أداة حسابات المبيعات الذكية ومشاركتها مع العملاء</p>
-            <p class="contact-info" style="margin-top: 0.65rem; font-size: 0.95rem; color: var(--text-secondary); display: flex; align-items: center; justify-content: center; gap: 0.35rem; flex-wrap: wrap; font-weight: 700;">
-                <i class="fa-solid fa-envelope" style="color: var(--primary); font-size: 0.9rem;"></i>
-                <span data-i18n="contactPrefix">للتواصل : للاقتراحات أو الملاحظات على البريد الإلكتروني :</span>
-                <a href="mailto:yousef.d@al-asasyah.com" style="color: var(--primary); text-decoration: none; border-bottom: 1px dashed var(--primary); padding-bottom: 1px; transition: var(--transition);">yousef.d@al-asasyah.com</a>
-            </p>
         </header>
 
         <!-- Stats Section -->
@@ -375,6 +370,12 @@
             <div class="company-badge" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.4rem 1.25rem; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 50px; font-size: 1.1rem; font-weight: 800; color: var(--text-secondary);">
                 <i class="fa-solid fa-building" style="color: var(--primary);"></i>
                 <span data-i18n="footerCompany">الشركة الأساسية - فرع حفر الباطن</span>
+            </div>
+
+            <!-- contact: the envelope copies the email (2026-12-23) -->
+            <div class="contact-line">
+                <span data-i18n="contactShort">للتواصل للاقتراحات أو الملاحظات</span>
+                <button type="button" class="contact-copy" data-copy-email="yousef.d@al-asasyah.com" data-i18n-title="contactCopyTitle" title="نسخ البريد الإلكتروني" aria-label="نسخ البريد الإلكتروني"><i class="fa-solid fa-envelope"></i></button>
             </div>
 
             <!-- Second entry to Calculator Mode (where the About button used to be) -->
@@ -1411,6 +1412,10 @@
             <div class="company-badge cm-credit-company">
                 <i class="fa-solid fa-building"></i>
                 <span data-i18n="footerCompany">الشركة الأساسية - فرع حفر الباطن</span>
+            </div>
+            <div class="contact-line cm-credit-contact">
+                <span data-i18n="contactShort">للتواصل للاقتراحات أو الملاحظات</span>
+                <button type="button" class="contact-copy" data-copy-email="yousef.d@al-asasyah.com" data-i18n-title="contactCopyTitle" title="نسخ البريد الإلكتروني" aria-label="نسخ البريد الإلكتروني"><i class="fa-solid fa-envelope"></i></button>
             </div>
         </footer>
 
