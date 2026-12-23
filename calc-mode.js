@@ -42,7 +42,15 @@
             dHistory: 'السجل', dCompare: 'مقارنة', dVideos: 'شرح البرنامج', dSave: 'حفظ المشروع', dLoad: 'استيراد مشروع',
             presets: 'الخصومات المعتمدة', suggest: 'أصناف محفوظة',
             hTitle: 'سجل آخر العمليات', hHelp: 'اضغط على أي عملية لاسترجاعها. تُحفظ العملية تلقائياً عند المسح أو المشاركة أو عرض السعر.',
-            hEmpty: 'لا توجد عمليات محفوظة بعد.', hClear: 'مسح السجل', hRestored: 'تم استرجاع العملية ✅', hItems: 'أصناف',
+            hEmpty: 'لا توجد عمليات محفوظة بعد.', hClear: 'مسح السجل',
+            hSwitch: 'حفظ السجل', hOnTitle: 'السجل مفعّل', hOnSub: 'آخر 10 عمليات تُحفظ في جهازك فقط، ولا يراها أحد غيرك.',
+            hOffTitle: 'السجل متوقف', hOffSub: 'لن تُحفظ أي عملية. فعّله متى شئت.', hOffHelp: 'السجل متوقف على هذا الجهاز، فلا تُحفظ عملياتك.',
+            hOffEmpty: 'لا يُحفظ شيء والسجل متوقف.', hOnToast: 'تم تفعيل السجل ✓', hOffKept0: 'تم إيقاف السجل',
+            hOffAskTitle: 'إيقاف السجل', hOffAskHelp: 'في السجل {n} عمليات محفوظة. ماذا تريد أن نفعل بها؟',
+            hOffWipe: 'إيقاف وحذف المحفوظ', hOffWipeSub: 'يُمسح السجل كاملاً من هذا الجهاز.',
+            hOffKeep: 'إيقاف مع الإبقاء عليها', hOffKeepSub: 'تبقى كما هي، ولا يُضاف إليها جديد.',
+            hOffWiped: 'تم إيقاف السجل وحذف العمليات المحفوظة', hOffKept: 'تم إيقاف السجل، والعمليات السابقة باقية',
+            hFirstSaved: 'حُفظت العملية في السجل. يمكنك إيقافه من زر «السجل».', hRestored: 'تم استرجاع العملية ✅', hItems: 'أصناف',
             cTitle: 'مقارنة العروض', cHelp: 'احفظ العملية الحالية كعرض باسم تختاره، ثم جهّز عرضاً آخر وقارن بينهما.',
             cName: 'اسم العرض', cNamePh: 'مثال: مكيف جري 18 أو عرض الفرع',
             cSave: 'حفظ العملية الحالية كعرض', cEmpty: 'لا توجد عروض للمقارنة بعد.', cBest: 'الأوفر',
@@ -151,7 +159,15 @@
             dHistory: 'History', dCompare: 'Compare', dVideos: 'Tutorials', dSave: 'Save Project', dLoad: 'Import Project',
             presets: 'Approved discounts', suggest: 'Saved products',
             hTitle: 'Recent calculations', hHelp: 'Tap a calculation to bring it back. It is saved automatically when you clear, share or make a quote.',
-            hEmpty: 'No saved calculations yet.', hClear: 'Clear history', hRestored: 'Calculation restored ✅', hItems: 'items',
+            hEmpty: 'No saved calculations yet.', hClear: 'Clear history',
+            hSwitch: 'Keep history', hOnTitle: 'History is on', hOnSub: 'The last 10 calculations are kept on this device only; nobody else sees them.',
+            hOffTitle: 'History is off', hOffSub: 'Nothing is kept. Turn it on any time.', hOffHelp: 'History is off on this device, so your calculations are not kept.',
+            hOffEmpty: 'Nothing is kept while history is off.', hOnToast: 'History turned on ✓', hOffKept0: 'History turned off',
+            hOffAskTitle: 'Turn history off', hOffAskHelp: 'There are {n} saved calculations. What should we do with them?',
+            hOffWipe: 'Turn off and delete them', hOffWipeSub: 'The whole history is wiped from this device.',
+            hOffKeep: 'Turn off and keep them', hOffKeepSub: 'They stay as they are; nothing new is added.',
+            hOffWiped: 'History turned off and saved calculations deleted', hOffKept: 'History turned off; earlier calculations kept',
+            hFirstSaved: 'The calculation was kept in History. You can turn it off from the History button.', hRestored: 'Calculation restored ✅', hItems: 'items',
             cTitle: 'Compare offers', cHelp: 'Save the current calculation as an offer with a name you choose, then build another and compare.',
             cName: 'Offer name', cNamePh: 'e.g. Gree AC 18 or Branch offer',
             cSave: 'Save current calculation as an offer', cEmpty: 'No offers to compare yet.', cBest: 'Best value',
@@ -428,7 +444,7 @@
         const target = $('targetFinalPriceInput'); if (target) target.value = '';
         const badge = $('reverseDiscountBadge'); if (badge) badge.style.display = 'none';
         saveState(); renderGroups(); calculate();
-        if (state.calcHistory !== false) showToast(t('freshStart'));
+        if (historyOn()) showToast(t('freshStart'));
     }
 
     function toggleVat() {
@@ -542,17 +558,16 @@
             const input = `<input id="cmF_${f.key}" type="text" ${f.type === 'num' ? 'inputmode="decimal" dir="ltr" class="cm-num"' : ''}
                         autocomplete="off" placeholder="${esc(f.placeholder || '')}" value="${esc(f.value === undefined || f.value === null ? '' : f.value)}">`;
             // discount window: ONE box holding the chosen discounts as green chips, then the typing place (2026-12-23)
-            const box = cfg.list ? `<span class="cm-tokbox" id="cmTokBox"><span class="cm-tokens" id="cmTokens"></span>${input}</span>` : input;
+            const box = cfg.list ? `<span class="cm-tokbox" id="cmTokBox"><span class="cm-tokens" id="cmTokens"></span><span class="cm-rate cm-rate-draft" id="cmDraft"><span class="cm-draft-fit"><span class="cm-draft-mirror" id="cmDraftMirror" aria-hidden="true"></span>${input}</span><i class="cm-draft-pct">%</i><button type="button" class="cm-draft-x" id="cmDraftX" aria-label="remove">×</button></span></span>` : input;
             return `
             <label class="cm-field${cfg.list ? ' cm-field-rate' : ''}">
                 <span>${esc(f.label)}</span>
                 <span class="cm-field-row">
                     ${box}
-                    ${cfg.list ? `<button type="button" class="cm-rate-add" id="cmSheetAddRate"><i class="fa-solid fa-plus"></i> ${t('shDiscAdd')}</button>` : ''}
                 </span>
             </label>`;
         }).join('') + (cfg.afterFields || '');
-        if (cfg.list) $('cmSheetAddRate').addEventListener('click', addRatesFromInput);
+        if (cfg.list) syncDraft();
         $('cmSheetBody').innerHTML = cfg.body || '';
         $('cmSheetBody').hidden = !cfg.body;
         const chips = $('cmSheetChips');
@@ -699,8 +714,34 @@
         input.value = '';
         $('cmSheetError').textContent = '';
         renderSheetList();
+        syncDraft();
         input.focus();
         return true;
+    }
+    // the number being typed looks like a green chip straight away (2026-12-23)
+    function syncDraft() {
+        const input = $('cmF_rate'), chip = $('cmDraft');
+        if (!input || !chip) return;
+        const raw = toEnglishDigits(input.value || '').trim();
+        const v = parseFloat(raw);
+        chip.classList.toggle('has', raw !== '');
+        chip.classList.toggle('bad', raw !== '' && !(v > 0 && v < 100));
+        const mirror = $('cmDraftMirror');
+        if (mirror) mirror.textContent = input.value || '';     // the hidden copy gives the chip its exact width
+    }
+    function onDraftInput() {
+        const input = $('cmF_rate');
+        if (!input) return;
+        const raw = toEnglishDigits(input.value || '');
+        // «+» or a space or a comma closes the current chip and starts the next one
+        if (/[+،,\s]/.test(raw)) {
+            const parts = raw.split(/[+،,\s]+/);
+            const rest = parts.pop();
+            input.value = parts.join('+');
+            if (parts.some(p => p.trim())) addRatesFromInput();
+            input.value = rest || '';
+        }
+        syncDraft();
     }
     function renderSheetList() {
         const wrap = $('cmTokens') || $('cmSheetList');
@@ -1639,8 +1680,19 @@
     }
     const signature = groups => JSON.stringify((groups || []).map(g => [(g.products || []).filter(p => num(p.price) > 0).map(p => [p.name, num(p.price), num(p.quantity)]), (g.discounts || []).map(d => [d.type, Number(d.value)])]));
 
+    // the user can switch the history off on their own device (2026-12-23)
+    const HISTORY_ON_KEY = 'sales_calc_history_on_v1';
+    const HISTORY_HINT_KEY = 'sales_calc_history_hint_v1';
+    const historyAllowed = () => state.calcHistory !== false;                 // the admin's switch
+    const historyOn = () => historyAllowed() && safeGetLocalStorage(HISTORY_ON_KEY) !== '0';
+    function setHistoryOn(on, wipe) {
+        safeSetLocalStorage(HISTORY_ON_KEY, on ? '1' : '0');
+        if (!on && wipe) writeList(HISTORY_KEY, []);
+        render();
+    }
+
     function saveToHistory() {
-        if (state.calcHistory === false || !(compute().original > 0)) return;
+        if (!historyOn() || !(compute().original > 0)) return;
         const list = readList(HISTORY_KEY);
         const snap = snapshot();
         const sig = signature(snap.groups);
@@ -1648,6 +1700,11 @@
         if (existing >= 0) list.splice(existing, 1);
         list.unshift(snap);
         writeList(HISTORY_KEY, list.slice(0, 10));
+        // the first time something is kept, say so once, and where to switch it off
+        if (safeGetLocalStorage(HISTORY_HINT_KEY) !== '1') {
+            safeSetLocalStorage(HISTORY_HINT_KEY, '1');
+            setTimeout(() => showToast(t('hFirstSaved')), 2800);
+        }
     }
 
     function restoreSnapshot(s) {
@@ -1665,20 +1722,57 @@
         return `${d.getFullYear()}/${p2(d.getMonth() + 1)}/${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`;
     };
 
+    function historySwitchHtml(on) {
+        return `<div class="cm-hist-switch${on ? ' on' : ''}">
+            <span class="cm-hist-switch-ic"><i class="fa-solid ${on ? 'fa-clock-rotate-left' : 'fa-eye-slash'}"></i></span>
+            <span class="cm-hist-switch-txt"><b>${on ? t('hOnTitle') : t('hOffTitle')}</b><small>${on ? t('hOnSub') : t('hOffSub')}</small></span>
+            <button type="button" class="cm-switch${on ? ' on' : ''}" role="switch" aria-checked="${on}" data-hist-toggle aria-label="${esc(t('hSwitch'))}"><span></span></button>
+        </div>`;
+    }
+    function openHistoryOffAsk(count) {
+        // switching off with saved calculations: delete them, or keep them hidden
+        openSheet({
+            title: t('hOffAskTitle'), help: t('hOffAskHelp').replace('{n}', count), fields: [], live: false,
+            body: `<div class="cm-hist-ask">
+                <button type="button" class="cm-hist-ask-btn danger" data-ask="wipe"><i class="fa-solid fa-trash-can"></i><span><b>${t('hOffWipe')}</b><small>${t('hOffWipeSub')}</small></span></button>
+                <button type="button" class="cm-hist-ask-btn" data-ask="keep"><i class="fa-solid fa-box-archive"></i><span><b>${t('hOffKeep')}</b><small>${t('hOffKeepSub')}</small></span></button>
+            </div>`,
+            noPrimary: true, back: () => goBack(openHistory),
+            onBodyClick: e => {
+                const b = e.target.closest('[data-ask]');
+                if (!b) return;
+                const wipe = b.getAttribute('data-ask') === 'wipe';
+                setHistoryOn(false, wipe);
+                closeSheet();
+                showToast(wipe ? t('hOffWiped') : t('hOffKept'));
+            }
+        });
+    }
+
     function openHistory() {
+        const on = historyOn();
         const list = readList(HISTORY_KEY);
-        const body = list.length ? `<div class="cm-hist">${list.map((h, i) => `
+        const rows = list.length ? `<div class="cm-hist">${list.map((h, i) => `
             <div class="cm-hist-row">
                 <button type="button" class="cm-hist-open" data-open="${i}">
                     <span class="cm-hist-main"><b>${esc(h.label || '—')}</b><span class="cm-hist-total">${fmt(h.final)} <small>${esc(h.currency || '')}</small></span></span>
                     <span class="cm-hist-meta"><span class="cm-ltr">${timeLabel(h.at)}</span> · ${h.items} ${t('hItems')}${h.saved > 0 ? ` · ${t('saved')} ${h.savedPct.toFixed(1)}%` : ''}</span>
                 </button>
                 <button type="button" class="cm-hist-del" data-del="${i}" aria-label="delete"><i class="fa-solid fa-trash-can"></i></button>
-            </div>`).join('')}</div>` : `<div class="cm-sheet-empty cm-pad">${t('hEmpty')}</div>`;
+            </div>`).join('')}</div>` : `<div class="cm-sheet-empty cm-pad">${on ? t('hEmpty') : t('hOffEmpty')}</div>`;
+        const body = historySwitchHtml(on) + rows;
         openSheet({
-            title: t('hTitle'), help: t('hHelp'), fields: [], body, noPrimary: true, live: false,
+            title: t('hTitle'), help: on ? t('hHelp') : t('hOffHelp'), fields: [], body, noPrimary: true, live: false,
             secondary: list.length ? { label: t('hClear'), danger: true, onClick: () => { writeList(HISTORY_KEY, []); closeSheet(); } } : null,
             onBodyClick: e => {
+                if (e.target.closest('[data-hist-toggle]')) {
+                    if (on) {
+                        const n = readList(HISTORY_KEY).length;
+                        if (n) { closeSheet(); setTimeout(() => openHistoryOffAsk(n), 240); }
+                        else { setHistoryOn(false, false); openHistory(); showToast(t('hOffKept0')); }
+                    } else { setHistoryOn(true); openHistory(); showToast(t('hOnToast')); }
+                    return;
+                }
                 const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
                 const items = readList(HISTORY_KEY);
                 if (o) { const s = items[Number(o.getAttribute('data-open'))]; closeSheet(); if (s) { restoreSnapshot(s); showToast(t('hRestored')); } }
@@ -2113,7 +2207,7 @@
 
         $('cmKeyVat').classList.toggle('active', !!state.applyVat);
 
-        root.querySelectorAll('[data-dock="history"]').forEach(b => { b.hidden = state.calcHistory === false; });
+        root.querySelectorAll('[data-dock="history"]').forEach(b => { b.hidden = !historyAllowed(); b.classList.toggle('cm-off', historyAllowed() && !historyOn()); });
         root.querySelectorAll('[data-dock]').forEach(b => {
             const src = DOCK_SOURCE[b.getAttribute('data-dock')];
             if (!src) return;
@@ -2384,6 +2478,7 @@
         $('cmSheetFields').addEventListener('click', e => {
             const rm = e.target.closest('[data-rm]');
             if (rm) { e.preventDefault(); sheetList.splice(Number(rm.getAttribute('data-rm')), 1); sheetPresetId = ''; renderSheetList(); const i = $('cmF_rate'); if (i) i.focus(); return; }
+            if (e.target.closest('#cmDraftX')) { e.preventDefault(); const i = $('cmF_rate'); if (i) { i.value = ''; syncDraft(); updateLive(); i.focus(); } $('cmSheetError').textContent = ''; return; }
             const cur = e.target.closest('[data-cur]');
             if (cur) { e.preventDefault(); setCurrency(cur.getAttribute('data-cur')); return; }
             if (e.target.closest('#cmTokBox') && e.target.tagName !== 'INPUT') { const i = $('cmF_rate'); if (i) i.focus(); }
@@ -2395,6 +2490,7 @@
                 e.preventDefault(); sheetList.pop(); sheetPresetId = ''; renderSheetList();
             }
         });
+        $('cmSheetFields').addEventListener('input', e => { if (e.target.id === 'cmF_rate' && sheetCfg && sheetCfg.list) onDraftInput(); });
         $('cmSheetList').addEventListener('click', e => {
             const rm = e.target.closest('[data-rm]');
             if (rm) { sheetList.splice(Number(rm.getAttribute('data-rm')), 1); sheetPresetId = ''; renderSheetList(); }
