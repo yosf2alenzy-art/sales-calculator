@@ -1,5 +1,5 @@
 // Release number: raise it together with version.json, the ?v= numbers in index.html and CACHE_NAME in sw.js.
-const APP_BUILD = 77;
+const APP_BUILD = 78;
 
 // If a phone keeps an older copy (installed app, browser cache), fetch the current release number
 // and, when it is newer, clear the stored copy and reload once.
@@ -952,7 +952,6 @@ function syncPrintFields(isQuotation) {
 // The customer's PDF (quotation or results report) built directly, without the print dialog.
 async function buildModalPdf(isQuotation, publish = true) {
     syncPrintFields(isQuotation);
-    if (!isQuotation && window._pdfReceiptReady) await window._pdfReceiptReady;   // the receipt image must be drawn before the PDF is made
     const el = document.querySelector(isQuotation ? '.printable-quotation-content' : '.printable-results-pdf-content');
     const blob = await window.ShareTools.elementToPdf(el);
     if (isQuotation && publish) publishQuoteQuietly(blob);   // the QR in the quote opens this same PDF
@@ -2140,19 +2139,6 @@ function renderResultsPdf() {
     document.getElementById('pdfSavedAmount').textContent = `${formatNumber(saved)} ${currency}`;
     document.getElementById('pdfSavedPct').textContent = `${(grandOriginalSum > 0 ? (saved / grandOriginalSum) * 100 : 0).toFixed(2)}%`;
 
-    // the receipt image of the same calculation (drawn by calculator mode)
-    const wrap = document.getElementById('pdfReceiptWrap');
-    const img = document.getElementById('pdfReceiptImg');
-    window._pdfReceiptReady = (async () => {
-        if (!wrap || !img) return;
-        if (!(grandOriginalSum > 0) || !(window.CalcMode && window.CalcMode.drawReceipt)) { wrap.style.display = 'none'; return; }
-        try {
-            const canvas = await window.CalcMode.drawReceipt();
-            img.src = canvas.toDataURL('image/png');
-            if (img.decode) await img.decode().catch(() => {});
-            wrap.style.display = '';
-        } catch (e) { console.warn('receipt image', e); wrap.style.display = 'none'; }
-    })();
 }
 
 // openPrintWindow removed - printing is now inline
@@ -3144,7 +3130,7 @@ function setupEventListeners() {
         document.getElementById('pdfCustomerPhone').setAttribute('value', phoneVal);
         
         document.body.classList.add('printing-results');
-        Promise.resolve(window._pdfReceiptReady).then(() => setTimeout(() => window.print(), 350));
+        setTimeout(() => window.print(), 350);
     });
 
     document.getElementById('btnCloseResultsPdf').addEventListener('click', () => {

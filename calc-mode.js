@@ -1263,7 +1263,8 @@
         }).join('');
         const acts = [
             dockAllowed('copy') ? `<button type="button" data-rp="copy"><i class="fa-regular fa-copy"></i>${t('rpCopy')}</button>` : '',
-            dockAllowed('pdf') ? `<button type="button" data-rp="pdf"><i class="fa-solid fa-file-pdf"></i>${t('rpPdf')}</button>` : ''
+            dockAllowed('pdf') ? `<button type="button" data-rp="pdf"><i class="fa-solid fa-file-pdf"></i>${t('rpPdf')}</button>` : '',
+            dockAllowed('image') ? `<button type="button" data-rp="image"><i class="fa-solid fa-image"></i>${t('sdImage')}</button>` : ''
         ].filter(Boolean).join('');
         openSheet({
             title: t('rpTitle'), help: t('rpHelp'), fields: [], noPrimary: true, live: true,
@@ -1285,7 +1286,7 @@
                 if (!b) return;
                 const k = b.getAttribute('data-rp');
                 if (k === 'copy') return SEND_RUN.copy();
-                closeSheet(); setTimeout(SEND_RUN.pdf, 240);
+                closeSheet(); setTimeout(k === 'image' ? SEND_RUN.image : SEND_RUN.pdf, 240);
             }
         });
     }

@@ -15,8 +15,8 @@
         document.head.appendChild(base);
     </script>
     <title>حاسبة الدهمشي الذكية الاحترافية للمبيعات</title>
-    <link rel="stylesheet" href="vendor/saudi-riyal/saudi-riyal.css?v=77">
-    <link rel="stylesheet" href="style.css?v=77">
+    <link rel="stylesheet" href="vendor/saudi-riyal/saudi-riyal.css?v=78">
+    <link rel="stylesheet" href="style.css?v=78">
     <!-- FontAwesome for beautiful icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <meta name="theme-color" content="#d4af37">
@@ -945,12 +945,6 @@
                         </div>
                     </div>
 
-                    <!-- the receipt image of the same calculation -->
-                    <div class="qr-receipt-wrap" id="pdfReceiptWrap">
-                        <div class="qx-section-title"><span><i class="fa-solid fa-receipt"></i> صورة الإيصال</span></div>
-                        <div class="qr-receipt"><img id="pdfReceiptImg" alt="صورة الإيصال"></div>
-                    </div>
-
                     <div class="qx-foot">
                         <span class="qx-made"><img src="icon-192.png" alt="" class="doc-logo" width="28" height="28"> <span class="doc-issued-text">صادر من حاسبة الدهمشي الذكية</span></span>
                     </div>
@@ -1056,7 +1050,7 @@
                     <ul style="padding-right: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; font-size: 1.1rem; color: var(--text-primary); margin: 0; list-style-type: square;">
                         <li><strong>خانة خصم واحدة:</strong> الخصم المعتمد الذي تختاره والنسبة التي تكتبها تظهر مربعات خضراء صغيرة داخل الخانة نفسها مباشرة أثناء الكتابة، دون زر «إضافة». اكتب «+» أو مسافة لتبدأ نسبة جديدة، وعلامة × تحذف أي نسبة.</li>
                         <li><strong>التقرير والتحليل التفصيلي في وضع الحاسبة:</strong> زر تحت الإجمالي في الإيصال، وصف في نافذة «إرسال النتيجة». يعرض هيكل الصفقة (الصافي والضريبة والتوفير)، والأرقام الرئيسية، ثم كل مجموعة بأصنافها وخصوماتها خطوة بخطوة وما بقي من السعر بعد كل خصم.</li>
-                        <li><strong>تقرير النتائج بتصميم عرض السعر:</strong> رأس داكن باسم الشركة والفرع، وجداول الأصناف لكل مجموعة، وتسلسل الخصومات خطوة بخطوة، وبطاقة «وفّر العميل» بجوار الإجماليات، و<strong>صورة الإيصال</strong> في آخر التقرير. ويظهر كذلك في ملف PDF والطباعة، وصفحات PDF لا تُقطع في منتصف جدول أو صندوق.</li>
+                        <li><strong>تقرير النتائج بتصميم عرض السعر:</strong> رأس داكن باسم الشركة والفرع، وجداول الأصناف لكل مجموعة، وتسلسل الخصومات خطوة بخطوة، وبطاقة «وفّر العميل» بجوار الإجماليات. ويظهر كذلك في ملف PDF والطباعة، وصفحات PDF لا تُقطع في منتصف جدول أو صندوق. وفي «التقرير والتحليل التفصيلي» زر «صورة الإيصال» بجوار «نسخ التقرير» و«تصدير PDF».</li>
                         <li><strong>السجل بيدك:</strong> زر تشغيل وإيقاف داخل «السجل». عند الإيقاف تختار: حذف العمليات المحفوظة أو الإبقاء عليها، ولا يُحفظ بعدها شيء حتى تعيد تفعيله. السجل محفوظ في جهازك فقط.</li>
                         <li><strong>الخطوات أوضح:</strong> اسم الصنف في خطوة الكمية (واختيار صنف محفوظ يملأ سعره في الخطوة التالية)، وفي خطوة السعر اختيار العملة (ريال سعودي، ريال قطري، دينار كويتي، جنيه مصري، دولار) ومربع «شامل الضريبة» مفعّلاً افتراضياً.</li>
                         <li><strong>عدد الزوار والمستخدمين:</strong> بجوار شعار البرنامج في وضع الحاسبة.</li>
@@ -1499,10 +1493,10 @@
     </div>
 
 
-    <script src="vendor/qrcode.js?v=77"></script>
-    <script src="app.js?v=77"></script>
-    <script src="share-tools.js?v=77"></script>
-    <script src="calc-mode.js?v=77"></script>
+    <script src="vendor/qrcode.js?v=78"></script>
+    <script src="app.js?v=78"></script>
+    <script src="share-tools.js?v=78"></script>
+    <script src="calc-mode.js?v=78"></script>
     <script>
         if ('serviceWorker' in navigator) {
             const registerSW = () => {

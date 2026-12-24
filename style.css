@@ -4449,7 +4449,8 @@ body[class*="theme-"] .cm-sheet .cm-field .cm-tokbox .cm-rate-draft input.cm-num
 .cm-rp-step-bar { height: 5px; margin-top: 7px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--danger, #dc2626) 18%, transparent); direction: ltr; }
 .cm-rp-step-bar span { display: block; height: 100%; border-radius: inherit; background: var(--success); transform-origin: left; animation: cmRpGrow .7s cubic-bezier(.2,.8,.2,1) both .35s; }
 
-.cm-rp-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
+.cm-rp-acts { display: flex; gap: 8px; }
+.cm-rp-acts button { flex: 1 1 0; min-width: 0; }
 .cm-rp-acts button {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px; border-radius: 14px; cursor: pointer;
     font-family: inherit; font-size: 0.88rem; font-weight: 800; border: 1px solid var(--card-border); background: var(--cm-key-bg); color: var(--text-primary);
@@ -4527,3 +4528,7 @@ body.html2pdf-active .qx .qr-groups, body.html2pdf-active .qx .qr-receipt { marg
 /* phones: totals box under the saving/QR card (an earlier rule forced two columns at every width) */
 @media (max-width: 640px) { .qx .qx-sum { grid-template-columns: 1fr; } }
 body.html2pdf-active .qx .qx-sum { grid-template-columns: 1fr 1fr !important; }
+@media (max-width: 520px) {
+    .cm-rp-acts button { flex-direction: column; gap: 5px; padding: 10px 4px; font-size: 0.8rem; line-height: 1.2; }
+    .cm-rp-acts button i { font-size: 1.05rem; }
+}
