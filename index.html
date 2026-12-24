@@ -15,8 +15,8 @@
         document.head.appendChild(base);
     </script>
     <title>حاسبة الدهمشي الذكية الاحترافية للمبيعات</title>
-    <link rel="stylesheet" href="vendor/saudi-riyal/saudi-riyal.css?v=76">
-    <link rel="stylesheet" href="style.css?v=76">
+    <link rel="stylesheet" href="vendor/saudi-riyal/saudi-riyal.css?v=77">
+    <link rel="stylesheet" href="style.css?v=77">
     <!-- FontAwesome for beautiful icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <meta name="theme-color" content="#d4af37">
@@ -876,63 +876,85 @@
                 <button type="button" class="close-modal-btn" id="btnCloseResultsPdf" style="color: #333; background: transparent; border: none; font-size: 1.8rem; cursor: pointer;">&times;</button>
             </div>
             
-            <div class="modal-body printable-results-pdf-content" style="padding: 2rem; font-family: 'Tajawal', sans-serif;">
-                <!-- Header Block -->
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.5rem; border-bottom: 3px double #333; padding-bottom: 1rem;">
-                    <div>
-                        <h2 style="font-size: 1.4rem; font-weight: 900; color: #111; margin-bottom: 0.25rem;" data-i18n="pdfHeaderTitle">تقرير حساب المبيعات والخصومات</h2>
-                        <p style="font-size: 0.85rem; color: #777;">تاريخ التقرير: <span id="pdfReportDate">--/--/----</span></p>
+            <div class="modal-body printable-results-pdf-content qx" style="padding: 1.5rem; font-family: 'Tajawal', sans-serif;">
+                <!-- Results report in the quotation's design (2026-12-24). Same IDs as before. -->
+                <div class="qx-doc" dir="rtl">
+                    <div class="qx-head">
+                        <div class="qx-brand">
+                            <span class="qx-company" id="pdfCompanyName">الشركة الأساسية</span>
+                            <span class="qx-branch" id="pdfBranchName">فرع حفر الباطن</span>
+                        </div>
+                        <div class="qx-title">
+                            <span class="qx-title-ar">تقرير نتائج</span>
+                            <span class="qx-title-en">CALCULATION REPORT</span>
+                        </div>
                     </div>
-                    <div style="text-align: left;">
-                        <h1 style="font-size: 1.6rem; font-weight: 900; color: var(--primary); margin: 0;">تقرير نتائج</h1>
-                    </div>
-                </div>
+                    <div class="qx-accent"></div>
 
-                <!-- Customer Details Input Section -->
-                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: var(--radius-sm); padding: 1rem; margin-bottom: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;" class="customer-info-section">
-                    <div style="display: flex; flex-direction: column; gap: 0.35rem;">
-                        <label for="pdfCustomerName" style="color: #475569; font-size: 0.95rem; font-weight: 700;">اسم العميل:</label>
-                        <input type="text" id="pdfCustomerName" placeholder="اكتب اسم العميل هنا..." style="background: #fff; border: 1px solid #cbd5e1; color: #333; font-size: 0.95rem; padding: 0.45rem; border-radius: 4px; text-align: right;" class="no-print">
-                        <span id="printPdfCustomerName" class="print-box-field" style="display: none; font-weight: bold; font-size: 1.05rem;">--</span>
+                    <div class="qx-meta">
+                        <div class="qx-meta-cell">
+                            <span class="qx-k"><i class="fa-regular fa-calendar"></i> تاريخ التقرير</span>
+                            <span class="qx-v" id="pdfReportDate">--/--/----</span>
+                        </div>
+                        <div class="qx-meta-cell">
+                            <span class="qx-k"><i class="fa-solid fa-boxes-stacked"></i> المجموعات</span>
+                            <span class="qx-v qx-ltr" id="pdfReportGroups">0</span>
+                        </div>
+                        <div class="qx-meta-cell">
+                            <span class="qx-k"><i class="fa-solid fa-list-check"></i> عدد الأصناف</span>
+                            <span class="qx-v qx-ltr" id="pdfReportItems">0</span>
+                        </div>
                     </div>
-                    <div style="display: flex; flex-direction: column; gap: 0.35rem;">
-                        <label for="pdfCustomerPhone" style="color: #475569; font-size: 0.95rem; font-weight: 700;">رقم الجوال:</label>
-                        <input type="text" id="pdfCustomerPhone" placeholder="05xxxxxxxx" style="background: #fff; border: 1px solid #cbd5e1; color: #333; font-size: 0.95rem; padding: 0.45rem; border-radius: 4px; text-align: right;" class="no-print">
-                        <span id="printPdfCustomerPhone" class="print-box-field" style="display: none; font-weight: bold; font-size: 1.05rem;">--</span>
-                    </div>
-                </div>
 
-                <!-- Calculation Results Summary Table -->
-                <div id="pdfGroupsContainer" style="display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 1.5rem;">
-                    <!-- Dynamic group results tables go here -->
-                </div>
-
-                <!-- Totals Section -->
-                <div style="display: flex; justify-content: flex-end; margin-bottom: 2rem;">
-                    <div style="width: 100%; max-width: 350px; display: flex; flex-direction: column; gap: 0.5rem; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); padding: 1rem;">
-                        <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: #475569;">
-                            <span>إجمالي السعر الأصلي العام:</span>
-                            <span id="pdfGrandOriginalSum" style="font-weight: 700;">0.00</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: #475569;">
-                            <span>إجمالي مبلغ الوفر العام:</span>
-                            <span id="pdfGrandDiscountSum" style="font-weight: 700; color: #e11d48;">-0.00</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: #475569;">
-                            <span>السعر الإجمالي قبل الضريبة:</span>
-                            <span id="pdfGrandBeforeVatSum" style="font-weight: 700;">0.00</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; font-size: 0.9rem; color: #475569;" id="pdfGrandVatRow">
-                            <span>ضريبة القيمة المضافة (<span id="pdfGrandVatRateLabel">15</span>%):</span>
-                            <span id="pdfGrandVatSum" style="font-weight: 700;">0.00</span>
-                        </div>
-                        <div style="display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 900; color: #111; border-top: 1px dashed #cbd5e1; padding-top: 0.5rem; margin-top: 0.25rem;">
-                            <span>السعر الكلي النهائي:</span>
-                            <span id="pdfGrandFinalSum" style="color: #059669;">0.00</span>
+                    <div class="qx-client customer-info-section">
+                        <div class="qx-client-tag">مقدَّم إلى</div>
+                        <div class="qx-client-grid">
+                            <div class="qx-field">
+                                <label for="pdfCustomerName" class="qx-k">اسم العميل</label>
+                                <input type="text" id="pdfCustomerName" class="qx-in no-print" placeholder="اكتب اسم العميل هنا...">
+                                <span id="printPdfCustomerName" class="print-box-field qx-v" style="display: none;">--</span>
+                            </div>
+                            <div class="qx-field">
+                                <label for="pdfCustomerPhone" class="qx-k">رقم الجوال</label>
+                                <input type="text" id="pdfCustomerPhone" class="qx-in no-print" placeholder="05xxxxxxxx" dir="ltr">
+                                <span id="printPdfCustomerPhone" class="print-box-field qx-v qx-ltr" style="display: none;">--</span>
+                            </div>
                         </div>
                     </div>
+
+                    <div class="qx-section-title"><span><i class="fa-solid fa-layer-group"></i> تفاصيل المجموعات والخصومات</span><span class="qx-cur">جميع المبالغ بـ <b id="pdfCurrencyLabel">⃁</b></span></div>
+                    <div id="pdfGroupsContainer" class="qr-groups">
+                        <!-- one card per group -->
+                    </div>
+
+                    <div class="qx-sum">
+                        <div class="qx-save">
+                            <span class="qx-save-icon"><i class="fa-solid fa-tags"></i></span>
+                            <div>
+                                <span class="qx-k">وفّر العميل</span>
+                                <span class="qx-save-amount qx-ltr" id="pdfSavedAmount">0.00</span>
+                                <span class="qx-save-pct">نسبة الخصم الفعلية <b class="qx-ltr" id="pdfSavedPct">0%</b></span>
+                            </div>
+                        </div>
+                        <div class="qx-totals">
+                            <div class="qx-row"><span>إجمالي السعر الأصلي</span><span id="pdfGrandOriginalSum" class="qx-ltr">0.00</span></div>
+                            <div class="qx-row qx-row-disc"><span>إجمالي الخصم</span><span id="pdfGrandDiscountSum" class="qx-ltr">-0.00</span></div>
+                            <div class="qx-row"><span>الإجمالي قبل الضريبة</span><span id="pdfGrandBeforeVatSum" class="qx-ltr">0.00</span></div>
+                            <div class="qx-row" id="pdfGrandVatRow"><span>ضريبة القيمة المضافة (<span id="pdfGrandVatRateLabel">15</span>%)</span><span id="pdfGrandVatSum" class="qx-ltr">0.00</span></div>
+                            <div class="qx-final"><span>الإجمالي النهائي</span><span id="pdfGrandFinalSum" class="qx-ltr">0.00</span></div>
+                        </div>
+                    </div>
+
+                    <!-- the receipt image of the same calculation -->
+                    <div class="qr-receipt-wrap" id="pdfReceiptWrap">
+                        <div class="qx-section-title"><span><i class="fa-solid fa-receipt"></i> صورة الإيصال</span></div>
+                        <div class="qr-receipt"><img id="pdfReceiptImg" alt="صورة الإيصال"></div>
+                    </div>
+
+                    <div class="qx-foot">
+                        <span class="qx-made"><img src="icon-192.png" alt="" class="doc-logo" width="28" height="28"> <span class="doc-issued-text">صادر من حاسبة الدهمشي الذكية</span></span>
+                    </div>
                 </div>
-                <div class="doc-issued-by"><img src="icon-192.png" alt="" class="doc-logo" width="28" height="28"> <span class="doc-issued-text">صادر من حاسبة الدهمشي الذكية</span></div>
             </div>
 
             <!-- Footer Action Panel -->
@@ -1034,6 +1056,7 @@
                     <ul style="padding-right: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; font-size: 1.1rem; color: var(--text-primary); margin: 0; list-style-type: square;">
                         <li><strong>خانة خصم واحدة:</strong> الخصم المعتمد الذي تختاره والنسبة التي تكتبها تظهر مربعات خضراء صغيرة داخل الخانة نفسها مباشرة أثناء الكتابة، دون زر «إضافة». اكتب «+» أو مسافة لتبدأ نسبة جديدة، وعلامة × تحذف أي نسبة.</li>
                         <li><strong>التقرير والتحليل التفصيلي في وضع الحاسبة:</strong> زر تحت الإجمالي في الإيصال، وصف في نافذة «إرسال النتيجة». يعرض هيكل الصفقة (الصافي والضريبة والتوفير)، والأرقام الرئيسية، ثم كل مجموعة بأصنافها وخصوماتها خطوة بخطوة وما بقي من السعر بعد كل خصم.</li>
+                        <li><strong>تقرير النتائج بتصميم عرض السعر:</strong> رأس داكن باسم الشركة والفرع، وجداول الأصناف لكل مجموعة، وتسلسل الخصومات خطوة بخطوة، وبطاقة «وفّر العميل» بجوار الإجماليات، و<strong>صورة الإيصال</strong> في آخر التقرير. ويظهر كذلك في ملف PDF والطباعة، وصفحات PDF لا تُقطع في منتصف جدول أو صندوق.</li>
                         <li><strong>السجل بيدك:</strong> زر تشغيل وإيقاف داخل «السجل». عند الإيقاف تختار: حذف العمليات المحفوظة أو الإبقاء عليها، ولا يُحفظ بعدها شيء حتى تعيد تفعيله. السجل محفوظ في جهازك فقط.</li>
                         <li><strong>الخطوات أوضح:</strong> اسم الصنف في خطوة الكمية (واختيار صنف محفوظ يملأ سعره في الخطوة التالية)، وفي خطوة السعر اختيار العملة (ريال سعودي، ريال قطري، دينار كويتي، جنيه مصري، دولار) ومربع «شامل الضريبة» مفعّلاً افتراضياً.</li>
                         <li><strong>عدد الزوار والمستخدمين:</strong> بجوار شعار البرنامج في وضع الحاسبة.</li>
@@ -1476,10 +1499,10 @@
     </div>
 
 
-    <script src="vendor/qrcode.js?v=76"></script>
-    <script src="app.js?v=76"></script>
-    <script src="share-tools.js?v=76"></script>
-    <script src="calc-mode.js?v=76"></script>
+    <script src="vendor/qrcode.js?v=77"></script>
+    <script src="app.js?v=77"></script>
+    <script src="share-tools.js?v=77"></script>
+    <script src="calc-mode.js?v=77"></script>
     <script>
         if ('serviceWorker' in navigator) {
             const registerSW = () => {

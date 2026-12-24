@@ -60,15 +60,40 @@
     function splitToPages(canvas) {
         const pageH = Math.round(canvas.width * 841.89 / 595.28);
         if (canvas.height <= pageH * 1.05) return [canvas];
+        const src = canvas.getContext('2d');
+        // cut where a whole row is one colour (the gap between two blocks), looking up to 30% of a page above
+        // the natural cut, so a table, a total box or a group card is not sliced in half (2026-12-24)
+        const findCut = (limit) => {
+            const look = Math.min(Math.round(pageH * 0.3), limit - 1);
+            if (look < 10) return limit;
+            let data;
+            try { data = src.getImageData(0, limit - look, canvas.width, look).data; } catch (e) { return limit; }
+            const w = canvas.width, step = 3;
+            for (let r = look - 1; r >= 0; r--) {
+                const o = r * w * 4;
+                const r0 = data[o], g0 = data[o + 1], b0 = data[o + 2];
+                let same = true;
+                for (let x = step; x < w; x += step) {
+                    const i = o + x * 4;
+                    if (Math.abs(data[i] - r0) > 6 || Math.abs(data[i + 1] - g0) > 6 || Math.abs(data[i + 2] - b0) > 6) { same = false; break; }
+                }
+                if (same) return limit - look + r + 1;
+            }
+            return limit;
+        };
         const pages = [];
-        for (let y = 0; y < canvas.height; y += pageH) {
-            const h = Math.min(pageH, canvas.height - y);
+        let y = 0;
+        while (y < canvas.height) {
+            let h = Math.min(pageH, canvas.height - y);
+            if (y + h < canvas.height) h = findCut(y + h) - y;
+            if (h < pageH * 0.5) h = Math.min(pageH, canvas.height - y);
             const p = document.createElement('canvas');
             p.width = canvas.width; p.height = h;
             const ctx = p.getContext('2d');
             ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, p.width, h);
             ctx.drawImage(canvas, 0, y, canvas.width, h, 0, 0, canvas.width, h);
             pages.push(p);
+            y += h;
         }
         return pages;
     }
