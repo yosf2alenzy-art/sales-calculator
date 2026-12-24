@@ -4469,3 +4469,61 @@ body[class*="theme-"] .cm-sheet .cm-field .cm-tokbox .cm-rate-draft input.cm-num
 .cm-rp-kpi.cm-rp-k-final b { font-size: 1.55rem; line-height: 1.2; }
 .cm-rp-item-n { flex: 1; }
 .cm-rp-item-n small { align-self: flex-start; unicode-bidi: isolate; }
+
+/* =====================================================================
+   Results report in the quotation's design (2026-12-24): .qx + .qr-*
+   ===================================================================== */
+.qr-groups { display: flex; flex-direction: column; gap: 1rem; margin: 0 1.6rem; }
+.qr-group { border: 1px solid var(--qx-line); border-radius: 14px; overflow: hidden; background: #fff; page-break-inside: avoid; break-inside: avoid; }
+.qr-group-head { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.7rem 1rem; background: var(--qx-soft); border-bottom: 1px solid var(--qx-line); }
+.qr-group-name { font-weight: 900; font-size: 1rem; color: var(--qx-ink); display: inline-flex; align-items: center; gap: 0.45rem; }
+.qr-group-name i { color: var(--qx-accent); }
+.qr-group-badge { font-size: 0.75rem; font-weight: 800; color: var(--qx-muted); border: 1px solid var(--qx-line); background: #fff; border-radius: 999px; padding: 0.1rem 0.65rem; }
+.qx .qr-table-wrap { margin: 0; border: none; border-radius: 0; }
+.qx .qr-table-wrap .qx-table { min-width: 460px; }
+.qr-group-foot { display: grid; grid-template-columns: 1.35fr 1fr; gap: 1rem; padding: 0.9rem 1rem 1rem; border-top: 1px solid var(--qx-line); align-items: start; }
+.qr-steps .qx-h { margin-bottom: 0.5rem; }
+.qr-eff { margin-inline-start: auto; font-size: 0.75rem; font-weight: 700; color: var(--qx-muted); }
+.qr-eff b { color: #dc2626; font-weight: 900; }
+.qr-step { display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 0.55rem; padding: 0.45rem 0.6rem; border-radius: 10px; background: var(--qx-soft); border: 1px solid var(--qx-line); }
+.qr-step + .qr-step { margin-top: 0.4rem; }
+.qr-step-n { width: 1.45rem; height: 1.45rem; border-radius: 50%; background: #dc2626; color: #fff; font-size: 0.72rem; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; }
+.qr-step-tag { font-size: 0.8rem; font-weight: 900; color: #fff; background: #10b981; border-radius: 7px; padding: 0.1rem 0.5rem; white-space: nowrap; }
+.qr-step-flow { font-size: 0.82rem; color: var(--qx-muted); font-weight: 700; white-space: nowrap; }
+.qr-step-flow b { color: var(--qx-ink); font-weight: 900; }
+.qr-step-flow i { font-size: 0.65rem; margin: 0 0.15rem; }
+.qr-step-amt { font-size: 0.84rem; font-weight: 900; color: #dc2626; white-space: nowrap; }
+.qr-none { font-size: 0.82rem; color: var(--qx-muted); padding: 0.5rem 0; }
+.qr-gtotals .qx-row { padding: 0.42rem 0.8rem; font-size: 0.84rem; }
+.qr-gfinal { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.6rem 0.8rem; background: #111827; color: #fff; font-weight: 900; font-size: 0.9rem; }
+.qr-gfinal span:last-child { font-size: 1.05rem; color: #fbbf24; }
+.qx .qx-save-pct b { font-weight: 900; }
+
+/* the receipt image */
+.qr-receipt-wrap { margin: 0.4rem 0 0; page-break-inside: avoid; break-inside: avoid; }
+.qr-receipt { display: flex; justify-content: center; margin: 0 1.6rem; padding: 1rem; border-radius: 14px; background: var(--qx-soft); border: 1px solid var(--qx-line); }
+.qr-receipt img { width: 100%; max-width: 330px; height: auto; display: block; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.12); background: #fff; }
+
+@media (max-width: 640px) {
+    .qr-groups, .qr-receipt { margin-inline: 0.9rem; }
+    .qr-group-foot { grid-template-columns: 1fr; }
+    .qr-step { grid-template-columns: auto auto 1fr; }
+    .qr-step-amt { grid-column: 3; justify-self: end; }
+    .qr-step-flow { grid-column: 1 / -1; }
+}
+body.html2pdf-active .qr-group-foot { grid-template-columns: 1.35fr 1fr !important; }
+body.html2pdf-active .qr-step { grid-template-columns: auto auto 1fr auto !important; }
+body.html2pdf-active .qr-step-flow { grid-column: auto !important; }
+body.html2pdf-active .qx .qr-groups, body.html2pdf-active .qx .qr-receipt { margin-inline: 1.6rem !important; }
+@media print {
+    .qr-group-foot { grid-template-columns: 1.35fr 1fr !important; }
+    .qr-step { grid-template-columns: auto auto 1fr auto !important; }
+    .qr-step-flow { grid-column: auto !important; }
+    .qr-gfinal { background: #111827 !important; color: #fff !important; }
+    .qr-step-n { background: #dc2626 !important; color: #fff !important; }
+    .qr-step-tag { background: #10b981 !important; color: #fff !important; }
+    .qx-save-icon { background: #10b981 !important; color: #fff !important; }
+}
+/* phones: totals box under the saving/QR card (an earlier rule forced two columns at every width) */
+@media (max-width: 640px) { .qx .qx-sum { grid-template-columns: 1fr; } }
+body.html2pdf-active .qx .qx-sum { grid-template-columns: 1fr 1fr !important; }

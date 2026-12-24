@@ -1,5 +1,5 @@
 // Release number: raise it together with version.json, the ?v= numbers in index.html and CACHE_NAME in sw.js.
-const APP_BUILD = 76;
+const APP_BUILD = 77;
 
 // If a phone keeps an older copy (installed app, browser cache), fetch the current release number
 // and, when it is newer, clear the stored copy and reload once.
@@ -952,6 +952,7 @@ function syncPrintFields(isQuotation) {
 // The customer's PDF (quotation or results report) built directly, without the print dialog.
 async function buildModalPdf(isQuotation, publish = true) {
     syncPrintFields(isQuotation);
+    if (!isQuotation && window._pdfReceiptReady) await window._pdfReceiptReady;   // the receipt image must be drawn before the PDF is made
     const el = document.querySelector(isQuotation ? '.printable-quotation-content' : '.printable-results-pdf-content');
     const blob = await window.ShareTools.elementToPdf(el);
     if (isQuotation && publish) publishQuoteQuietly(blob);   // the QR in the quote opens this same PDF
@@ -2017,190 +2018,141 @@ function renderTerms() {
 
 // Results PDF Formatter
 function renderResultsPdf() {
+    // the results report, in the quotation's design (2026-12-24)
     const lang = state.language;
     const currency = getActiveCurrency();
-    
-    // Set date
-    const dateEl = document.getElementById('pdfReportDate');
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const money = v => `<span class="qx-ltr">${formatNumber(v)}</span>`;
+
     const today = new Date();
-    const formattedDate = today.toLocaleDateString(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', {
-        year: 'numeric', month: 'long', day: 'numeric'
-    });
-    dateEl.textContent = formattedDate;
-    
-    // Fill groups results container
+    document.getElementById('pdfReportDate').textContent = today.toLocaleDateString(lang === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-GB', { year: 'numeric', month: 'long', day: 'numeric' });
+    const compIn = document.getElementById('quoteCompanyName'), branchIn = document.getElementById('quoteBranchName');
+    document.getElementById('pdfCompanyName').textContent = (compIn && compIn.value.trim()) || 'الشركة الأساسية';
+    document.getElementById('pdfBranchName').textContent = (branchIn && branchIn.value.trim()) || 'فرع حفر الباطن';
+    const curLbl = document.getElementById('pdfCurrencyLabel');
+    if (curLbl) curLbl.textContent = currency;
+
     const pdfGroupsContainer = document.getElementById('pdfGroupsContainer');
     pdfGroupsContainer.innerHTML = '';
-    
-    let grandOriginalSum = 0;
-    let grandNetSum = 0;
-    
+    let grandOriginalSum = 0, grandNetSum = 0, itemCount = 0, groupCount = 0;
+
     state.groups.forEach((group, gIndex) => {
-        let groupOriginalTotal = 0;
-        group.products.forEach(p => groupOriginalTotal += p.price * p.quantity);
+        const items = group.products.filter(p => (Number(p.price) || 0) > 0);
+        if (!items.length) return;
+        groupCount++;
+        itemCount += items.length;
+        const groupOriginalTotal = items.reduce((s, p) => s + p.price * p.quantity, 0);
         grandOriginalSum += groupOriginalTotal;
-        
-        const totalQuantity = group.products.reduce((sum, p) => sum + ((Number(p.price) || 0) > 0 ? (Number(p.quantity) || 0) : 0), 0);
-        
-        // Products rows html
-        let productsRowsHtml = '';
-        group.products.forEach((product, pIndex) => {
-            const prodName = product.name.trim() || (lang === 'ar' ? `منتج المجموعة ${gIndex+1} - رقم ${pIndex+1}` : `Product G${gIndex+1} - #${pIndex+1}`);
-            const lineTotal = product.price * product.quantity;
-            productsRowsHtml += `
-                <tr style="border-bottom: 1px solid #e2e8f0;">
-                    <td style="padding: 0.5rem; text-align: center; border: 1px solid #e2e8f0;">${pIndex + 1}</td>
-                    <td style="padding: 0.5rem; border: 1px solid #e2e8f0;">${prodName}</td>
-                    <td style="padding: 0.5rem; text-align: center; border: 1px solid #e2e8f0;">${product.quantity}</td>
-                    <td style="padding: 0.5rem; text-align: center; border: 1px solid #e2e8f0; font-family: monospace;">${formatNumber(product.price)} ${currency}</td>
-                    <td style="padding: 0.5rem; text-align: center; border: 1px solid #e2e8f0; font-family: monospace;">${lineTotal ? formatNumber(lineTotal) : '0.00'} ${currency}</td>
-                </tr>
-            `;
-        });
-        
-        // Trace steps and build discount steps html
-        let discountStepsHtml = '';
-        let currentPrice = groupOriginalTotal;
-        let groupNetPrice = groupOriginalTotal;
-        
-        if (group.discounts.length === 0 || groupOriginalTotal <= 0) {
-            discountStepsHtml = `<div style="color: #64748b; font-style: italic;">${translations[lang].noDiscounts}</div>`;
-        } else {
-            group.discounts.forEach((discount, dIndex) => {
-                const startValue = currentPrice;
-                let discountAmount = 0;
-                let detailsText = '';
-                
-                if (discount.type === 'percent') {
-                    const pct = discount.value || 0;
-                    discountAmount = startValue * (pct / 100);
-                    discountAmount = preciseRound(discountAmount);
-                    detailsText = `${pct}%`;
-                } else {
-                    const val = discount.value || 0;
-                    discountAmount = preciseRound(val * totalQuantity);
-                    if (totalQuantity > 1) {
-                        detailsText = `${formatNumber(val)} ${currency} × ${totalQuantity}`;
-                    } else {
-                        detailsText = `${formatNumber(val)} ${currency}`;
-                    }
-                }
-                
-                const endValue = Math.max(0, preciseRound(startValue - discountAmount));
-                currentPrice = endValue;
-                
-                discountStepsHtml += `
-                    <div style="display: flex; justify-content: space-between; gap: 0.5rem; border-bottom: 1px dashed #e2e8f0; padding-bottom: 0.25rem;">
-                        <span style="color: #64748b;">${translations[lang].stepLabel} ${dIndex + 1}:</span>
-                        <span>
-                            ${formatNumber(startValue)} 
-                            <span style="color: #e11d48; font-weight: bold;"> - ${detailsText} (${formatNumber(discountAmount)})</span>
-                            ➔ <span style="font-weight: bold; color: #0f172a;">${formatNumber(endValue)} ${currency}</span>
-                        </span>
-                    </div>
-                `;
-            });
-            groupNetPrice = currentPrice;
-        }
-        grandNetSum += groupNetPrice;
-        
-        // VAT & Final sums per group
-        let groupVatAmount = 0;
-        let groupFinalPrice = groupNetPrice;
-        if (state.applyVat) {
-            groupVatAmount = preciseRound(groupNetPrice * (state.vatRate / 100));
-            groupFinalPrice = preciseRound(groupNetPrice + groupVatAmount);
-        }
-        
-        const groupTitle = group.name.trim() || `${translations[lang].groupTitle} ${gIndex + 1}`;
-        
-        const groupSection = document.createElement('div');
-        groupSection.className = 'pdf-group-card';
-        groupSection.style.cssText = 'border: 1px solid #e2e8f0; border-radius: 8px; padding: 1.25rem; background: #fff; margin-bottom: 1rem; page-break-inside: avoid;';
-        groupSection.innerHTML = `
-            <h3 style="font-size: 1.15rem; font-weight: 800; color: #1e293b; border-bottom: 2px solid #cbd5e1; padding-bottom: 0.5rem; margin: 0 0 0.75rem 0; display: flex; justify-content: space-between;">
-                <span>${groupTitle}</span>
-            </h3>
-            
-            <table style="width: 100%; border-collapse: collapse; margin-bottom: 0.75rem; font-size: 0.9rem; text-align: right;">
-                <thead>
-                    <tr style="background: #f8fafc; border-bottom: 2px solid #cbd5e1;">
-                        <th style="padding: 0.5rem; border: 1px solid #e2e8f0; width: 40px; text-align: center;">م</th>
-                        <th style="padding: 0.5rem; border: 1px solid #e2e8f0;">اسم الصنف</th>
-                        <th style="padding: 0.5rem; border: 1px solid #e2e8f0; text-align: center; width: 60px;">الكمية</th>
-                        <th style="padding: 0.5rem; border: 1px solid #e2e8f0; text-align: center; width: 100px;">سعر الوحدة</th>
-                        <th style="padding: 0.5rem; border: 1px solid #e2e8f0; text-align: center; width: 100px;">الإجمالي</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    ${productsRowsHtml}
-                </tbody>
-            </table>
-            
-            <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 1rem; font-size: 0.85rem; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; padding: 0.75rem;">
-                <div>
-                    <h4 style="font-weight: 700; color: #475569; margin: 0 0 0.35rem 0;">خطوات الخصم المتسلسل:</h4>
-                    <div style="display: flex; flex-direction: column; gap: 0.25rem;">
-                        ${discountStepsHtml}
-                    </div>
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 0.3rem; justify-content: center; border-right: 1px solid #cbd5e1; padding-right: 1rem;">
-                    <div style="display: flex; justify-content: space-between; gap: 0.5rem;">
-                        <span style="color: #64748b;">إجمالي السعر الأصلي:</span>
-                        <span style="font-weight: 700;">${formatNumber(groupOriginalTotal)} ${currency}</span>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; gap: 0.5rem;">
-                        <span style="color: #64748b;">مبلغ الخصم الكلي:</span>
-                        <span style="font-weight: 700; color: #e11d48;">-${formatNumber(groupOriginalTotal - groupNetPrice)} ${currency}</span>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; gap: 0.5rem;">
-                        <span style="color: #64748b;">الصافي قبل الضريبة:</span>
-                        <span style="font-weight: 700; color: #0f766e;">${formatNumber(groupNetPrice)} ${currency}</span>
-                    </div>
-                    ${state.applyVat ? `
-                    <div style="display: flex; justify-content: space-between; gap: 0.5rem;">
-                        <span style="color: #64748b;">الضريبة (${formatNumberForVatLabel(state.vatRate)}%):</span>
-                        <span style="font-weight: 700;">${formatNumber(groupVatAmount)} ${currency}</span>
-                    </div>
-                    <div style="display: flex; justify-content: space-between; gap: 0.5rem; border-top: 1px dashed #cbd5e1; padding-top: 0.25rem; margin-top: 0.25rem; font-weight: 800; font-size: 0.9rem;">
-                        <span style="color: #1e293b;">الصافي النهائي:</span>
-                        <span style="color: #059669;">${formatNumber(groupFinalPrice)} ${currency}</span>
-                    </div>
-                    ` : ''}
-                </div>
+        const totalQuantity = items.reduce((s, p) => s + (Number(p.quantity) || 0), 0);
+
+        const rows = items.map((product, pIndex) => {
+            const prodName = (product.name || '').trim() || (lang === 'ar' ? `صنف ${pIndex + 1}` : `Item ${pIndex + 1}`);
+            return `<tr>
+                <td class="qx-c qx-idx">${pIndex + 1}</td>
+                <td class="qx-name">${esc(prodName)}</td>
+                <td class="qx-c qx-num">${product.quantity}</td>
+                <td class="qx-c qx-num">${formatNumber(product.price)}</td>
+                <td class="qx-c qx-num qx-net">${formatNumber(product.price * product.quantity)}</td>
+            </tr>`;
+        }).join('');
+
+        let current = groupOriginalTotal;
+        const steps = groupOriginalTotal > 0 ? group.discounts.map((discount, dIndex) => {
+            const start = current;
+            let amount, tag;
+            if (discount.type === 'percent') {
+                amount = preciseRound(start * ((discount.value || 0) / 100));
+                tag = `${formatNumberForVatLabel(discount.value || 0)}%`;
+            } else {
+                amount = preciseRound((discount.value || 0) * totalQuantity);
+                tag = `${formatNumber(discount.value || 0)} ${currency}${totalQuantity > 1 ? ` × ${totalQuantity}` : ''}`;
+            }
+            current = Math.max(0, preciseRound(start - amount));
+            return `<div class="qr-step">
+                <span class="qr-step-n">${dIndex + 1}</span>
+                <span class="qr-step-tag qx-ltr">${tag}</span>
+                <span class="qr-step-flow"><span class="qx-ltr">${formatNumber(start)}</span> <i class="fa-solid fa-arrow-left"></i> <b class="qx-ltr">${formatNumber(current)}</b></span>
+                <span class="qr-step-amt">−<span class="qx-ltr">${formatNumber(amount)}</span></span>
+            </div>`;
+        }).join('') : '';
+        const groupNet = current;
+        grandNetSum += groupNet;
+        const groupVat = state.applyVat ? preciseRound(groupNet * (state.vatRate / 100)) : 0;
+        const groupFinal = preciseRound(groupNet + groupVat);
+        const groupTitle = (group.name || '').trim() || `${translations[lang].groupTitle} ${gIndex + 1}`;
+        const eff = groupOriginalTotal > 0 ? ((groupOriginalTotal - groupNet) / groupOriginalTotal) * 100 : 0;
+
+        const card = document.createElement('div');
+        card.className = 'qr-group';
+        card.innerHTML = `
+            <div class="qr-group-head">
+                <span class="qr-group-name"><i class="fa-solid fa-boxes-stacked"></i> ${esc(groupTitle)}</span>
+                <span class="qr-group-badge">${items.length} ${lang === 'ar' ? 'أصناف' : 'items'}</span>
             </div>
-        `;
-        
-        pdfGroupsContainer.appendChild(groupSection);
+            <div class="qx-table-wrap qr-table-wrap">
+                <table class="qx-table">
+                    <thead><tr>
+                        <th class="qx-c" style="width: 7%;">م</th>
+                        <th style="width: 41%;">الصنف</th>
+                        <th class="qx-c" style="width: 12%;">الكمية</th>
+                        <th class="qx-c" style="width: 20%;">سعر الوحدة</th>
+                        <th class="qx-c" style="width: 20%;">الإجمالي</th>
+                    </tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            </div>
+            <div class="qr-group-foot">
+                <div class="qr-steps">
+                    <h4 class="qx-h"><i class="fa-solid fa-stairs"></i> تسلسل الخصومات${steps && group.discounts.length > 1 ? `<span class="qr-eff">الخصم الفعلي <b class="qx-ltr">${eff.toFixed(2)}%</b></span>` : ''}</h4>
+                    ${steps || `<div class="qr-none">${translations[lang].noDiscounts}</div>`}
+                </div>
+                <div class="qx-totals qr-gtotals">
+                    <div class="qx-row"><span>الإجمالي الأصلي</span><span>${money(groupOriginalTotal)}</span></div>
+                    <div class="qx-row qx-row-disc"><span>مبلغ الخصم</span><span>−${money(groupOriginalTotal - groupNet)}</span></div>
+                    ${state.applyVat ? `<div class="qx-row"><span>قبل الضريبة</span><span>${money(groupNet)}</span></div>
+                    <div class="qx-row"><span>الضريبة (${formatNumberForVatLabel(state.vatRate)}%)</span><span>${money(groupVat)}</span></div>` : ''}
+                    <div class="qr-gfinal"><span>${state.applyVat ? 'الإجمالي شامل الضريبة' : 'الإجمالي'}</span><span>${money(groupFinal)}</span></div>
+                </div>
+            </div>`;
+        pdfGroupsContainer.appendChild(card);
     });
-    
-    // Fill overall totals
-    const pdfGrandOriginalSum = document.getElementById('pdfGrandOriginalSum');
-    const pdfGrandDiscountSum = document.getElementById('pdfGrandDiscountSum');
-    const pdfGrandBeforeVatSum = document.getElementById('pdfGrandBeforeVatSum');
-    const pdfGrandVatRow = document.getElementById('pdfGrandVatRow');
-    const pdfGrandVatSum = document.getElementById('pdfGrandVatSum');
-    const pdfGrandVatRateLabel = document.getElementById('pdfGrandVatRateLabel');
-    const pdfGrandFinalSum = document.getElementById('pdfGrandFinalSum');
-    
-    const grandTotalSavedValue = Math.max(0, preciseRound(grandOriginalSum - grandNetSum));
-    
-    pdfGrandOriginalSum.textContent = `${formatNumber(grandOriginalSum)} ${currency}`;
-    pdfGrandDiscountSum.textContent = `-${formatNumber(grandTotalSavedValue)} ${currency}`;
-    pdfGrandBeforeVatSum.textContent = `${formatNumber(grandNetSum)} ${currency}`;
-    
+
+    document.getElementById('pdfReportGroups').textContent = groupCount;
+    document.getElementById('pdfReportItems').textContent = itemCount;
+
+    grandNetSum = preciseRound(grandNetSum);
+    const saved = Math.max(0, preciseRound(grandOriginalSum - grandNetSum));
+    document.getElementById('pdfGrandOriginalSum').textContent = formatNumber(grandOriginalSum);
+    document.getElementById('pdfGrandDiscountSum').textContent = `-${formatNumber(saved)}`;
+    document.getElementById('pdfGrandBeforeVatSum').textContent = formatNumber(grandNetSum);
     let vatAmount = 0;
+    const vatRow = document.getElementById('pdfGrandVatRow');
     if (state.applyVat) {
         vatAmount = preciseRound(grandNetSum * (state.vatRate / 100));
-        pdfGrandVatRow.style.display = 'flex';
-        pdfGrandVatRateLabel.textContent = formatNumberForVatLabel(state.vatRate);
-        pdfGrandVatSum.textContent = `${formatNumber(vatAmount)} ${currency}`;
+        vatRow.style.display = 'flex';
+        document.getElementById('pdfGrandVatRateLabel').textContent = formatNumberForVatLabel(state.vatRate);
+        document.getElementById('pdfGrandVatSum').textContent = formatNumber(vatAmount);
     } else {
-        pdfGrandVatRow.style.display = 'none';
+        vatRow.style.display = 'none';
     }
-    
     const grandFinalNet = preciseRound(grandNetSum + vatAmount);
-    pdfGrandFinalSum.textContent = `${formatNumber(grandFinalNet)} ${currency}`;
+    document.getElementById('pdfGrandFinalSum').textContent = `${formatNumber(grandFinalNet)} ${currency}`;
+    document.getElementById('pdfSavedAmount').textContent = `${formatNumber(saved)} ${currency}`;
+    document.getElementById('pdfSavedPct').textContent = `${(grandOriginalSum > 0 ? (saved / grandOriginalSum) * 100 : 0).toFixed(2)}%`;
+
+    // the receipt image of the same calculation (drawn by calculator mode)
+    const wrap = document.getElementById('pdfReceiptWrap');
+    const img = document.getElementById('pdfReceiptImg');
+    window._pdfReceiptReady = (async () => {
+        if (!wrap || !img) return;
+        if (!(grandOriginalSum > 0) || !(window.CalcMode && window.CalcMode.drawReceipt)) { wrap.style.display = 'none'; return; }
+        try {
+            const canvas = await window.CalcMode.drawReceipt();
+            img.src = canvas.toDataURL('image/png');
+            if (img.decode) await img.decode().catch(() => {});
+            wrap.style.display = '';
+        } catch (e) { console.warn('receipt image', e); wrap.style.display = 'none'; }
+    })();
 }
 
 // openPrintWindow removed - printing is now inline
@@ -3192,9 +3144,7 @@ function setupEventListeners() {
         document.getElementById('pdfCustomerPhone').setAttribute('value', phoneVal);
         
         document.body.classList.add('printing-results');
-        setTimeout(() => {
-            window.print();
-        }, 350);
+        Promise.resolve(window._pdfReceiptReady).then(() => setTimeout(() => window.print(), 350));
     });
 
     document.getElementById('btnCloseResultsPdf').addEventListener('click', () => {
