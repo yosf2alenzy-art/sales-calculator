@@ -43,7 +43,7 @@
             presets: 'الخصومات المعتمدة', suggest: 'أصناف محفوظة',
             hTitle: 'سجل آخر العمليات', hHelp: 'اضغط على أي عملية لاسترجاعها. تُحفظ العملية تلقائياً عند المسح أو المشاركة أو عرض السعر.',
             hEmpty: 'لا توجد عمليات محفوظة بعد.', hClear: 'مسح السجل',
-            rpTitle: 'التقرير والتحليل التفصيلي', rpOpen: 'عرض التقرير والتحليل التفصيلي', rpShort: 'هيكل الصفقة وكل خصم خطوة بخطوة',
+            receiptDetailed: 'إيصال حساب مفصّل', rpTitle: 'التقرير والتحليل التفصيلي', rpOpen: 'عرض التقرير والتحليل التفصيلي', rpShort: 'هيكل الصفقة وكل خصم خطوة بخطوة',
             rpHelp: 'تفاصيل العملية كاملة: هيكل الصفقة، ثم كل مجموعة بأصنافها وخصوماتها خطوة بخطوة.',
             rpStruct: 'تحليل وهيكل الصفقة', rpNet: 'الصافي الفعلي', rpSaved: 'مبلغ التوفير', rpOriginal: 'إجمالي السعر الأصلي',
             rpEffective: 'نسبة الخصم الفعلية', rpSteps: 'تسلسل الخصومات', rpNoDisc: 'لا توجد خصومات على هذه المجموعة.',
@@ -165,7 +165,7 @@
             presets: 'Approved discounts', suggest: 'Saved products',
             hTitle: 'Recent calculations', hHelp: 'Tap a calculation to bring it back. It is saved automatically when you clear, share or make a quote.',
             hEmpty: 'No saved calculations yet.', hClear: 'Clear history',
-            rpTitle: 'Detailed report & analysis', rpOpen: 'Show detailed report & analysis', rpShort: 'Deal structure and every discount step by step',
+            receiptDetailed: 'Detailed calculation receipt', rpTitle: 'Detailed report & analysis', rpOpen: 'Show detailed report & analysis', rpShort: 'Deal structure and every discount step by step',
             rpHelp: 'The whole calculation: the deal structure, then each group with its items and discounts step by step.',
             rpStruct: 'Deal structure', rpNet: 'Net value', rpSaved: 'Amount saved', rpOriginal: 'Original total',
             rpEffective: 'Effective discount', rpSteps: 'Discount sequence', rpNoDisc: 'No discounts on this group.',
@@ -1286,7 +1286,7 @@
                 if (!b) return;
                 const k = b.getAttribute('data-rp');
                 if (k === 'copy') return SEND_RUN.copy();
-                closeSheet(); setTimeout(k === 'image' ? SEND_RUN.image : SEND_RUN.pdf, 240);
+                closeSheet(); setTimeout(k === 'image' ? () => shareImage(true) : SEND_RUN.pdf, 240);
             }
         });
     }
@@ -1749,13 +1749,211 @@
         return c;
     }
 
-    async function shareImage() {
+    // the detailed receipt image (from «التقرير والتحليل التفصيلي» only, 2026-12-24):
+    // every group with its items, each discount step from → to, the group's totals, and the deal structure
+    async function drawDetailedReceipt() {
+        const r = compute();
+        const groups = reportGroups();
+        const cur = getActiveCurrency();
+        const rtl = L() === 'ar';
+        const primary = (getComputedStyle(document.body).getPropertyValue('--primary') || '').trim() || '#d4af37';
+        const W = 760, S = 2, PAD = 44;
+        const font = (w, s) => `${w} ${s}px 'IBM Plex Sans Arabic', 'Tajawal', sans-serif`;
+        try { await loadRiyalSign(); await document.fonts.ready; } catch (e) { /* ignore */ }
+        const vatLbl = `${t('vatLine')} ${formatNumberForVatLabel(state.vatRate)}%`;
+
+        const rows = [];
+        rows.push({ type: 'struct', h: 128 });
+        groups.forEach(g => {
+            rows.push({ type: 'ghead', text: g.name, badge: `${g.items.length} ${t('hItems')}`, h: 58 });
+            g.items.forEach(it => rows.push({ type: 'product', name: it.name, meta: `${fmt(it.price)} × ${it.qty}`, val: fmt(it.total), h: 60 }));
+            rows.push({ type: 'gline', name: t('rpOriginal'), val: fmt(g.original), bold: true, h: 40 });
+            if (g.steps.length) {
+                rows.push({ type: 'cap', text: t('rpSteps'), h: 34 });
+                g.steps.forEach((st, i) => rows.push({
+                    type: 'step', n: i + 1,
+                    tag: st.pct ? `${formatNumberForVatLabel(st.value)}%` : `${fmt(st.value)}${st.qty > 1 ? ' × ' + st.qty : ''}`,
+                    from: fmt(st.start), to: fmt(st.end), amt: '−' + fmt(st.amount),
+                    left: g.original > 0 ? st.end / g.original : 0, h: 70
+                }));
+                if (g.steps.length > 1) rows.push({ type: 'eff', text: `${t('effective')} ${(g.original > 0 ? ((g.original - g.net) / g.original) * 100 : 0).toFixed(2)}%`, h: 32 });
+            }
+            if (state.applyVat) {
+                rows.push({ type: 'gline', name: t('beforeVat'), val: fmt(g.net), h: 36 });
+                rows.push({ type: 'gline', name: vatLbl, val: fmt(g.vat), h: 36 });
+            }
+            rows.push({ type: 'gfinal', name: state.applyVat ? t('rpGroupFinalVat') : t('rpGroupFinal'), val: fmt(g.final), h: 62 });
+            rows.push({ type: 'gap', h: 18 });
+        });
+        const HEADER = 150, LOGO_GAP = 22;
+        const logo = await loadLogoImg();
+        const smallCount = 2 + (state.applyVat ? 2 : 0) + (r.saved > 0 ? 1 : 0);
+        const H = HEADER + LOGO_GAP + 20 + rows.reduce((a, x) => a + x.h, 0) + 16 + smallCount * 34 + 14 + 80 + 90;
+
+        const c = document.createElement('canvas');
+        c.width = W * S; c.height = H * S;
+        const ctx = c.getContext('2d');
+        ctx.scale(S, S);
+        ctx.direction = rtl ? 'rtl' : 'ltr';
+        ctx.textBaseline = 'middle';
+        const startX = rtl ? W - PAD : PAD, endX = rtl ? PAD : W - PAD;
+        const alignStart = rtl ? 'right' : 'left', alignEnd = rtl ? 'left' : 'right';
+        const numText = (txt, x, y, align) => { ctx.save(); ctx.direction = 'ltr'; ctx.textAlign = align; ctx.fillText(txt, x, y); ctx.restore(); };
+        const rule = (yy, dashed, color, width = 1) => {
+            ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width;
+            if (dashed) ctx.setLineDash([6, 5]);
+            ctx.beginPath(); ctx.moveTo(PAD, yy); ctx.lineTo(W - PAD, yy); ctx.stroke(); ctx.restore();
+        };
+        const rr = (x, y, w, h, rad, fill) => {
+            ctx.fillStyle = fill;
+            if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, w, h, rad); ctx.fill(); } else ctx.fillRect(x, y, w, h);
+        };
+        // x from the reading start: in Arabic the start is the right side
+        const sx = d => rtl ? W - PAD - d : PAD + d;
+
+        ctx.fillStyle = '#fffdf7';
+        ctx.fillRect(0, 0, W, H);
+        const grad = ctx.createLinearGradient(0, 0, W, HEADER);
+        grad.addColorStop(0, '#111318'); grad.addColorStop(1, '#24272e');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, HEADER);
+        ctx.fillStyle = primary;
+        ctx.fillRect(0, HEADER - 6, W, 6);
+        ctx.fillStyle = primary; ctx.font = font(800, 34); ctx.textAlign = alignStart;
+        ctx.fillText(t('receiptDetailed'), startX, 52);
+        ctx.fillStyle = 'rgba(255,255,255,0.72)'; ctx.font = font(500, 17);
+        ctx.fillText(t('rpShort'), startX, 90);
+        const now = new Date();
+        const p2 = n => String(n).padStart(2, '0');
+        numText(`${now.getFullYear()}/${p2(now.getMonth() + 1)}/${p2(now.getDate())}  ${p2(now.getHours())}:${p2(now.getMinutes())}`, startX, 118, alignStart);
+        drawStamp(ctx, logo, W / 2, HEADER - 3, 58, '#fffdf7');
+
+        let y = HEADER + LOGO_GAP + 20;
+        rows.forEach(row => {
+            const mid = y + row.h / 2;
+            if (row.type === 'struct') {
+                // deal structure: net · VAT · saved, as parts of (original + VAT)
+                const whole = r.original + r.vat;
+                const segs = [['#10b981', r.net, t('rpNet')], ...(state.applyVat ? [['#f59e0b', r.vat, vatLbl]] : []), ['#dc2626', r.saved, t('rpSaved')]];
+                ctx.fillStyle = '#111827'; ctx.font = font(800, 19); ctx.textAlign = alignStart;
+                ctx.fillText(t('rpStruct'), startX, y + 14);
+                const bx = PAD, bw = W - PAD * 2, by = y + 34, bh = 26;
+                ctx.save();
+                if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 13); ctx.clip(); }
+                ctx.fillStyle = '#ece7db'; ctx.fillRect(bx, by, bw, bh);
+                let x = rtl ? bx + bw : bx;     // Arabic: the bar starts from the right, like the legend under it
+                segs.forEach(([col, v]) => {
+                    const w = whole > 0 ? bw * (v / whole) : 0;
+                    if (w <= 0) return;
+                    const x0 = rtl ? x - w : x;
+                    ctx.fillStyle = col; ctx.fillRect(x0, by, w, bh);
+                    if (w > 46) { ctx.fillStyle = '#fff'; ctx.font = font(800, 14); numText(`${((v / whole) * 100).toFixed(0)}%`, x0 + w / 2, by + bh / 2, 'center'); }
+                    x = rtl ? x - w : x + w;
+                });
+                ctx.restore();
+                const colW = bw / segs.length;
+                segs.forEach(([col, v, lbl], i) => {
+                    const cx = rtl ? bx + bw - colW * i - colW / 2 : bx + colW * i + colW / 2;
+                    ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx, by + bh + 22, 5, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#6b7280'; ctx.font = font(700, 14); ctx.textAlign = 'center';
+                    ctx.fillText(lbl, cx, by + bh + 40);
+                    ctx.fillStyle = '#111827'; ctx.font = font(800, 16);
+                    numText(`${fmt(v)}  (${whole > 0 ? ((v / whole) * 100).toFixed(1) : '0.0'}%)`, cx, by + bh + 62, 'center');
+                });
+            } else if (row.type === 'ghead') {
+                rr(PAD, y + 8, W - PAD * 2, row.h - 14, 12, '#111318');
+                ctx.fillStyle = primary; ctx.font = font(800, 19); ctx.textAlign = alignStart;
+                ctx.fillText(row.text, sx(18), mid + 1);
+                ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.font = font(700, 14); ctx.textAlign = alignEnd;
+                ctx.fillText(row.badge, rtl ? PAD + 18 : W - PAD - 18, mid + 1);
+            } else if (row.type === 'product') {
+                ctx.fillStyle = '#1f2937'; ctx.font = font(700, 20); ctx.textAlign = alignStart;
+                ctx.fillText(row.name, startX, mid - 10);
+                ctx.fillStyle = '#9ca3af'; ctx.font = font(500, 15);
+                numText(row.meta, startX, mid + 14, alignStart);
+                ctx.fillStyle = '#111827'; ctx.font = font(700, 20);
+                numText(row.val, endX, mid - 10, alignEnd);
+                rule(y + row.h, true, '#ebe6da');
+            } else if (row.type === 'gline') {
+                ctx.fillStyle = row.bold ? '#111827' : '#4b5563'; ctx.font = font(row.bold ? 800 : 600, row.bold ? 18 : 17); ctx.textAlign = alignStart;
+                ctx.fillText(row.name, startX, mid);
+                numText(row.val, endX, mid, alignEnd);
+            } else if (row.type === 'cap') {
+                ctx.fillStyle = '#9a3412'; ctx.font = font(800, 15); ctx.textAlign = alignStart;
+                ctx.fillText(row.text, startX, mid + 2);
+            } else if (row.type === 'step') {
+                rr(PAD, y + 4, W - PAD * 2, row.h - 8, 12, '#f4f0e6');
+                // number badge
+                const nx = sx(22);
+                ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(nx, y + 24, 12, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fff'; ctx.font = font(800, 13); numText(String(row.n), nx, y + 24, 'center');
+                // rate tag
+                ctx.font = font(800, 15);
+                const tw = ctx.measureText(row.tag).width + 18;
+                const tagX = rtl ? nx - 22 - tw : nx + 22;
+                rr(tagX, y + 13, tw, 24, 7, '#10b981');
+                ctx.fillStyle = '#fff'; numText(row.tag, tagX + tw / 2, y + 25, 'center');
+                // amount at the other end
+                ctx.fillStyle = '#dc2626'; ctx.font = font(800, 17);
+                numText(row.amt, rtl ? PAD + 16 : W - PAD - 16, y + 25, alignEnd);
+                // from → to
+                ctx.font = font(600, 15); ctx.fillStyle = '#6b7280';
+                const arrow = rtl ? '←' : '→';
+                const flow = rtl ? `${row.to}  ${arrow}  ${row.from}` : `${row.from}  ${arrow}  ${row.to}`;
+                numText(flow, rtl ? W - PAD - 16 : PAD + 16, y + 50, alignStart);
+                // what is left of the price
+                const lw = 150, lx = rtl ? PAD + 16 : W - PAD - 16 - lw, ly = y + 47;
+                rr(lx, ly, lw, 6, 3, '#f3c9c9');
+                rr(rtl ? lx + lw - lw * row.left : lx, ly, lw * row.left, 6, 3, '#10b981');
+            } else if (row.type === 'eff') {
+                ctx.fillStyle = '#047857'; ctx.font = font(700, 15); ctx.textAlign = alignStart;
+                ctx.fillText(row.text, startX, mid);
+            } else if (row.type === 'gfinal') {
+                rr(PAD, y + 8, W - PAD * 2, row.h - 14, 12, '#e7f7ef');
+                ctx.fillStyle = '#065f46'; ctx.font = font(800, 18); ctx.textAlign = alignStart;
+                ctx.fillText(row.name, sx(18), mid + 1);
+                ctx.fillStyle = '#059669'; ctx.font = font(800, 22);
+                numText(row.val, rtl ? PAD + 18 : W - PAD - 18, mid + 1, alignEnd);
+            }
+            y += row.h;
+        });
+
+        y += 4; rule(y, false, '#cfc7b4', 3); y += 12;
+        const small = (label, val, color) => {
+            ctx.fillStyle = '#6b7280'; ctx.font = font(600, 17); ctx.textAlign = alignStart;
+            ctx.fillText(label, startX, y + 17);
+            ctx.fillStyle = color || '#111827'; ctx.font = font(700, 17);
+            numText(val, endX, y + 17, alignEnd);
+            y += 34;
+        };
+        small(t('rpOriginal'), fmt(r.original));
+        if (r.saved > 0) small(t('rpSaved'), `−${fmt(r.saved)}`, '#dc2626');
+        small(t('rpEffective'), `${r.savedPct.toFixed(2)}%`, '#dc2626');
+        if (state.applyVat) {
+            small(t('beforeVat'), fmt(r.net));
+            small(vatLbl, fmt(r.vat), '#b45309');
+        }
+        y += 14;
+        const bx = PAD, bw = W - PAD * 2, bh = 80;
+        rr(bx, y, bw, bh, 16, '#111318');
+        ctx.fillStyle = '#ffffff'; ctx.font = font(800, 24); ctx.textAlign = alignStart;
+        ctx.fillText(t('grand'), rtl ? bx + bw - 24 : bx + 24, y + bh / 2);
+        ctx.fillStyle = primary; ctx.font = font(800, 32);
+        numText(`${fmt(r.final)} ${cur}`, rtl ? bx + 24 : bx + bw - 24, y + bh / 2, alignEnd);
+
+        ctx.fillStyle = '#9ca3af'; ctx.font = font(600, 15); ctx.textAlign = 'center';
+        ctx.fillText(issuedLine(), W / 2, H - 38);
+        return c;
+    }
+
+    async function shareImage(detailed) {
         if (!(compute().original > 0)) return flash(t('errNoProducts'));
-        const canvas = await drawReceipt();
+        detailed = detailed === true;
+        const canvas = detailed ? await drawDetailedReceipt() : await drawReceipt();
         const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
         if (!blob) return;
         const stamp = new Date().toISOString().slice(0, 16).replace(/[-T:]/g, '');
-        const fileName = `receipt-${stamp}.png`;
+        const fileName = `${detailed ? 'receipt-detailed' : 'receipt'}-${stamp}.png`;
         if (!window.ShareTools.isMobile()) return window.ShareTools.shareImageDesktop(blob, fileName);
         if (typeof triggerUsageStats === 'function') triggerUsageStats();
         try {
@@ -2248,7 +2446,7 @@
         videos: openVideos,
         reverse: () => openReverse(),
         quote: () => clickExisting('btnCreateQuotation'),
-        image: shareImage,
+        image: () => shareImage(),
         share: shareText,
         copy: copyReceipt,
         pdf: () => clickExisting('btnCreateResultsPdf'),
@@ -2691,5 +2889,5 @@
     }
 
     window.addEventListener('DOMContentLoaded', setup);
-    window.CalcMode = { open, close, applyLock, render, startTour, drawReceipt, qcImage, qcCompute, canvasToPdf, openCompare };
+    window.CalcMode = { open, close, applyLock, render, startTour, drawReceipt, drawDetailedReceipt, qcImage, qcCompute, canvasToPdf, openCompare };
 })();
